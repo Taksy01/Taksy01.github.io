@@ -1,101 +1,130 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alexandre Tricot - Portfolio</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <header>
-        <div class="container nav-container">
-            <div class="logo">Alexandre <span class="gradient-text">Tricot</span></div>
-            <nav class="nav-links">
-                <a href="index.html" class="active">Accueil</a>
-                <a href="competences.html">Compétences</a>
-                <a href="culture.html">Culture</a>
-                <a href="stage.html">Stage</a>
-                                <a href="profil.html">Profil Pro</a>
-
-            </nav>
-        </div>
-    </header>
-
-    <main>
-        <!-- Hero Section -->
-        <section class="hero container">
-            <div class="hero-content">
-                <span class="hero-badge">Étudiant BUT Informatique</span>
-                <h1>Développeur<br> <span class="gradient-text">d'applications Web & Logiciels</span></h1>
-                <p>Passionné par le développement, les jeux vidéo et la culture japonaise, je construis des applications modernes et performantes. Bienvenue sur mon portfolio.</p>
-                
-                <div class="intro-actions flex gap-1">
-                    <a href="competences.html" class="btn btn-primary">Voir mes compétences</a>
-                    <a href="https://github.com/taksy01" target="_blank" class="btn border-light">Mon GitHub</a>
-                </div>
-            </div>
-            
-
-        </section>
-
-        <!-- Section Actualité Rapide -->
-        <section class="container py-4">
-            <h2 class="text-center mb-3">Dernière Réalisation</h2>
-            
-            <div class="competence-block flex items-center gap-2 p-2">
-                <div class="flex-1">
-                    <img src="images/shapem.png" alt="Jeu Mobile Shape Madness" style="border-radius: 12px; width: 100%;">
-                </div>
-                <div class="flex-1-5">
-                    <span class="hero-badge mb-0-5 text-xs">Projet Kotlin (Android)</span>
-                    <h3 style="margin-top: 0.5rem; font-size: 1.5rem;">Shape Madness</h3>
-                    <p class="text-muted my-1">
-                        Développement complet d'un jeu vidéo de type <strong>Shooter</strong> sur mobile Android. 
-                        Ce projet passionnant m'a demandé beaucoup de temps et d'investissement : gestion des collisions en temps réel, boucle de gameplay dynamique, logique objet sous Kotlin et interface fun !
-                    </p>
-                    <a href="competences.html" class="text-accent font-semibold">Découvrir dans mes compétences &rarr;</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Galerie Passions -->
-        <section class="container pb-4">
-            <h2 class="text-center mb-2">Ce qui m'inspire</h2>
-            <div class="traces-gallery grid-auto-fit">
-                <div class="trace-item h-200">
-                    <img src="images/japon.jpg" alt="Japon">
-                    <div class="trace-caption">Culture Japonaise</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/prog.jpg" alt="Programmation">
-                    <div class="trace-caption">Développement</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/gaming.jpg" alt="Gaming">
-                    <div class="trace-caption">Jeux Vidéo</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/trompette.jpg" alt="Musique">
-                    <div class="trace-caption">Musique</div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer>
-        <div class="container footer-content">
-            <div>
-                <strong>Alexandre Tricot</strong><br>
-                <span>© 2025 • Tous droits réservés</span>
-            </div>
-            <div>
-                <a href="mailto:alexandre.tricot16@gmail.com" class="link-arrow text-accent">alexandre.tricot16@gmail.com</a>
-                <p class="text-accent">06 51 59 58 24</p>
-            </div>
-        </div>
-    </footer>
-
-</body>
+<!doctype html>
+<html lang="fr" class="intro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TAKSY — Coulée</title>
+    <meta name="description" content="Portfolio de Taksy. Un film en béton, piloté au scroll : huit zones, du seuil d'une mégastructure jusqu'au-dessus des nuages." />
+    <link rel="canonical" href="https://taksy.dev" />
+    <meta property="og:type" content="website" /><meta property="og:title" content="TAKSY — Coulée" /><meta property="og:description" content="Portfolio de Taksy. Un film en béton, piloté au scroll : huit zones, du seuil d'une mégastructure jusqu'au-dessus des nuages." />
+    <meta property="og:image" content="https://taksy.dev/og.jpg" /><meta property="og:url" content="https://taksy.dev" />
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://taksy.dev/og.jpg" />
+    <meta name="theme-color" content="#07090b" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090b'/%3E%3Cpath fill='%23e9e6df' fill-rule='evenodd' d='M7 4h18v24H7z M13.5 10v18h5V10z'/%3E%3C/svg%3E" />
+    <noscript><style>#lecture{color:#e9e6df;max-width:920px;margin:0 auto;padding:6vh 20px;font:17px/1.6 system-ui,sans-serif;width:auto!important;height:auto!important;position:static!important;overflow:visible!important}#gl,#scroll-spacer{display:none}</style></noscript>
+    <script type="module" crossorigin src="/assets/index-e7aJqA2U.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DWHb285E.css">
+  </head>
+  <body>
+    <a href="#lecture" class="skip" data-action="lecture" style="position:absolute;left:-9999px">Passer au contenu (mode lecture)</a>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="ui"></div>
+    <main id="lecture" lang="fr">
+  <div class="lc-bar"><span>Taksy — mode lecture</span><button type="button" data-action="lecture">Revenir à l’expérience immersive</button></div>
+  <h1>Taksy</h1>
+  <p class="meta">Développeur créatif — Web, 3D temps réel, outils — France <span class="todo">[À REMPLACER]</span></p>
+  <section aria-labelledby="l-profil"><h2 id="l-profil">01 — Profil</h2>
+    <p>Je construis des interfaces qui ont un poids : du code propre, une lumière juste, un mouvement qui a une raison d'être.</p><p>Mon terrain, c'est la jonction entre le développement web et l'image de synthèse — là où un site cesse d'être une page et devient un lieu.</p><p>Je photographie ce que je traverse. L'architecture, surtout : le béton, la pluie, ce que la nature reprend.</p>
+    <p class="meta">Compétences : WebGL · Three.js · GLSL · TypeScript · Animation · Direction artistique · Front-end · Node.js · Interface · Photographie</p>
+    <p class="meta">Outils : VS Code · Blender · Figma · Git · Vite · GSAP · Claude Code</p>
+    <p class="meta">Langues : Français (langue maternelle) · Anglais (courant) · Japonais (notions)</p>
+  </section>
+  <section aria-labelledby="l-formation"><h2 id="l-formation">02 — Formation</h2>
+    <article><h3>Master Informatique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2022 — 2024 — Université — à préciser — Parcours image, interaction, 3D</p><p>Rendu temps réel, géométrie algorithmique, interaction homme-machine. Mémoire sur l'éclairage physiquement réaliste dans le navigateur.</p></article><article><h3>Licence Informatique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2019 — 2022 — Université — à préciser — Mention bien</p><p>Algorithmique, systèmes, réseaux, bases de données. Premiers projets WebGL en autonomie.</p></article><article><h3>Baccalauréat scientifique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2019 — Lycée — à préciser — Spécialité mathématiques</p><p>Option informatique et sciences du numérique.</p></article><article><h3>Formation continue <span class="todo">[À REMPLACER]</span></h3><p class="meta">Depuis 2017 — Documentation, code source, pratique — Autodidacte</p><p>Shaders, typographie, photographie. Ce qui ne s'enseigne pas en amphi s'apprend en livrant.</p></article>
+  </section>
+  <section aria-labelledby="l-projets"><h2 id="l-projets">03 — Projets</h2><article id="lecture-halden">
+    <h3>Halden <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">PRJ_01 — Configurateur 3D — 2026 — Développement WebGL, intégration, pipeline d'assets</p>
+    <p>Un configurateur de mobilier en temps réel : chaque essence de bois, chaque tissu, sous une lumière de studio crédible.</p>
+    <p><strong>Contexte.</strong> Un fabricant de mobilier vendait sur photos. Chaque nouvelle finition demandait un shooting. Il fallait un outil où le client compose sa pièce et la voit comme en showroom, sur un téléphone de milieu de gamme.</p>
+    <ul><li>Audit des modèles CAO et mise en place d'un pipeline automatique : décimation, UV, compression Draco et KTX2.</li><li>Écriture d'un éclairage de studio pré-calculé, avec ombres de contact et reflets cohérents pour chaque matière.</li><li>Interface minimale : trois gestes, pas de menu. La pièce reste le sujet.</li><li>Budget de performance strict : 2 Mo au premier affichage, 60 images par seconde sur mobile.</li></ul>
+    <p><strong>Résultat.</strong> Le configurateur remplace les shootings de finitions. Le temps passé sur les fiches produit a doublé et les retours pour « couleur non conforme » ont nettement baissé.</p>
+    
+    <p class="meta">Three.js · TypeScript · glTF / KTX2 · Vite — <a href="https://example.com/halden" rel="noopener">Voir en ligne</a></p>
+  </article><article id="lecture-strate">
+    <h3>Strate <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">PRJ_02 — Site éditorial — 2025 — Direction technique, développement front-end, animation</p>
+    <p>Le site d'une agence d'architecture, pensé comme une coupe : on descend dans les projets couche par couche.</p>
+    <p><strong>Contexte.</strong> L'agence avait vingt ans de réalisations et un site qui les rangeait en vignettes. Elle voulait qu'on lise un bâtiment comme elle le dessine : en plan, en coupe, en détail.</p>
+    <ul><li>Atelier avec les architectes pour extraire leur façon de présenter un projet en revue.</li><li>Maquette typographique d'abord : une grille stricte, tirée de leurs propres cartouches.</li><li>Transitions de page en coupe : l'image se tranche et laisse voir la suivante.</li><li>CMS réglé pour que l'équipe publie sans jamais casser la grille.</li></ul>
+    <p><strong>Résultat.</strong> Un site que l'agence met à jour elle-même chaque mois. Distingué par une mention sur un site de référence du design web.</p>
+    
+    <p class="meta">Astro · GSAP · WebGL · Sanity — <a href="https://example.com/strate" rel="noopener">Voir en ligne</a> · <a href="https://github.com/" rel="noopener">GitHub</a></p>
+  </article><article id="lecture-onde">
+    <h3>Onde <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">PRJ_03 — Tableau de bord temps réel — 2025 — Conception d'interface, développement full-stack</p>
+    <p>Un tableau de bord pour un réseau de capteurs acoustiques : voir le bruit d'une ville comme une météo.</p>
+    <p><strong>Contexte.</strong> Une collectivité déployait deux cents capteurs sonores. Les données arrivaient dans des tableurs que personne n'ouvrait. Il fallait rendre le bruit lisible en dix secondes par un élu comme par un technicien.</p>
+    <ul><li>Entretiens avec les agents de terrain : ce qu'ils regardent vraiment, dans quel ordre.</li><li>Une carte de chaleur vivante plutôt que des courbes : le bruit se lit dans l'espace avant de se lire dans le temps.</li><li>Flux temps réel par WebSocket, avec dégradation propre quand la connexion tombe.</li><li>Export automatique des rapports réglementaires.</li></ul>
+    <p><strong>Résultat.</strong> Adopté par trois services. Les plaintes sont désormais croisées avec les mesures en moins d'une minute.</p>
+    
+    <p class="meta">SvelteKit · WebSocket · D3 · PostgreSQL — <a href="https://github.com/" rel="noopener">GitHub</a></p>
+  </article><article id="lecture-meridien">
+    <h3>Méridien <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">PRJ_04 — Identité 3D et site de lancement — 2024 — Direction artistique, modélisation, développement</p>
+    <p>L'identité en mouvement d'un festival de musique électronique : une sphère striée qui réagit au son.</p>
+    <p><strong>Contexte.</strong> Un festival naissant, sans image. Une seule contrainte : que l'identité tienne autant sur une affiche que sur un écran de scène de douze mètres.</p>
+    <ul><li>Recherche de forme : une sphère coupée de méridiens, simple à reconnaître, riche à animer.</li><li>Shader réactif à l'analyse spectrale du son, calibré pour ne jamais devenir illisible.</li><li>Déclinaison générative : chaque artiste reçoit une variante unique de la sphère.</li><li>Site de lancement à une seule page, billetterie intégrée.</li></ul>
+    <p><strong>Résultat.</strong> Billetterie écoulée en neuf jours. L'identité a été reconduite pour l'édition suivante.</p>
+    
+    <p class="meta">Blender · Three.js · GLSL · Web Audio — <a href="https://example.com/meridien" rel="noopener">Voir en ligne</a></p>
+  </article></section>
+  <section aria-labelledby="l-vibe"><h2 id="l-vibe">04 — Projets vibecodés</h2><p>Projets réalisés avec l’aide d’une IA, et assumés comme tels.</p><article id="lecture-coulee">
+    <h3>Coulée</h3>
+    <p class="meta">VBC_01 — Ce portfolio — 2026 — Direction, brief, arbitrages — assisté par IA (Une nuit)</p>
+    <p>Le site que vous parcourez. Un film en béton piloté au scroll, écrit en une nuit par une IA à partir d'un brief de direction artistique.</p>
+    <p><strong>Contexte.</strong> Je voulais un portfolio qui soit un lieu, pas une page. J'ai écrit la direction — le béton, la pluie, la lumière qui court sur les arêtes — et j'ai laissé une IA construire pendant que je dormais.</p>
+    <ul><li>Un brief long, précis sur la sensation, libre sur les moyens.</li><li>Un agent autonome : moteur, matériaux, zones, son, puis auto-critique sur captures d'écran.</li><li>Au matin : relire les décisions consignées, trier, corriger.</li></ul>
+    <p><strong>Résultat.</strong> Huit zones, deux effets signature, zéro template. Tout le contenu se modifie dans des fichiers JSON.</p>
+    <blockquote>Ce site doit donner la même sensation que de marcher seul, la nuit, dans une architecture de Tadao Ando envahie par la nature, sous la pluie, avec une caméra de cinéma. Chaque pixel, chaque son et chaque mouvement doit servir cette sensation.</blockquote>
+    <p class="meta">Three.js · GLSL · GSAP · Lenis · TypeScript · Vite</p>
+  </article><article id="lecture-kanji-drill">
+    <h3>Kanji Drill <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">VBC_02 — Application de révision — 2026 — Idée, tests, retours — assisté par IA (2 soirées)</p>
+    <p>Réviser les kanji par répétition espacée, hors ligne, dans le train. Fait pour préparer un voyage.</p>
+    <p><strong>Contexte.</strong> Avant de partir au Japon, je voulais lire les panneaux. Les applications existantes en faisaient trop. Il me fallait une carte, un tracé, une réponse.</p>
+    <ul><li>Décrire le besoin en dix lignes.</li><li>Itérer sur l'algorithme d'espacement en conversation.</li><li>Tester chaque matin dans les transports.</li></ul>
+    <p><strong>Résultat.</strong> Quatre cents caractères mémorisés en deux mois. Utilisée tous les jours du voyage.</p>
+    <blockquote>Une application de révision de kanji par répétition espacée. Une carte à la fois, le tracé animé, trois boutons. Hors ligne. Rien d'autre.</blockquote>
+    <p class="meta">SvelteKit · IndexedDB · PWA — <a href="https://github.com/" rel="noopener">GitHub</a></p>
+  </article><article id="lecture-depot">
+    <h3>Dépôt <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">VBC_03 — Outil en ligne de commande — 2025 — Spécification, relecture — assisté par IA (1 week-end)</p>
+    <p>Un outil qui archive et indexe tous mes dépôts Git, pour retrouver un bout de code écrit il y a quatre ans.</p>
+    <p><strong>Contexte.</strong> Trop de dépôts, trop de machines. Je cherchais sans cesse un shader ou un script déjà écrit quelque part.</p>
+    <ul><li>Lister les commandes voulues avant toute ligne de code.</li><li>Laisser l'IA proposer le schéma de base, puis le contredire.</li><li>Relire chaque commit.</li></ul>
+    <p><strong>Résultat.</strong> Une recherche plein texte sur dix ans de code en quarante millisecondes.</p>
+    <blockquote>Un outil en ligne de commande, en Go, qui clone, met à jour et indexe en plein texte une liste de dépôts Git. Rapide, un seul binaire, pas de démon.</blockquote>
+    <p class="meta">Go · SQLite — <a href="https://github.com/" rel="noopener">GitHub</a></p>
+  </article><article id="lecture-grain">
+    <h3>Grain <span class="todo">[À REMPLACER]</span></h3>
+    <p class="meta">VBC_04 — Laboratoire photo dans le navigateur — 2025 — Direction, réglage des rendus — assisté par IA (3 soirées)</p>
+    <p>Un émulateur de pellicule : courbes, halation, grain. Mes photos de voyage passent toutes par là.</p>
+    <p><strong>Contexte.</strong> Je voulais retrouver le rendu de pellicules disparues sans ouvrir un logiciel de retouche.</p>
+    <ul><li>Fournir des scans de référence.</li><li>Demander un shader par étape de la chaîne argentique.</li><li>Comparer, corriger à l'œil.</li></ul>
+    <p><strong>Résultat.</strong> Cinq émulsions crédibles. Un export pleine résolution sans serveur.</p>
+    <blockquote>Un émulateur de pellicule dans le navigateur. Courbe caractéristique, halation, grain dépendant de la densité. Je fournis les scans, tu écris les shaders.</blockquote>
+    <p class="meta">WebGL · GLSL · TypeScript — <a href="https://example.com/grain" rel="noopener">Voir en ligne</a> · <a href="https://github.com/" rel="noopener">GitHub</a></p>
+  </article></section>
+  <section aria-labelledby="l-autres"><h2 id="l-autres">05 — Sports et loisirs</h2>
+    <article><h3>Escalade</h3><p class="meta">ARC_01 — Sport — 7 ans de pratique</p><p>Sept ans de grimpe. Lire une voie avant de la tenter, tomber, recommencer.</p></article><article><h3>Golf</h3><p class="meta">ARC_02 — Sport — 12 ans de pratique</p><p>Douze ans de parcours. Un geste répété jusqu'à ce qu'il devienne simple.</p></article><article><h3>Trompette</h3><p class="meta">ARC_03 — Musique — 14 ans de pratique</p><p>Quatorze ans de trompette. Le souffle, la justesse, l'écoute des autres.</p></article><article><h3>Japonais</h3><p class="meta">ARC_04 — Langue — Apprentissage en cours</p><p>J'apprends le japonais. Assez pour lire un quai de gare, pas encore assez pour tout comprendre.</p></article>
+  </section>
+  <section aria-labelledby="l-voyages"><h2 id="l-voyages">06 — Voyages</h2>
+    <article><h3><span lang="ja">日本</span> Japon — 2026</h3><p>Deux semaines en août. La chaleur, les cigales, le vermillon des sanctuaires contre le vert. De Tokyo à Nara par le Tōkaidō.</p>
+      <h4>Tokyo <span class="meta">2 — 7 août 2026 — 35.6762° N 139.6503° E</span></h4><p>La ville par le haut et par le bas : les tours de Shinjuku en contre-plongée, les enseignes d'Akihabara, la pagode de Sensō-ji quand la foule est partie.</p>
+        <div class="ph"><figure><img src="/voyages/_gen/jp/20260802_113808-640.webp" alt="Hippodrome de Tokyo, Fuchū — la tribune, à vide" width="4000" height="2252" loading="lazy"><figcaption>Hippodrome de Tokyo, Fuchū — la tribune, à vide</figcaption></figure><figure><img src="/voyages/_gen/jp/20260803_121832-640.webp" alt="Sous-bois, en pleine ville" width="4000" height="2252" loading="lazy"><figcaption>Sous-bois, en pleine ville</figcaption></figure><figure><img src="/voyages/_gen/jp/20260803_194032-640.webp" alt="Akihabara, la nuit" width="4000" height="2252" loading="lazy"><figcaption>Akihabara, la nuit</figcaption></figure><figure><img src="/voyages/_gen/jp/20260804_105652-640.webp" alt="Le carrefour de Shibuya" width="4000" height="2252" loading="lazy"><figcaption>Le carrefour de Shibuya</figcaption></figure><figure><img src="/voyages/_gen/jp/20260805_134059-640.webp" alt="Étang, jardin de Tokyo" width="4000" height="2252" loading="lazy"><figcaption>Étang, jardin de Tokyo</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_110028-640.webp" alt="Pagode à cinq étages, Sensō-ji" width="2449" height="2252" loading="lazy"><figcaption>Pagode à cinq étages, Sensō-ji</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_142717-640.webp" alt="Akihabara, plein soleil" width="4000" height="2252" loading="lazy"><figcaption>Akihabara, plein soleil</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_185443-640.webp" alt="Façade d'enseignes, à l'heure bleue" width="4000" height="2252" loading="lazy"><figcaption>Façade d'enseignes, à l'heure bleue</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_141048-640.webp" alt="Contre-plongée, tours de Shinjuku" width="2252" height="4000" loading="lazy"><figcaption>Contre-plongée, tours de Shinjuku</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_1410541-640.webp" alt="La même, en noir et blanc" width="4000" height="2252" loading="lazy"><figcaption>La même, en noir et blanc</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_173425-640.webp" alt="La skyline depuis l'herbe" width="4000" height="2252" loading="lazy"><figcaption>La skyline depuis l'herbe</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_182839-640.webp" alt="Porte d'un sanctuaire, fin d'après-midi" width="4000" height="2252" loading="lazy"><figcaption>Porte d'un sanctuaire, fin d'après-midi</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_194918-640.webp" alt="Sensō-ji, la pagode de nuit" width="2252" height="4000" loading="lazy"><figcaption>Sensō-ji, la pagode de nuit</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_195359-640.webp" alt="Sensō-ji, l'enceinte vide" width="3956" height="1719" loading="lazy"><figcaption>Sensō-ji, l'enceinte vide</figcaption></figure></div><h4>Fuji <span class="meta">8 août 2026 — 35.142° N 138.6633° E</span></h4><p>Sept heures du matin, côté droit du Shinkansen. Il se montre trente secondes.</p>
+        <div class="ph"><figure><img src="/voyages/_gen/jp/20260808_071804-640.webp" alt="Le mont Fuji depuis le Tōkaidō Shinkansen" width="2252" height="4000" loading="lazy"><figcaption>Le mont Fuji depuis le Tōkaidō Shinkansen</figcaption></figure></div><h4>Kyoto <span class="meta">9 — 11 août 2026 — 35.0116° N 135.7681° E</span></h4><p>Le bois, la mousse, les jardins réglés au centimètre. Et dix mille portes vermillon à gravir tôt, avant la chaleur.</p>
+        <div class="ph"><figure><img src="/voyages/_gen/jp/20260809_131934-640.webp" alt="La terrasse du Kiyomizu-dera" width="4000" height="2252" loading="lazy"><figcaption>La terrasse du Kiyomizu-dera</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_101613-640.webp" alt="Fushimi Inari, sous les torii" width="4000" height="2252" loading="lazy"><figcaption>Fushimi Inari, sous les torii</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_123142-640.webp" alt="Allée d'un temple, haies taillées" width="4000" height="2252" loading="lazy"><figcaption>Allée d'un temple, haies taillées</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_142904-640.webp" alt="Jardin de mousse sous les érables" width="4000" height="2252" loading="lazy"><figcaption>Jardin de mousse sous les érables</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_145138-640.webp" alt="Pavillon et cèdre" width="4000" height="2252" loading="lazy"><figcaption>Pavillon et cèdre</figcaption></figure><figure><img src="/voyages/_gen/jp/20260811_123141-640.webp" alt="Jardin sec et étang" width="4000" height="2252" loading="lazy"><figcaption>Jardin sec et étang</figcaption></figure><figure><img src="/voyages/_gen/jp/20260811_173925-640.webp" alt="Kyoto, la rue en fin de journée" width="2252" height="4000" loading="lazy"><figcaption>Kyoto, la rue en fin de journée</figcaption></figure></div><h4>Osaka <span class="meta">14 — 15 août 2026 — 34.6937° N 135.5023° E</span></h4><p>Plus bruyante, plus directe. Un temple fondé au sixième siècle, et des rues qui ne s'éteignent pas.</p>
+        <div class="ph"><figure><img src="/voyages/_gen/jp/20260814_141546-640.webp" alt="Shitennō-ji" width="4000" height="2252" loading="lazy"><figcaption>Shitennō-ji</figcaption></figure><figure><img src="/voyages/_gen/jp/20260814_215036-640.webp" alt="Minami, vingt-deux heures" width="2252" height="4000" loading="lazy"><figcaption>Minami, vingt-deux heures</figcaption></figure><figure><img src="/voyages/_gen/jp/20260815_184632-640.webp" alt="Lanternes, Shinsekai" width="4000" height="2252" loading="lazy"><figcaption>Lanternes, Shinsekai</figcaption></figure></div><h4>Nara <span class="meta">15 août 2026 — 34.6851° N 135.8048° E</span></h4><p>Les daims ne demandent rien. Ils attendent qu'on comprenne.</p>
+        <div class="ph"><figure><img src="/voyages/_gen/jp/20260815_121218-640.webp" alt="Daim sika, à l'ombre" width="4000" height="2252" loading="lazy"><figcaption>Daim sika, à l'ombre</figcaption></figure><figure><img src="/voyages/_gen/jp/20260815_123404-640.webp" alt="Un faon devant le torii" width="4000" height="2252" loading="lazy"><figcaption>Un faon devant le torii</figcaption></figure></div>
+    </article>
+  </section>
+  <section aria-labelledby="l-contact"><h2 id="l-contact">07 — Contact</h2>
+    <p><a href="mailto:contact@taksy.dev">contact@taksy.dev</a> <span class="todo">[À REMPLACER]</span></p>
+    <p><a href="https://github.com/" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a> · <a href="https://www.instagram.com/" rel="noopener">Instagram</a></p>
+  </section>
+</main>
+    <div id="scroll-spacer" aria-hidden="true"></div>
+  </body>
 </html>

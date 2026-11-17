@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fff" stroke="none">
+<!-- [À REMPLACER] logo provisoire -->
+<defs><clipPath id="c"><circle cx="256" cy="256" r="190"/></clipPath></defs>
+<g clip-path="url(#c)" transform="rotate(-28 256 256)">
+<rect x="40" y="70" width="440" height="30"/>
+<rect x="40" y="126" width="440" height="30"/>
+<rect x="40" y="182" width="440" height="30"/>
+<rect x="40" y="238" width="440" height="30"/>
+<rect x="40" y="294" width="440" height="30"/>
+<rect x="40" y="350" width="440" height="30"/>
+<rect x="40" y="406" width="440" height="30"/>
+</g>
+</svg>

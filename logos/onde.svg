@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fff" stroke="none">
+<!-- [À REMPLACER] logo provisoire -->
+<g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round">
+<path d="M196 380 A60 60 0 0 1 316 380"/>
+<path d="M146 380 A110 110 0 0 1 366 380"/>
+<path d="M96 380 A160 160 0 0 1 416 380"/>
+<path d="M46 380 A210 210 0 0 1 466 380"/>
+</g><circle cx="256" cy="380" r="26"/>
+</svg>

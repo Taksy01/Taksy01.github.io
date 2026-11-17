@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fff" stroke="none">
+<!-- [À REMPLACER] logo provisoire -->
+<path fill-rule="evenodd" d="M256 56 A200 200 0 1 0 256.1 56 Z M256 176 A80 80 0 1 1 255.9 176 Z"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(18 256 256)" fill="#000"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(78 256 256)" fill="#000"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(138 256 256)" fill="#000"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(198 256 256)" fill="#000"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(258 256 256)" fill="#000"/>
+<rect x="250" y="56" width="12" height="124" transform="rotate(318 256 256)" fill="#000"/>
+</svg>
