@@ -344,3 +344,17 @@ main.home { padding-bottom: 0; }
 }
 .text-center:has(> .section-title) .text-muted { color: rgba(255,255,255,.88); }
 .text-center:has(> .section-title) .gradient-text { color: var(--ink); }
+
+/* compétences retenues */
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2.5rem; }
+.skill { padding: 2rem; border-radius: var(--r); background: var(--cream); }
+.skill svg { width: 48px; height: 48px; margin-bottom: 1.2rem; }
+.skill h3 { margin-bottom: .5rem; }
+.skill p { color: var(--ink-soft); }
+.skill.big { background: var(--orange); color: var(--white); grid-row: span 2; display: flex; flex-direction: column; justify-content: flex-end; }
+.skill.big h3 { font-size: 2rem; }
+.skill.big p { color: rgba(255,255,255,.92); font-size: 1.1rem; }
+@media (max-width: 900px) { .skills { grid-template-columns: 1fr; } .skill.big { grid-row: auto; } }
+.skill.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 48px 220px 1fr; gap: 1.5rem; align-items: center; }
+.skill.wide svg, .skill.wide h3 { margin: 0; }
+@media (max-width: 900px) { .skill.wide { grid-template-columns: 1fr; gap: .6rem; } }
