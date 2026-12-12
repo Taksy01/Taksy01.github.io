@@ -21,54 +21,49 @@
         </div>
     </header>
 
-    <main>
-        <section class="container hero">
+    <main class="home">
+        <section class="container home-hero">
             <div>
-                <span class="hero-badge">BUT Informatique · alternance chez Valeo</span>
+                <span class="hero-badge">BUT Informatique · alternant chez Valeo</span>
                 <h1>Alexandre<br><span class="gradient-text">Tricot</span></h1>
-                <p>Je développe des applications Web et logicielles. Le jour en entreprise, sur de vrais logiciels métier, le reste du temps sur mes propres projets : jeux, 3D, musique.</p>
+                <p>Développeur d'applications. En entreprise sur des logiciels de production, chez moi sur des jeux et de la 3D.</p>
                 <div class="flex gap-1 flex-wrap">
-                    <a href="profil.html" class="btn btn-primary">Mon profil pro <span>→</span></a>
-                    <a href="competences.html" class="btn">Compétences</a>
-                    <a href="https://github.com/taksy01" target="_blank" rel="noopener" class="btn">GitHub</a>
+                    <a href="profil.html" class="btn btn-primary">Mon profil pro →</a>
+                    <a href="https://github.com/taksy01" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
                 </div>
             </div>
-            <aside class="sheet" aria-label="Fiche d'identité">
-                <div class="sheet-head"><span>Fiche</span><span>2026</span></div>
-                <dl>
-                    <dt>Formation</dt><dd>BUT Informatique, 3<sup>e</sup> année</dd>
-                    <dt>Alternance</dt><dd>Valeo, Laval · 2<sup>e</sup> année</dd>
-                    <dt>Au quotidien</dt><dd>VB.NET, C#, Visual Studio</dd>
-                    <dt>Aussi</dt><dd>Java, Kotlin, PHP, C, SQL</dd>
-                    <dt>Contact</dt><dd><a href="mailto:alexandre.tricot16@gmail.com" style="border-bottom:1.5px solid var(--orange)">alexandre.tricot16@gmail.com</a></dd>
-                </dl>
-            </aside>
+            <div class="collage">
+                <div class="duo tall"><img src="images/prog.jpg" alt=""></div>
+                <a href="profil.html" class="card-o"><b>Logiciels de production chez Valeo</b><span class="mt-0-5">Voir mon alternance →</span></a>
+                <div><img src="images/japon.jpg" alt="Shibuya, Tokyo"></div>
+            </div>
         </section>
 
-        <section class="container" style="padding-bottom:4rem">
-            <div class="sec-title"><span class="num">DERNIÈRE RÉALISATION</span></div>
-            <div class="competence-block flex items-center" style="margin-bottom:0">
-                <div class="flex-1" style="border-right:2px solid var(--ink)">
-                    <img src="images/shapem.png" alt="Capture du jeu mobile Shape Madness" style="width:100%">
-                </div>
-                <div class="flex-1-5 p-2">
-                    <span class="hero-badge text-xs">Kotlin · Android</span>
-                    <h2 style="margin-bottom:1rem">Shape Madness</h2>
-                    <p class="text-muted my-1">
-                        Un shooter sur mobile, développé en entier : collisions en temps réel, boucle de jeu, logique objet en Kotlin.
-                    </p>
-                    <a href="competences.html" class="font-semibold link-arrow" style="border-bottom:2px solid var(--orange)">Voir dans mes compétences</a>
+        <div class="container"><div class="tape"></div></div>
+
+        <section class="band">
+            <div class="container feature">
+                <div class="shot"><img src="images/shapem.png" alt="Capture du jeu mobile Shape Madness"></div>
+                <div>
+                    <span class="kicker">Dernier projet perso</span>
+                    <h2>Shape Madness</h2>
+                    <div class="tags"><span class="tag">Kotlin</span><span class="tag">Android</span><span class="tag">Jeu</span></div>
+                    <p class="muted">Un shooter mobile développé en entier : collisions en temps réel, boucle de jeu, logique objet en Kotlin.</p>
+                    <a href="competences.html" class="link-arrow mt-1-5" style="display:inline-block">Voir dans mes compétences</a>
                 </div>
             </div>
         </section>
 
-        <section class="container">
-            <div class="sec-title"><span class="num">CE QUI M'INSPIRE</span></div>
-            <div class="traces-gallery">
-                <div class="trace-item h-200"><img src="images/japon.jpg" alt="Japon"><div class="trace-caption">Culture japonaise</div></div>
-                <div class="trace-item h-200"><img src="images/prog.jpg" alt="Programmation"><div class="trace-caption">Développement</div></div>
-                <div class="trace-item h-200"><img src="images/gaming.jpg" alt="Jeux vidéo"><div class="trace-caption">Jeux vidéo</div></div>
-                <div class="trace-item h-200"><img src="images/trompette.jpg" alt="Musique"><div class="trace-caption">Musique</div></div>
+        <section class="band band-cream">
+            <div class="container">
+                <span class="kicker">En dehors du code</span>
+                <h2>Ce qui m'inspire</h2>
+                <div class="passions">
+                    <a href="culture.html" class="passion duo"><img src="images/japon3.png" alt="Rue au Japon"><span>Japon</span></a>
+                    <a href="culture.html" class="passion duo"><img src="images/gaming.jpg" alt="Manette et clavier"><span>Jeux vidéo</span></a>
+                    <a href="culture.html" class="passion duo"><img src="images/trompette.jpg" alt="Trompette"><span>Musique</span></a>
+                    <a href="culture.html" class="passion duo"><img src="images/chant.png" alt="Rouge-gorge"><span>Nature</span></a>
+                </div>
             </div>
         </section>
     </main>

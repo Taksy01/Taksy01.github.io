@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Profil Professionnel - Alexandre Tricot</title>
+    <title>Profil pro — Alexandre Tricot</title>
     <link rel="stylesheet" href="style.css">
     </head>
 
@@ -23,62 +23,189 @@
         </div>
     </header>
 
-    <main class="container">
+    <main class="profil">
 
-        <section class="page-head">
-            <span class="label">05 / <b>Profil professionnel</b> · mis à jour semestre 5</span>
-            <h1>Profil<br><span class="gradient-text">pro</span></h1>
-            <p class="lead">Développeur en alternance chez Valeo, à Laval. Je travaille sur des logiciels qui existent déjà, tournent déjà, et que des gens utilisent chaque jour.</p>
+        <section class="p-hero">
+            <div class="container">
+                <span class="kicker">Valeo, Laval · alternance depuis septembre 2025</span>
+                <h1>Je développe les logiciels de production de l'usine.</h1>
+                <div class="facts">
+                    <span><b>VB.NET</b> et <b>C#</b></span>
+                    <span>Seul développeur d'une équipe de 3</span>
+                    <span>En autonomie, de l'analyse à la mise en prod</span>
+                </div>
+            </div>
+
+            <svg class="scene" viewBox="0 0 1200 270" role="img" aria-label="Un AGV va de la ligne de production à l'entrepôt avec une caisse de pièces, puis revient.">
+                <!-- sol -->
+                <rect x="0" y="236" width="1200" height="34" fill="#e24c04"/>
+                <line x1="250" y1="250" x2="960" y2="250" stroke="#fff" stroke-width="6" stroke-dasharray="26 16" stroke-linecap="round"/>
+
+                <!-- presse à injecter -->
+                <g>
+                    <path d="M120 40 h70 l-14 40 h-42 z" fill="#ffe9dc"/>
+                    <rect x="40" y="80" width="230" height="156" rx="16" fill="#fff"/>
+                    <rect x="60" y="102" width="120" height="70" rx="10" fill="#ffe9dc"/>
+                    <rect x="78" y="118" width="84" height="38" rx="6" fill="#ff5a0a" opacity=".35"/>
+                    <circle cx="225" cy="120" r="14" fill="#24150b"/>
+                    <rect x="200" y="150" width="50" height="10" rx="5" fill="#24150b" opacity=".2"/>
+                    <rect x="60" y="190" width="190" height="10" rx="5" fill="#24150b" opacity=".12"/>
+                </g>
+                <!-- poste opérateur avec l'appli -->
+                <g>
+                    <rect x="300" y="150" width="8" height="86" fill="#24150b"/>
+                    <rect x="270" y="112" width="68" height="48" rx="8" fill="#24150b"/>
+                    <rect x="282" y="124" width="44" height="22" rx="5" fill="#ff5a0a"/>
+                </g>
+                <text class="lbl" x="44" y="226">Ligne</text>
+
+                <!-- entrepôt -->
+                <g>
+                    <rect x="960" y="40" width="210" height="196" rx="10" fill="none" stroke="#fff" stroke-width="8"/>
+                    <line x1="964" y1="106" x2="1166" y2="106" stroke="#fff" stroke-width="8"/>
+                    <line x1="964" y1="172" x2="1166" y2="172" stroke="#fff" stroke-width="8"/>
+                    <rect x="980" y="62" width="52" height="40" rx="5" fill="#ffe9dc"/>
+                    <rect x="1040" y="70" width="44" height="32" rx="5" fill="#fff"/>
+                    <rect x="1096" y="128" width="54" height="40" rx="5" fill="#ffe9dc"/>
+                    <rect x="980" y="128" width="40" height="40" rx="5" fill="#fff"/>
+                    <rect class="rack-new" x="1040" y="190" width="56" height="42" rx="5" fill="#24150b"/>
+                </g>
+                <text class="lbl" x="1100" y="226">Entrepôt</text>
+
+                <!-- AGV -->
+                <g class="agv">
+                    <g class="agv-load">
+                        <rect x="368" y="150" width="62" height="46" rx="5" fill="#24150b"/>
+                        <rect x="368" y="150" width="62" height="10" rx="4" fill="#ffe9dc" opacity=".35"/>
+                    </g>
+                    <rect x="350" y="196" width="104" height="34" rx="10" fill="#fff"/>
+                    <rect x="350" y="208" width="104" height="8" fill="#24150b"/>
+                    <circle class="agv-beacon" cx="440" cy="190" r="6" fill="#24150b"/>
+                    <circle cx="370" cy="236" r="9" fill="#24150b"/>
+                    <circle cx="434" cy="236" r="9" fill="#24150b"/>
+                </g>
+            </svg>
         </section>
 
-        <section>
-            <div class="row">
-                <span class="label">01 · <b>Entreprise</b></span>
+        <section class="band">
+            <div class="container split">
                 <div>
-                    <h3>Valeo, Laval</h3>
-                    <p>Alternance en développement d'applications, 2<sup>e</sup> année. Mon poste : développer, reprendre et mettre en production des logiciels pour l'entreprise.</p>
+                    <span class="kicker">Mon plus gros chantier</span>
+                    <h2>L'appel d'AGV, refait en entier</h2>
+                    <p class="muted">Un AGV est un chariot autonome qui suit un chemin au sol.</p>
+                    <ol class="steps">
+                        <li><span>L'opérateur produit ses pièces sur la ligne.</span></li>
+                        <li><span>Depuis mon appli, il appelle un AGV.</span></li>
+                        <li><span>L'AGV reçoit sa mission et emporte les pièces à l'entrepôt.</span></li>
+                    </ol>
+                    <p>Testée sur la ligne avec les opérateurs, corrigée à chaque retour :</p>
+                    <div class="versions"><span class="v">v1</span><span class="fb">retours</span><span class="v">v2</span><span class="fb">retours</span><span class="v">…</span></div>
                 </div>
-            </div>
-
-            <div class="row">
-                <span class="label">02 · <b>Missions</b></span>
-                <div>
-                    <h3>Le cycle d'un logiciel que je reprends</h3>
-                    <p class="mb-2">La plupart de mes missions suivent le même chemin.</p>
-                    <div class="flow">
-                        <div><b>Reprendre</b><span>Un ancien logiciel, souvent écrit par quelqu'un d'autre.</span></div>
-                        <div><b>Développer</b><span>En VB.NET ou en C#, sous Visual Studio.</span></div>
-                        <div><b>Mettre en prod</b><span>Livrer aux utilisateurs.</span></div>
-                        <div><b>Écouter</b><span>Récupérer les retours, puis recommencer.</span></div>
+                <div class="vis">
+                    <div class="win" aria-hidden="true">
+                        <div class="win-bar"><i></i><i></i><i></i><span>Appel AGV</span></div>
+                        <div class="win-body">
+                            <div class="win-row"><span>Départ</span><b>Mon poste</b></div>
+                            <div class="win-row"><span>Destination</span><b>Entrepôt</b></div>
+                            <button class="win-btn" tabindex="-1">Appeler un AGV</button>
+                            <div class="win-status"><span class="dot"></span>Mission envoyée, AGV en route</div>
+                        </div>
                     </div>
-                    <p class="mt-1-5">En parallèle, je crée de petits outils sous Visual Studio pour répondre à des besoins précis.</p>
+                    <p class="caption">Le principe, pas l'interface réelle.</p>
                 </div>
             </div>
+        </section>
 
-            <div class="row">
-                <span class="label">03 · <b>Technologies</b></span>
+        <section class="band band-cream">
+            <div class="container split">
+                <div class="vis">
+                    <div class="old" aria-hidden="true">
+                        <div class="old-win a"><div class="t">Déclaration production <s></s></div><div class="b"><div class="f">Presse <i></i></div><div class="f">Pièces <i></i></div><div class="f">Rebuts <i></i></div><span class="ok">OK</span></div></div>
+                        <div class="q">?</div>
+                        <div class="old-win b2"><div class="t">Déclaration production <s></s></div><div class="b"><div class="f">Presse <i></i></div><div class="f">Pièces <i></i></div><div class="f">Rebuts <i></i></div><span class="ok">OK</span></div></div>
+                    </div>
+                </div>
                 <div>
-                    <h3>Ce que j'utilise</h3>
-                    <div class="stack hot mt-1-5">
-                        <div><div class="k">En entreprise</div><div class="v"><span class="t main">VB.NET</span><span class="t main">C#</span><span class="t main">Visual Studio</span></div></div>
-                        <div><div class="k">À l'IUT</div><div class="v"><span class="t">Java</span><span class="t">Kotlin</span><span class="t">PHP</span><span class="t">C</span></div></div>
-                        <div><div class="k">Données et outils</div><div class="v"><span class="t">SQL</span><span class="t">Git</span></div></div>
+                    <span class="kicker">Étude</span>
+                    <h2>Un très vieux logiciel… en double</h2>
+                    <p>Il sert à déclarer la production en injection plastique. Il existe en deux exemplaires qui font la même chose.</p>
+                    <p class="mt-1">Ma mission : l'analyser pour retrouver comment il fonctionne, puis dire si on peut fusionner les deux.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="band band-orange">
+            <div class="container">
+                <span class="kicker">Mise en production</span>
+                <h2>Livrer sans arrêter la ligne</h2>
+                <div class="trio">
+                    <div>
+                        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="30" height="36" rx="5"/><path d="M17 7v-2h14v2"/><path d="M16 21l4 4 8-8"/><path d="M16 33h16"/></svg>
+                        <h3>Préparer</h3>
+                        <p>La production passe avant tout. Tout est prêt et organisé avant d'intervenir.</p>
+                    </div>
+                    <div>
+                        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M17 41h14M24 33v8"/><path d="M24 14v12M18 20l6 6 6-6"/></svg>
+                        <h3>Installer</h3>
+                        <p>Directement sur le PC de la ligne, de préférence sur place. Bomgar permet aussi d'y accéder à distance.</p>
+                    </div>
+                    <div>
+                        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="15"/><path d="M24 27V19M20 5h8M24 5v7"/><path d="M36 12l3-3"/></svg>
+                        <h3>Réagir vite</h3>
+                        <p>Si un bug apparaît, il faut le trouver et le corriger rapidement.</p>
+                    </div>
+                </div>
+                <div class="conveyor" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="band">
+            <div class="container">
+                <span class="kicker">À côté</span>
+                <h2>Des petits outils, selon les besoins</h2>
+                <div class="tools">
+                    <div class="tool">
+                        <div class="ico"><svg viewBox="0 0 64 64"><path d="M8 18h40l10 14-10 14H8z" fill="#ff5a0a"/><circle cx="48" cy="32" r="3.5" fill="#fff"/><g fill="#fff"><rect x="15" y="24" width="3" height="16"/><rect x="21" y="24" width="2" height="16"/><rect x="26" y="24" width="4" height="16"/><rect x="33" y="24" width="2" height="16"/><rect x="38" y="24" width="3" height="16"/></g></svg></div>
+                        <h3>Impression d'étiquettes</h3>
+                        <p>Pour les inventaires.</p>
+                    </div>
+                    <div class="tool">
+                        <div class="ico"><svg viewBox="0 0 64 64" fill="none"><path d="M32 18v12M32 30L14 44M32 30l18 14M32 30v14" stroke="#24150b" stroke-width="3"/><rect x="22" y="6" width="20" height="14" rx="3" fill="#ff5a0a"/><rect x="5" y="42" width="18" height="14" rx="3" fill="#24150b"/><rect x="23" y="42" width="18" height="14" rx="3" fill="#ff5a0a"/><rect x="41" y="42" width="18" height="14" rx="3" fill="#24150b"/></svg></div>
+                        <h3>Gestion de réseau</h3>
+                        <p>Pour suivre et gérer le réseau.</p>
+                        <span class="for">Pour mon tuteur</span>
+                    </div>
+                    <div class="tool">
+                        <div class="ico"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="14" rx="20" ry="7" fill="#ff5a0a"/><path d="M12 14v34c0 4 9 7 20 7s20-3 20-7V14c0 4-9 7-20 7s-20-3-20-7z" fill="#24150b"/><text x="32" y="45" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="700" font-size="15" fill="#fff">97</text></svg></div>
+                        <h3>Éditeur Access 97</h3>
+                        <p>Pour ouvrir et modifier de vieilles bases Access.</p>
+                        <span class="for">Pour mon tuteur</span>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="row">
-                <span class="label">04 · <b>Ce que ça m'apporte</b></span>
-                <div>
-                    <p class="big-quote">Lire le code <em>des autres</em>, livrer à de vrais utilisateurs.</p>
-                    <p class="mt-1-5">Reprendre un vieux logiciel oblige à comprendre avant de modifier. Le mettre en production oblige à tenir compte des retours de ceux qui s'en servent.</p>
+        <section class="band band-cream">
+            <div class="container">
+                <span class="kicker">Au quotidien</span>
+                <h2>Mes outils chez Valeo</h2>
+                <p class="muted mt-1">WinForms pour les applis existantes, WPF pour les nouvelles.</p>
+                <div class="stack-grid">
+                    <div class="techno hot"><img src="images/tech/vbnet.svg" alt="">VB.NET</div>
+                    <div class="techno hot"><img src="images/tech/csharp.svg" alt="">C#</div>
+                    <div class="techno"><img src="images/tech/dotnet.svg" alt=""><span>.NET<small>WinForms · WPF</small></span></div>
+                    <div class="techno"><img src="images/tech/visualstudio.svg" alt="">Visual Studio</div>
+                    <div class="techno"><img src="images/tech/oracle.svg" alt="">Oracle</div>
+                    <div class="techno"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="14" rx="20" ry="7" fill="#ff5a0a"/><path d="M12 14v34c0 4 9 7 20 7s20-3 20-7V14c0 4-9 7-20 7s-20-3-20-7z" fill="#24150b"/></svg>Access</div>
+                    <div class="techno"><svg viewBox="0 0 64 64" fill="none" stroke="#24150b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="34" height="24" rx="4"/><rect x="30" y="30" width="28" height="20" rx="4" fill="#ff5a0a" stroke="#ff5a0a"/><path d="M18 44l8-8M26 44v-8h-8" stroke="#24150b"/></svg><span>Bomgar<small>accès à distance</small></span></div>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <footer class="mt-4">
+
+    <footer>
         <div class="container footer-content">
             <div>
                 <strong>Alexandre Tricot</strong><br>
