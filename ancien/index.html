@@ -3,92 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alexandre Tricot - Portfolio</title>
+    <title>Alexandre Tricot — Portfolio</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header>
         <div class="container nav-container">
-            <div class="logo">Alexandre <span class="gradient-text">Tricot</span></div>
+            <a class="logo" href="index.html">Alexandre<span class="gradient-text">Tricot</span></a>
             <nav class="nav-links">
                 <a href="index.html" class="active">Accueil</a>
                 <a href="competences.html">Compétences</a>
                 <a href="culture.html">Culture</a>
                 <a href="stage.html">Stage</a>
-                                <a href="profil.html">Profil Pro</a>
-
+                <a href="profil.html">Profil Pro</a>
+                <a href="recherche.html">Recherche</a>
             </nav>
         </div>
     </header>
 
     <main>
-        <!-- Hero Section -->
-        <section class="hero container">
-            <div class="hero-content">
-                <span class="hero-badge">Étudiant BUT Informatique</span>
-                <h1>Développeur<br> <span class="gradient-text">d'applications Web & Logiciels</span></h1>
-                <p>Passionné par le développement, les jeux vidéo et la culture japonaise, je construis des applications modernes et performantes. Bienvenue sur mon portfolio.</p>
-                
-                <div class="intro-actions flex gap-1">
-                    <a href="competences.html" class="btn btn-primary">Voir mes compétences</a>
-                    <a href="https://github.com/taksy01" target="_blank" class="btn border-light">Mon GitHub</a>
+        <section class="container hero">
+            <div>
+                <span class="hero-badge">BUT Informatique · alternance chez Valeo</span>
+                <h1>Alexandre<br><span class="gradient-text">Tricot</span></h1>
+                <p>Je développe des applications Web et logicielles. Le jour en entreprise, sur de vrais logiciels métier, le reste du temps sur mes propres projets : jeux, 3D, musique.</p>
+                <div class="flex gap-1 flex-wrap">
+                    <a href="profil.html" class="btn btn-primary">Mon profil pro <span>→</span></a>
+                    <a href="competences.html" class="btn">Compétences</a>
+                    <a href="https://github.com/taksy01" target="_blank" rel="noopener" class="btn">GitHub</a>
                 </div>
             </div>
-            
-
+            <aside class="sheet" aria-label="Fiche d'identité">
+                <div class="sheet-head"><span>Fiche</span><span>2026</span></div>
+                <dl>
+                    <dt>Formation</dt><dd>BUT Informatique, 3<sup>e</sup> année</dd>
+                    <dt>Alternance</dt><dd>Valeo, Laval · 2<sup>e</sup> année</dd>
+                    <dt>Au quotidien</dt><dd>VB.NET, C#, Visual Studio</dd>
+                    <dt>Aussi</dt><dd>Java, Kotlin, PHP, C, SQL</dd>
+                    <dt>Contact</dt><dd><a href="mailto:alexandre.tricot16@gmail.com" style="border-bottom:1.5px solid var(--orange)">alexandre.tricot16@gmail.com</a></dd>
+                </dl>
+            </aside>
         </section>
 
-        <!-- Section Actualité Rapide -->
-        <section class="container py-4">
-            <h2 class="text-center mb-3">Dernière Réalisation</h2>
-            
-            <div class="competence-block flex items-center gap-2 p-2">
-                <div class="flex-1">
-                    <img src="images/shapem.png" alt="Jeu Mobile Shape Madness" style="border-radius: 12px; width: 100%;">
+        <section class="container" style="padding-bottom:4rem">
+            <div class="sec-title"><span class="num">DERNIÈRE RÉALISATION</span></div>
+            <div class="competence-block flex items-center" style="margin-bottom:0">
+                <div class="flex-1" style="border-right:2px solid var(--ink)">
+                    <img src="images/shapem.png" alt="Capture du jeu mobile Shape Madness" style="width:100%">
                 </div>
-                <div class="flex-1-5">
-                    <span class="hero-badge mb-0-5 text-xs">Projet Kotlin (Android)</span>
-                    <h3 style="margin-top: 0.5rem; font-size: 1.5rem;">Shape Madness</h3>
+                <div class="flex-1-5 p-2">
+                    <span class="hero-badge text-xs">Kotlin · Android</span>
+                    <h2 style="margin-bottom:1rem">Shape Madness</h2>
                     <p class="text-muted my-1">
-                        Développement complet d'un jeu vidéo de type <strong>Shooter</strong> sur mobile Android. 
-                        Ce projet passionnant m'a demandé beaucoup de temps et d'investissement : gestion des collisions en temps réel, boucle de gameplay dynamique, logique objet sous Kotlin et interface fun !
+                        Un shooter sur mobile, développé en entier : collisions en temps réel, boucle de jeu, logique objet en Kotlin.
                     </p>
-                    <a href="competences.html" class="text-accent font-semibold">Découvrir dans mes compétences &rarr;</a>
+                    <a href="competences.html" class="font-semibold link-arrow" style="border-bottom:2px solid var(--orange)">Voir dans mes compétences</a>
                 </div>
             </div>
         </section>
 
-        <!-- Galerie Passions -->
-        <section class="container pb-4">
-            <h2 class="text-center mb-2">Ce qui m'inspire</h2>
-            <div class="traces-gallery grid-auto-fit">
-                <div class="trace-item h-200">
-                    <img src="images/japon.jpg" alt="Japon">
-                    <div class="trace-caption">Culture Japonaise</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/prog.jpg" alt="Programmation">
-                    <div class="trace-caption">Développement</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/gaming.jpg" alt="Gaming">
-                    <div class="trace-caption">Jeux Vidéo</div>
-                </div>
-                <div class="trace-item h-200">
-                    <img src="images/trompette.jpg" alt="Musique">
-                    <div class="trace-caption">Musique</div>
-                </div>
+        <section class="container">
+            <div class="sec-title"><span class="num">CE QUI M'INSPIRE</span></div>
+            <div class="traces-gallery">
+                <div class="trace-item h-200"><img src="images/japon.jpg" alt="Japon"><div class="trace-caption">Culture japonaise</div></div>
+                <div class="trace-item h-200"><img src="images/prog.jpg" alt="Programmation"><div class="trace-caption">Développement</div></div>
+                <div class="trace-item h-200"><img src="images/gaming.jpg" alt="Jeux vidéo"><div class="trace-caption">Jeux vidéo</div></div>
+                <div class="trace-item h-200"><img src="images/trompette.jpg" alt="Musique"><div class="trace-caption">Musique</div></div>
             </div>
         </section>
-
     </main>
 
     <footer>
         <div class="container footer-content">
             <div>
                 <strong>Alexandre Tricot</strong><br>
-                <span>© 2025 • Tous droits réservés</span>
+                <span>© 2026 • Tous droits réservés</span>
             </div>
             <div>
                 <a href="mailto:alexandre.tricot16@gmail.com" class="link-arrow text-accent">alexandre.tricot16@gmail.com</a>
