@@ -1,130 +1,456 @@
 <!doctype html>
-<html lang="fr" class="intro">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>TAKSY — Coulée</title>
-    <meta name="description" content="Portfolio de Taksy. Un film en béton, piloté au scroll : huit zones, du seuil d'une mégastructure jusqu'au-dessus des nuages." />
-    <link rel="canonical" href="https://taksy.dev" />
-    <meta property="og:type" content="website" /><meta property="og:title" content="TAKSY — Coulée" /><meta property="og:description" content="Portfolio de Taksy. Un film en béton, piloté au scroll : huit zones, du seuil d'une mégastructure jusqu'au-dessus des nuages." />
-    <meta property="og:image" content="https://taksy.dev/og.jpg" /><meta property="og:url" content="https://taksy.dev" />
-    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://taksy.dev/og.jpg" />
-    <meta name="theme-color" content="#07090b" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090b'/%3E%3Cpath fill='%23e9e6df' fill-rule='evenodd' d='M7 4h18v24H7z M13.5 10v18h5V10z'/%3E%3C/svg%3E" />
-    <noscript><style>#lecture{color:#e9e6df;max-width:920px;margin:0 auto;padding:6vh 20px;font:17px/1.6 system-ui,sans-serif;width:auto!important;height:auto!important;position:static!important;overflow:visible!important}#gl,#scroll-spacer{display:none}</style></noscript>
-    <script type="module" crossorigin src="/assets/index-D-xzHbpy.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DWHb285E.css">
-  </head>
-  <body>
-    <a href="#lecture" class="skip" data-action="lecture" style="position:absolute;left:-9999px">Passer au contenu (mode lecture)</a>
-    <canvas id="gl" aria-hidden="true"></canvas>
-    <div id="ui"></div>
-    <main id="lecture" lang="fr">
-  <div class="lc-bar"><span>Taksy — mode lecture</span><button type="button" data-action="lecture">Revenir à l’expérience immersive</button></div>
-  <h1>Taksy</h1>
-  <p class="meta">Développeur créatif — Web, 3D temps réel, outils — France <span class="todo">[À REMPLACER]</span></p>
-  <section aria-labelledby="l-profil"><h2 id="l-profil">01 — Profil</h2>
-    <p>Je construis des interfaces qui ont un poids : du code propre, une lumière juste, un mouvement qui a une raison d'être.</p><p>Mon terrain, c'est la jonction entre le développement web et l'image de synthèse — là où un site cesse d'être une page et devient un lieu.</p><p>Je photographie ce que je traverse. L'architecture, surtout : le béton, la pluie, ce que la nature reprend.</p>
-    <p class="meta">Compétences : WebGL · Three.js · GLSL · TypeScript · Animation · Direction artistique · Front-end · Node.js · Interface · Photographie</p>
-    <p class="meta">Outils : VS Code · Blender · Figma · Git · Vite · GSAP · Claude Code</p>
-    <p class="meta">Langues : Français (langue maternelle) · Anglais (courant) · Japonais (notions)</p>
-  </section>
-  <section aria-labelledby="l-formation"><h2 id="l-formation">02 — Formation</h2>
-    <article><h3>Master Informatique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2022 — 2024 — Université — à préciser — Parcours image, interaction, 3D</p><p>Rendu temps réel, géométrie algorithmique, interaction homme-machine. Mémoire sur l'éclairage physiquement réaliste dans le navigateur.</p></article><article><h3>Licence Informatique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2019 — 2022 — Université — à préciser — Mention bien</p><p>Algorithmique, systèmes, réseaux, bases de données. Premiers projets WebGL en autonomie.</p></article><article><h3>Baccalauréat scientifique <span class="todo">[À REMPLACER]</span></h3><p class="meta">2019 — Lycée — à préciser — Spécialité mathématiques</p><p>Option informatique et sciences du numérique.</p></article><article><h3>Formation continue <span class="todo">[À REMPLACER]</span></h3><p class="meta">Depuis 2017 — Documentation, code source, pratique — Autodidacte</p><p>Shaders, typographie, photographie. Ce qui ne s'enseigne pas en amphi s'apprend en livrant.</p></article>
-  </section>
-  <section aria-labelledby="l-projets"><h2 id="l-projets">03 — Projets</h2><article id="lecture-halden">
-    <h3>Halden <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">PRJ_01 — Configurateur 3D — 2026 — Développement WebGL, intégration, pipeline d'assets</p>
-    <p>Un configurateur de mobilier en temps réel : chaque essence de bois, chaque tissu, sous une lumière de studio crédible.</p>
-    <p><strong>Contexte.</strong> Un fabricant de mobilier vendait sur photos. Chaque nouvelle finition demandait un shooting. Il fallait un outil où le client compose sa pièce et la voit comme en showroom, sur un téléphone de milieu de gamme.</p>
-    <ul><li>Audit des modèles CAO et mise en place d'un pipeline automatique : décimation, UV, compression Draco et KTX2.</li><li>Écriture d'un éclairage de studio pré-calculé, avec ombres de contact et reflets cohérents pour chaque matière.</li><li>Interface minimale : trois gestes, pas de menu. La pièce reste le sujet.</li><li>Budget de performance strict : 2 Mo au premier affichage, 60 images par seconde sur mobile.</li></ul>
-    <p><strong>Résultat.</strong> Le configurateur remplace les shootings de finitions. Le temps passé sur les fiches produit a doublé et les retours pour « couleur non conforme » ont nettement baissé.</p>
-    
-    <p class="meta">Three.js · TypeScript · glTF / KTX2 · Vite — <a href="https://example.com/halden" rel="noopener">Voir en ligne</a></p>
-  </article><article id="lecture-strate">
-    <h3>Strate <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">PRJ_02 — Site éditorial — 2025 — Direction technique, développement front-end, animation</p>
-    <p>Le site d'une agence d'architecture, pensé comme une coupe : on descend dans les projets couche par couche.</p>
-    <p><strong>Contexte.</strong> L'agence avait vingt ans de réalisations et un site qui les rangeait en vignettes. Elle voulait qu'on lise un bâtiment comme elle le dessine : en plan, en coupe, en détail.</p>
-    <ul><li>Atelier avec les architectes pour extraire leur façon de présenter un projet en revue.</li><li>Maquette typographique d'abord : une grille stricte, tirée de leurs propres cartouches.</li><li>Transitions de page en coupe : l'image se tranche et laisse voir la suivante.</li><li>CMS réglé pour que l'équipe publie sans jamais casser la grille.</li></ul>
-    <p><strong>Résultat.</strong> Un site que l'agence met à jour elle-même chaque mois. Distingué par une mention sur un site de référence du design web.</p>
-    
-    <p class="meta">Astro · GSAP · WebGL · Sanity — <a href="https://example.com/strate" rel="noopener">Voir en ligne</a> · <a href="https://github.com/" rel="noopener">GitHub</a></p>
-  </article><article id="lecture-onde">
-    <h3>Onde <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">PRJ_03 — Tableau de bord temps réel — 2025 — Conception d'interface, développement full-stack</p>
-    <p>Un tableau de bord pour un réseau de capteurs acoustiques : voir le bruit d'une ville comme une météo.</p>
-    <p><strong>Contexte.</strong> Une collectivité déployait deux cents capteurs sonores. Les données arrivaient dans des tableurs que personne n'ouvrait. Il fallait rendre le bruit lisible en dix secondes par un élu comme par un technicien.</p>
-    <ul><li>Entretiens avec les agents de terrain : ce qu'ils regardent vraiment, dans quel ordre.</li><li>Une carte de chaleur vivante plutôt que des courbes : le bruit se lit dans l'espace avant de se lire dans le temps.</li><li>Flux temps réel par WebSocket, avec dégradation propre quand la connexion tombe.</li><li>Export automatique des rapports réglementaires.</li></ul>
-    <p><strong>Résultat.</strong> Adopté par trois services. Les plaintes sont désormais croisées avec les mesures en moins d'une minute.</p>
-    
-    <p class="meta">SvelteKit · WebSocket · D3 · PostgreSQL — <a href="https://github.com/" rel="noopener">GitHub</a></p>
-  </article><article id="lecture-meridien">
-    <h3>Méridien <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">PRJ_04 — Identité 3D et site de lancement — 2024 — Direction artistique, modélisation, développement</p>
-    <p>L'identité en mouvement d'un festival de musique électronique : une sphère striée qui réagit au son.</p>
-    <p><strong>Contexte.</strong> Un festival naissant, sans image. Une seule contrainte : que l'identité tienne autant sur une affiche que sur un écran de scène de douze mètres.</p>
-    <ul><li>Recherche de forme : une sphère coupée de méridiens, simple à reconnaître, riche à animer.</li><li>Shader réactif à l'analyse spectrale du son, calibré pour ne jamais devenir illisible.</li><li>Déclinaison générative : chaque artiste reçoit une variante unique de la sphère.</li><li>Site de lancement à une seule page, billetterie intégrée.</li></ul>
-    <p><strong>Résultat.</strong> Billetterie écoulée en neuf jours. L'identité a été reconduite pour l'édition suivante.</p>
-    
-    <p class="meta">Blender · Three.js · GLSL · Web Audio — <a href="https://example.com/meridien" rel="noopener">Voir en ligne</a></p>
-  </article></section>
-  <section aria-labelledby="l-vibe"><h2 id="l-vibe">04 — Projets vibecodés</h2><p>Projets réalisés avec l’aide d’une IA, et assumés comme tels.</p><article id="lecture-coulee">
-    <h3>Coulée</h3>
-    <p class="meta">VBC_01 — Ce portfolio — 2026 — Direction, brief, arbitrages — assisté par IA (Une nuit)</p>
-    <p>Le site que vous parcourez. Un film en béton piloté au scroll, écrit en une nuit par une IA à partir d'un brief de direction artistique.</p>
-    <p><strong>Contexte.</strong> Je voulais un portfolio qui soit un lieu, pas une page. J'ai écrit la direction — le béton, la pluie, la lumière qui court sur les arêtes — et j'ai laissé une IA construire pendant que je dormais.</p>
-    <ul><li>Un brief long, précis sur la sensation, libre sur les moyens.</li><li>Un agent autonome : moteur, matériaux, zones, son, puis auto-critique sur captures d'écran.</li><li>Au matin : relire les décisions consignées, trier, corriger.</li></ul>
-    <p><strong>Résultat.</strong> Huit zones, deux effets signature, zéro template. Tout le contenu se modifie dans des fichiers JSON.</p>
-    <blockquote>Ce site doit donner la même sensation que de marcher seul, la nuit, dans une architecture de Tadao Ando envahie par la nature, sous la pluie, avec une caméra de cinéma. Chaque pixel, chaque son et chaque mouvement doit servir cette sensation.</blockquote>
-    <p class="meta">Three.js · GLSL · GSAP · Lenis · TypeScript · Vite</p>
-  </article><article id="lecture-kanji-drill">
-    <h3>Kanji Drill <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">VBC_02 — Application de révision — 2026 — Idée, tests, retours — assisté par IA (2 soirées)</p>
-    <p>Réviser les kanji par répétition espacée, hors ligne, dans le train. Fait pour préparer un voyage.</p>
-    <p><strong>Contexte.</strong> Avant de partir au Japon, je voulais lire les panneaux. Les applications existantes en faisaient trop. Il me fallait une carte, un tracé, une réponse.</p>
-    <ul><li>Décrire le besoin en dix lignes.</li><li>Itérer sur l'algorithme d'espacement en conversation.</li><li>Tester chaque matin dans les transports.</li></ul>
-    <p><strong>Résultat.</strong> Quatre cents caractères mémorisés en deux mois. Utilisée tous les jours du voyage.</p>
-    <blockquote>Une application de révision de kanji par répétition espacée. Une carte à la fois, le tracé animé, trois boutons. Hors ligne. Rien d'autre.</blockquote>
-    <p class="meta">SvelteKit · IndexedDB · PWA — <a href="https://github.com/" rel="noopener">GitHub</a></p>
-  </article><article id="lecture-depot">
-    <h3>Dépôt <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">VBC_03 — Outil en ligne de commande — 2025 — Spécification, relecture — assisté par IA (1 week-end)</p>
-    <p>Un outil qui archive et indexe tous mes dépôts Git, pour retrouver un bout de code écrit il y a quatre ans.</p>
-    <p><strong>Contexte.</strong> Trop de dépôts, trop de machines. Je cherchais sans cesse un shader ou un script déjà écrit quelque part.</p>
-    <ul><li>Lister les commandes voulues avant toute ligne de code.</li><li>Laisser l'IA proposer le schéma de base, puis le contredire.</li><li>Relire chaque commit.</li></ul>
-    <p><strong>Résultat.</strong> Une recherche plein texte sur dix ans de code en quarante millisecondes.</p>
-    <blockquote>Un outil en ligne de commande, en Go, qui clone, met à jour et indexe en plein texte une liste de dépôts Git. Rapide, un seul binaire, pas de démon.</blockquote>
-    <p class="meta">Go · SQLite — <a href="https://github.com/" rel="noopener">GitHub</a></p>
-  </article><article id="lecture-grain">
-    <h3>Grain <span class="todo">[À REMPLACER]</span></h3>
-    <p class="meta">VBC_04 — Laboratoire photo dans le navigateur — 2025 — Direction, réglage des rendus — assisté par IA (3 soirées)</p>
-    <p>Un émulateur de pellicule : courbes, halation, grain. Mes photos de voyage passent toutes par là.</p>
-    <p><strong>Contexte.</strong> Je voulais retrouver le rendu de pellicules disparues sans ouvrir un logiciel de retouche.</p>
-    <ul><li>Fournir des scans de référence.</li><li>Demander un shader par étape de la chaîne argentique.</li><li>Comparer, corriger à l'œil.</li></ul>
-    <p><strong>Résultat.</strong> Cinq émulsions crédibles. Un export pleine résolution sans serveur.</p>
-    <blockquote>Un émulateur de pellicule dans le navigateur. Courbe caractéristique, halation, grain dépendant de la densité. Je fournis les scans, tu écris les shaders.</blockquote>
-    <p class="meta">WebGL · GLSL · TypeScript — <a href="https://example.com/grain" rel="noopener">Voir en ligne</a> · <a href="https://github.com/" rel="noopener">GitHub</a></p>
-  </article></section>
-  <section aria-labelledby="l-autres"><h2 id="l-autres">05 — Sports et loisirs</h2>
-    <article><h3>Escalade</h3><p class="meta">ARC_01 — Sport — 7 ans de pratique</p><p>Sept ans de grimpe. Lire une voie avant de la tenter, tomber, recommencer.</p></article><article><h3>Golf</h3><p class="meta">ARC_02 — Sport — 12 ans de pratique</p><p>Douze ans de parcours. Un geste répété jusqu'à ce qu'il devienne simple.</p></article><article><h3>Trompette</h3><p class="meta">ARC_03 — Musique — 14 ans de pratique</p><p>Quatorze ans de trompette. Le souffle, la justesse, l'écoute des autres.</p></article><article><h3>Japonais</h3><p class="meta">ARC_04 — Langue — Apprentissage en cours</p><p>J'apprends le japonais. Assez pour lire un quai de gare, pas encore assez pour tout comprendre.</p></article>
-  </section>
-  <section aria-labelledby="l-voyages"><h2 id="l-voyages">06 — Voyages</h2>
-    <article><h3><span lang="ja">日本</span> Japon — 2026</h3><p>Deux semaines en août. La chaleur, les cigales, le vermillon des sanctuaires contre le vert. De Tokyo à Nara par le Tōkaidō.</p>
-      <h4>Tokyo <span class="meta">2 — 7 août 2026 — 35.6762° N 139.6503° E</span></h4><p>La ville par le haut et par le bas : les tours de Shinjuku en contre-plongée, les enseignes d'Akihabara, la pagode de Sensō-ji quand la foule est partie.</p>
-        <div class="ph"><figure><img src="/voyages/_gen/jp/20260802_113808-640.webp" alt="Hippodrome de Tokyo, Fuchū — la tribune, à vide" width="4000" height="2252" loading="lazy"><figcaption>Hippodrome de Tokyo, Fuchū — la tribune, à vide</figcaption></figure><figure><img src="/voyages/_gen/jp/20260803_121832-640.webp" alt="Sous-bois, en pleine ville" width="4000" height="2252" loading="lazy"><figcaption>Sous-bois, en pleine ville</figcaption></figure><figure><img src="/voyages/_gen/jp/20260803_194032-640.webp" alt="Akihabara, la nuit" width="4000" height="2252" loading="lazy"><figcaption>Akihabara, la nuit</figcaption></figure><figure><img src="/voyages/_gen/jp/20260804_105652-640.webp" alt="Le carrefour de Shibuya" width="4000" height="2252" loading="lazy"><figcaption>Le carrefour de Shibuya</figcaption></figure><figure><img src="/voyages/_gen/jp/20260805_134059-640.webp" alt="Étang, jardin de Tokyo" width="4000" height="2252" loading="lazy"><figcaption>Étang, jardin de Tokyo</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_110028-640.webp" alt="Pagode à cinq étages, Sensō-ji" width="2449" height="2252" loading="lazy"><figcaption>Pagode à cinq étages, Sensō-ji</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_142717-640.webp" alt="Akihabara, plein soleil" width="4000" height="2252" loading="lazy"><figcaption>Akihabara, plein soleil</figcaption></figure><figure><img src="/voyages/_gen/jp/20260806_185443-640.webp" alt="Façade d'enseignes, à l'heure bleue" width="4000" height="2252" loading="lazy"><figcaption>Façade d'enseignes, à l'heure bleue</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_141048-640.webp" alt="Contre-plongée, tours de Shinjuku" width="2252" height="4000" loading="lazy"><figcaption>Contre-plongée, tours de Shinjuku</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_1410541-640.webp" alt="La même, en noir et blanc" width="4000" height="2252" loading="lazy"><figcaption>La même, en noir et blanc</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_173425-640.webp" alt="La skyline depuis l'herbe" width="4000" height="2252" loading="lazy"><figcaption>La skyline depuis l'herbe</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_182839-640.webp" alt="Porte d'un sanctuaire, fin d'après-midi" width="4000" height="2252" loading="lazy"><figcaption>Porte d'un sanctuaire, fin d'après-midi</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_194918-640.webp" alt="Sensō-ji, la pagode de nuit" width="2252" height="4000" loading="lazy"><figcaption>Sensō-ji, la pagode de nuit</figcaption></figure><figure><img src="/voyages/_gen/jp/20260807_195359-640.webp" alt="Sensō-ji, l'enceinte vide" width="3956" height="1719" loading="lazy"><figcaption>Sensō-ji, l'enceinte vide</figcaption></figure></div><h4>Fuji <span class="meta">8 août 2026 — 35.142° N 138.6633° E</span></h4><p>Sept heures du matin, côté droit du Shinkansen. Il se montre trente secondes.</p>
-        <div class="ph"><figure><img src="/voyages/_gen/jp/20260808_071804-640.webp" alt="Le mont Fuji depuis le Tōkaidō Shinkansen" width="2252" height="4000" loading="lazy"><figcaption>Le mont Fuji depuis le Tōkaidō Shinkansen</figcaption></figure></div><h4>Kyoto <span class="meta">9 — 11 août 2026 — 35.0116° N 135.7681° E</span></h4><p>Le bois, la mousse, les jardins réglés au centimètre. Et dix mille portes vermillon à gravir tôt, avant la chaleur.</p>
-        <div class="ph"><figure><img src="/voyages/_gen/jp/20260809_131934-640.webp" alt="La terrasse du Kiyomizu-dera" width="4000" height="2252" loading="lazy"><figcaption>La terrasse du Kiyomizu-dera</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_101613-640.webp" alt="Fushimi Inari, sous les torii" width="4000" height="2252" loading="lazy"><figcaption>Fushimi Inari, sous les torii</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_123142-640.webp" alt="Allée d'un temple, haies taillées" width="4000" height="2252" loading="lazy"><figcaption>Allée d'un temple, haies taillées</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_142904-640.webp" alt="Jardin de mousse sous les érables" width="4000" height="2252" loading="lazy"><figcaption>Jardin de mousse sous les érables</figcaption></figure><figure><img src="/voyages/_gen/jp/20260810_145138-640.webp" alt="Pavillon et cèdre" width="4000" height="2252" loading="lazy"><figcaption>Pavillon et cèdre</figcaption></figure><figure><img src="/voyages/_gen/jp/20260811_123141-640.webp" alt="Jardin sec et étang" width="4000" height="2252" loading="lazy"><figcaption>Jardin sec et étang</figcaption></figure><figure><img src="/voyages/_gen/jp/20260811_173925-640.webp" alt="Kyoto, la rue en fin de journée" width="2252" height="4000" loading="lazy"><figcaption>Kyoto, la rue en fin de journée</figcaption></figure></div><h4>Osaka <span class="meta">14 — 15 août 2026 — 34.6937° N 135.5023° E</span></h4><p>Plus bruyante, plus directe. Un temple fondé au sixième siècle, et des rues qui ne s'éteignent pas.</p>
-        <div class="ph"><figure><img src="/voyages/_gen/jp/20260814_141546-640.webp" alt="Shitennō-ji" width="4000" height="2252" loading="lazy"><figcaption>Shitennō-ji</figcaption></figure><figure><img src="/voyages/_gen/jp/20260814_215036-640.webp" alt="Minami, vingt-deux heures" width="2252" height="4000" loading="lazy"><figcaption>Minami, vingt-deux heures</figcaption></figure><figure><img src="/voyages/_gen/jp/20260815_184632-640.webp" alt="Lanternes, Shinsekai" width="4000" height="2252" loading="lazy"><figcaption>Lanternes, Shinsekai</figcaption></figure></div><h4>Nara <span class="meta">15 août 2026 — 34.6851° N 135.8048° E</span></h4><p>Les daims ne demandent rien. Ils attendent qu'on comprenne.</p>
-        <div class="ph"><figure><img src="/voyages/_gen/jp/20260815_121218-640.webp" alt="Daim sika, à l'ombre" width="4000" height="2252" loading="lazy"><figcaption>Daim sika, à l'ombre</figcaption></figure><figure><img src="/voyages/_gen/jp/20260815_123404-640.webp" alt="Un faon devant le torii" width="4000" height="2252" loading="lazy"><figcaption>Un faon devant le torii</figcaption></figure></div>
-    </article>
-  </section>
-  <section aria-labelledby="l-contact"><h2 id="l-contact">07 — Contact</h2>
-    <p><a href="mailto:contact@taksy.dev">contact@taksy.dev</a> <span class="todo">[À REMPLACER]</span></p>
-    <p><a href="https://github.com/" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a> · <a href="https://www.instagram.com/" rel="noopener">Instagram</a></p>
-  </section>
-</main>
-    <div id="scroll-spacer" aria-hidden="true"></div>
-  </body>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alexandre Tricot — Développeur en alternance</title>
+  <meta name="description" content="Alexandre Tricot, développeur en alternance chez Valeo à Laval et étudiant en BUT Informatique à l'IUT de Laval : parcours, projets, compétences." />
+  <meta name="theme-color" content="#0a0b0e" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e2382a'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-D40vJ4GH.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BRDCJn0P.css">
+</head>
+<body>
+  <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="round-rim" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.250" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="round-rim-m" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.225" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="round-rim-l" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.275" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+  </svg>
+  <!-- ============ PRÉCHARGEMENT ============ -->
+  <div class="loader" aria-hidden="true">
+    <canvas class="loader__led"></canvas>
+    <div class="loader__meta mono">
+      <span>Portfolio</span>
+      <span class="loader__count">000</span>
+      <span>Alexandre Tricot — 2026</span>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__label mono"></span></div>
+
+  <!-- ============ RAIL DE NAVIGATION ============ -->
+  <nav class="rail glass" aria-label="Sections">
+    <a href="#hero" class="rail__home" aria-label="Accueil">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5M7.5 13h3M7.5 16.2h6"/></svg>
+    </a>
+    <span class="rail__ind"></span>
+    <a href="#concept" data-tip="Présentation"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.4"/><path d="M12 8.6v5.6l-3 6M12 14.2l3 6M8 11.5l4-1.5 4 1.5"/></svg></a>
+    <a href="#parcours" data-tip="Parcours"><svg viewBox="0 0 24 24"><path d="M3 19C9 19 9 5 21 5"/><circle cx="21" cy="5" r="1.6"/></svg></a>
+    <a href="#projets" data-tip="Projets"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="3.5"/><path d="M8 21h8M12 18v3"/></svg></a>
+    <a href="#dossiers" data-tip="Petits projets"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+    <a href="#competences" data-tip="Compétences"><svg viewBox="0 0 24 24"><g class="dots"><circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/></g></svg></a>
+    <a href="#passions" data-tip="Passions"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg></a>
+    <a href="#contact" data-tip="Contact"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+  </nav>
+
+  <!-- ============ BARRE DU HAUT ============ -->
+  <header class="topbar">
+    <div class="topbar__id">
+      <span class="muted">Alexandre</span> <b>Tricot</b>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 11 5-3v8l-5-3"/></svg>
+    </div>
+    <div class="topbar__right mono">
+      <span class="topbar__clock"><i class="live"></i><span data-clock>Laval — 00:00:00</span></span>
+      <a class="chip chip--ghost" href="#contact">Me contacter</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 00 — HERO ============ -->
+    <section id="hero" class="hero" data-theme="dark">
+      <div class="hero__canvas"></div>
+      <noscript><div class="hero__fallback"></div></noscript>
+
+      <h1 class="hero__title" aria-label="Alexandre Tricot"><span class="hero__l" aria-hidden="true">ALEXANDRE</span><span class="hero__l hero__l--2" aria-hidden="true">TRICOT</span></h1>
+
+      <!-- le hero ne montre que lui : la lumière, le nom, et l'invitation à descendre -->
+      <div class="hero__corners mono">
+        <a href="#concept" class="scroll-cue"><span class="scroll-cue__track"><i></i></span>Défiler</a>
+      </div>
+    </section>
+
+
+    <!-- ============ 01 — PRÉSENTATION ============ -->
+    <section id="concept" class="sec concept" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">01</span>
+          <span class="eyebrow mono">Présentation</span>
+        </header>
+        <p class="manifesto" data-words>
+          Alexandre Tricot. Développeur en alternance chez Valeo, à Laval, et étudiant en troisième année de BUT Informatique à l'IUT de Laval.
+          Je construis des outils pour l'atelier&nbsp;: l'appli qui appelle un chariot autonome depuis un poste de production, la reprise d'applications WinForms, Oracle et Access.
+          À côté, il y a Deepvale, un projet perso où la lumière passe avant tout.
+        </p>
+        <div class="concept__pillars">
+          <article class="pillar">
+            <span class="mono pillar__n">Valeo · Laval</span>
+            <h3>Développeur en alternance</h3>
+            <p>Seul développeur d'une équipe de trois. Je reprends des applications métier qui tournent tous les jours et je conçois les nouvelles, du besoin à la mise en service.</p>
+          </article>
+          <article class="pillar">
+            <span class="mono pillar__n">2024 — 2027</span>
+            <h3>BUT Informatique</h3>
+            <p>Troisième année à l'IUT de Laval, en alternance. <span class="ph">[Parcours ou spécialité à compléter.]</span></p>
+          </article>
+          <article class="pillar">
+            <span class="mono pillar__n">Projet perso</span>
+            <h3>Deepvale</h3>
+            <p>Un monde sombre traversé de rais de lumière. <span class="ph">[Ce que c’est, avec quoi il est fait, où il en est.]</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 — PARCOURS ============ -->
+    <section id="parcours" class="sec parcours" data-theme="dark">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">02</span>
+          <span class="eyebrow mono">Parcours</span>
+          <h2 class="title">Du bac<br />à <span class="red">Valeo.</span></h2>
+          <p class="sec__lede">L'alternance, la formation, le stage, le bac&nbsp;: du plus récent au plus ancien. Chaque étape s'ouvre en grand.</p>
+          <div class="parcours__now" aria-hidden="true"><b data-tl-n>01</b><span class="mono">/ 04</span><em class="mono" data-tl-cat>Alternance</em></div>
+        </header>
+        <ol class="tl" data-tl>
+          <li class="tl__rail" aria-hidden="true"><i class="tl__fill"></i><b class="tl__dot"></b></li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="valeo">
+              <span class="tl__date mono"><span class="ph">[2025]</span> — 2027</span>
+              <span class="tl__main">
+                <span class="tl__cat mono">Alternance</span>
+                <span class="tl__title">Développeur en alternance</span>
+                <span class="tl__place">Valeo · Laval</span>
+                <span class="tl__desc">L'appli d'appel d'AGV, la reprise d'applications WinForms, Oracle et Access. Seul développeur d'une équipe de trois.</span>
+              </span>
+              <span class="tl__thumb glass-dark"><canvas data-tex="signal"></canvas></span>
+              <span class="key key--dark tl__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </button>
+          </li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="but">
+              <span class="tl__date mono">2024 — 2027</span>
+              <span class="tl__main">
+                <span class="tl__cat mono">Formation</span>
+                <span class="tl__title">BUT Informatique</span>
+                <span class="tl__place">IUT de Laval</span>
+                <span class="tl__desc">Troisième année, en alternance. <span class="ph">[Parcours, projets marquants.]</span></span>
+              </span>
+              <span class="tl__thumb glass-dark"><canvas data-tex="ardoise"></canvas></span>
+              <span class="key key--dark tl__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </button>
+          </li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="stage">
+              <span class="tl__date mono"><span class="ph">[Dates]</span></span>
+              <span class="tl__main">
+                <span class="tl__cat mono">Stage</span>
+                <span class="tl__title"><span class="ph">[Intitulé du stage]</span></span>
+                <span class="tl__place"><span class="ph">[Entreprise · ville]</span></span>
+                <span class="tl__desc"><span class="ph">[Une phrase sur la mission.]</span></span>
+              </span>
+              <span class="tl__thumb glass-dark"><canvas data-tex="braise"></canvas></span>
+              <span class="key key--dark tl__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </button>
+          </li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="bac">
+              <span class="tl__date mono"><span class="ph">[Année]</span></span>
+              <span class="tl__main">
+                <span class="tl__cat mono">Diplôme</span>
+                <span class="tl__title">Baccalauréat</span>
+                <span class="tl__place"><span class="ph">[Lycée · ville]</span></span>
+                <span class="tl__desc"><span class="ph">[Spécialités, mention.]</span></span>
+              </span>
+              <span class="tl__thumb glass-dark"><canvas data-tex="encre"></canvas></span>
+              <span class="key key--dark tl__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </button>
+          </li>
+        </ol>
+        <div class="side">
+          <p class="mono side__k">Jobs et stages à côté</p>
+          <button class="row hatch side__row" data-open="jobs"><span class="pill"><span class="ph">[Job]</span></span><span class="side__place"><span class="ph">[Lieu]</span></span><span class="mono side__date"><span class="ph">[Dates]</span></span></button>
+          <button class="row hatch side__row" data-open="jobs"><span class="pill"><span class="ph">[Job]</span></span><span class="side__place"><span class="ph">[Lieu]</span></span><span class="mono side__date"><span class="ph">[Dates]</span></span></button>
+          <button class="row hatch side__row" data-open="jobs"><span class="pill"><span class="ph">[Job]</span></span><span class="side__place"><span class="ph">[Lieu]</span></span><span class="mono side__date"><span class="ph">[Dates]</span></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 — PROJETS : la bande-annonce sur le mur de gommettes ============ -->
+    <section id="projets" class="mur" data-theme="dark" data-env="dark" aria-label="Mes trois plus gros projets">
+      <div class="wrap mur__head">
+        <header class="sec__head">
+          <span class="idx mono">03</span>
+          <span class="eyebrow mono">Projets</span>
+          <h2 class="title">Trois gros<br /><span class="red">projets.</span></h2>
+          <p class="sec__lede">Trois jeux, montrés comme une bande-annonce. Choisis un projet sous l'écran, ou clique sur l'image pour ouvrir sa fiche.</p>
+        </header>
+      </div>
+      <div class="mur__screen">
+      <i class="mur__wall" aria-hidden="true"></i>
+      <i class="mur__seam mur__seam--t" aria-hidden="true"></i>
+      <i class="mur__seam mur__seam--b" aria-hidden="true"></i>
+      <div class="mur__stage">
+        <canvas class="mur__cv" data-mur aria-hidden="true"></canvas>
+        <button class="mur__hit" type="button" data-mur-open aria-label="Ouvrir la fiche du projet affiché"></button>
+        <div class="mur__hud wrap">
+          <div class="mur__top">
+            <span class="mur__tc mono" aria-hidden="true"><em></em>REC <b data-mur-tc>00:00</b> / <span data-mur-len>00:36</span></span>
+          </div>
+          <div class="mur__cap" aria-live="polite">
+            <span class="mur__ci mono" data-mur-ci>01 — Jeu mobile · Android</span>
+            <p class="mur__name" data-mur-name>Shape Madness</p>
+            <p class="mur__sub" data-mur-sub></p>
+            <span class="mur__open mono" aria-hidden="true"><i></i>Cliquer pour entrer</span>
+          </div>
+          <div class="mur__chips" role="tablist" aria-label="Aller à un projet" data-mur-chips></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 — PETITS PROJETS ============ -->
+    <section id="dossiers" class="sec dossiers" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">04</span>
+          <span class="eyebrow mono">Petits projets</span>
+          <h2 class="title">Petits<br />projets.</h2>
+          <p class="sec__lede">L'alternance, l'IUT, ce site&nbsp;: des projets plus courts, rangés dans leurs dossiers. Au survol, la fiche dépasse&nbsp;; clique pour ouvrir le dossier.</p>
+        </header>
+        <div class="folders">
+          <article class="folder" data-folder data-open="agv" data-palette="braise" style="--tilt:-2deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-04</span><b>Appel d'AGV</b><span>Appeler un chariot autonome depuis son poste.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Appel d'AGV<em class="mono">Valeo · 2026</em></span>
+              <span class="key key--dark folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder" data-folder data-open="reprises" data-palette="ardoise" style="--tilt:1.5deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-05</span><b>Reprise d'applis</b><span>Reprendre des outils métier sans casser ce qui marche.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Reprises<em class="mono">Valeo · 2025</em></span>
+              <span class="key key--glass folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder folder--dark" data-folder data-open="portfolio" data-palette="nuit" style="--tilt:-1deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-06</span><b>Ce portfolio</b><span>Un mur de gommettes et des pixels qu’on traverse.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Ce portfolio<em class="mono">Perso · 2026</em></span>
+              <span class="key key--red folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder" data-folder data-open="iut" data-palette="sang" style="--tilt:2deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-07</span><b><span class="ph">[Projet universitaire]</span></b><span><span class="ph">[Une phrase qui résume le projet.]</span></span></div>
+            <div class="folder__front">
+              <span class="folder__label"><span class="ph">[Projet IUT]</span><em class="mono">IUT · <span class="ph">[Année]</span></em></span>
+              <span class="key key--dark folder__key"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 — COMPÉTENCES ============ -->
+    <section id="competences" class="sec icones competences" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">05</span>
+          <span class="eyebrow mono">Compétences</span>
+          <h2 class="title">Ce que je sais<br /><span class="red">faire.</span></h2>
+          <p class="sec__lede">Les langages, les bases de données et les outils de tous les jours, rangés par domaine.</p>
+        </header>
+        <div class="mat-grid skills">
+          <figure class="mat mat--marble">
+            <canvas class="mat__canvas" data-marble="braise" data-scale="2.4"></canvas>
+            <figcaption><span class="mono">C-01</span><b>Langages</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/java.svg" alt="" width="20" height="20" />Java</span><span class="chip chip--logo"><img class="logo" src="./icons/csharp.svg" alt="" width="20" height="20" />C#</span><span class="chip chip--logo"><img class="logo" src="./icons/vbnet.svg" alt="" width="20" height="20" />VB.NET</span><span class="chip chip--logo"><img class="logo" src="./icons/javascript.svg" alt="" width="20" height="20" />JavaScript</span><span class="chip chip--logo"><img class="logo" src="./icons/kotlin.svg" alt="" width="20" height="20" />Kotlin</span><span class="chip chip--logo"><img class="logo" src="./icons/sql.svg" alt="" width="20" height="20" />SQL</span></span></figcaption>
+          </figure>
+          <figure class="mat mat--glass">
+            <canvas class="mat__canvas" data-marble="nuit" data-scale="1.6"></canvas>
+            <div class="mat__pane"><span class="mono">Oracle · Access</span><span class="mat__pane-k">requêtes · modèles · reprises</span></div>
+            <figcaption><span class="mono">C-02</span><b>Bases de données</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/oracle.svg" alt="" width="20" height="20" /></span><span class="chip chip--logo"><img class="logo" src="./icons/access.svg" alt="" width="20" height="20" />Access</span><span class="chip chip--logo"><img class="logo" src="./icons/sql.svg" alt="" width="20" height="20" />SQL</span><span class="chip chip--logo"><img class="logo" src="./icons/mysql.svg" alt="" width="20" height="20" /><span class="ph">[MySQL]</span></span></span></figcaption>
+          </figure>
+          <figure class="mat mat--halftone" data-halftone>
+            <canvas class="mat__canvas"></canvas>
+            <figcaption><span class="mono">C-03</span><b>Applications</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/winforms.svg" alt="" width="20" height="20" />WinForms</span><span class="chip chip--logo"><img class="logo" src="./icons/dotnet.svg" alt="" width="20" height="20" />.NET</span><span class="chip chip--logo"><img class="logo" src="./icons/android.svg" alt="" width="20" height="20" />Android</span><span class="chip chip--logo"><img class="logo" src="./icons/kotlin.svg" alt="" width="20" height="20" />Kotlin</span></span></figcaption>
+          </figure>
+          <figure class="mat mat--grain">
+            <canvas class="mat__canvas" data-prism></canvas>
+            <figcaption><span class="mono">C-04</span><b>Développement web</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/html.svg" alt="" width="20" height="20" />HTML</span><span class="chip chip--logo"><img class="logo" src="./icons/css.svg" alt="" width="20" height="20" />CSS</span><span class="chip chip--logo"><img class="logo" src="./icons/javascript.svg" alt="" width="20" height="20" />JavaScript</span><span class="chip chip--logo"><img class="logo" src="./icons/threejs.svg" alt="" width="20" height="20" />three.js</span><span class="chip chip--logo"><img class="logo" src="./icons/firebase.svg" alt="" width="20" height="20" />Firebase</span></span></figcaption>
+          </figure>
+          <figure class="mat mat--relief">
+            <div class="relief">
+              <span class="key key--dark"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="key key--glass"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+              <span class="key key--red"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <figcaption><span class="mono">C-05</span><b>Outils</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/git.svg" alt="" width="20" height="20" />Git</span><span class="chip chip--logo"><img class="logo" src="./icons/github.svg" alt="" width="20" height="20" />GitHub</span><span class="chip chip--logo"><img class="logo" src="./icons/visualstudio.svg" alt="" width="20" height="20" />Visual Studio</span><span class="chip chip--logo"><img class="logo" src="./icons/vscode.svg" alt="" width="20" height="20" />VS Code</span><span class="chip chip--logo"><img class="logo" src="./icons/android.svg" alt="" width="20" height="20" />Android Studio</span></span></figcaption>
+          </figure>
+          <figure class="mat mat--hatch">
+            <div class="hatch-demo"><span>En cours</span><b class="mono">2</b><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+            <figcaption><span class="mono">C-06</span><b>Gestion de projet</b><span class="mat__chips"><span class="chip chip--logo">Du besoin à la mise en service</span><span class="chip chip--logo"><span class="ph">[Méthode agile]</span></span><span class="chip chip--logo"><span class="ph">[Cahier des charges]</span></span></span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 — PASSIONS : le carrousel ============ -->
+    <section id="passions" class="ecrans passions" data-theme="dark">
+      <div class="ecrans__pin">
+        <div class="wrap ecrans__head">
+          <span class="idx mono">06</span>
+          <span class="eyebrow mono">Passions</span>
+          <h2 class="ecrans__title">À côté<br />du code.</h2>
+        </div>
+        <div class="ecrans__stage" data-drag>
+          <div class="reel" data-reel>
+            <figure class="shot" data-shot data-open="musique" data-name="Musique">
+              <div class="shot__img"><canvas data-passion="music"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">01 — Ce qui tourne en codant</span><b>Musique</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+            <figure class="shot" data-shot data-open="jeux" data-name="Jeux vidéo">
+              <div class="shot__img"><canvas data-passion="games"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">02 — Y jouer, en faire</span><b>Jeux vidéo</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+            <figure class="shot" data-shot data-open="japon" data-name="Japon">
+              <div class="shot__img"><canvas data-passion="japan"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">03 — Ailleurs</span><b>Japon</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="wrap ecrans__hud mono">
+          <span>N° <b data-ch>01</b> / 03</span>
+          <span class="ecrans__name" data-ch-name>Musique</span>
+          <span class="ecrans__track"><i data-ch-bar></i></span>
+          <span class="ecrans__nav"><button type="button" data-car="-1" aria-label="Passion précédente"><svg viewBox="0 0 24 24"><path d="M19 12H6M11 6.5 5.5 12l5.5 5.5"/></svg></button><button type="button" data-car="1" aria-label="Passion suivante"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 — CONTACT ============ -->
+    <section id="contact" class="sec contact" data-theme="dark">
+      <canvas class="contact__bg fx-bg" data-flare-bg aria-hidden="true"></canvas>
+      <div class="wrap contact__wrap">
+        <header class="sec__head">
+          <span class="idx mono">07</span>
+          <span class="eyebrow mono">Contact</span>
+        </header>
+        <h2 class="contact__big">Une alternance,<br />un stage, un projet&nbsp;?<br /><span class="red">On en parle.</span></h2>
+        <div class="reach">
+          <div class="reach__info">
+            <button class="mail glass-dark" data-copy="alexandre.tricot@exemple.fr">
+              <span class="mono muted">E-mail</span>
+              <span class="mail__addr">alexandre.tricot@exemple.fr</span>
+              <span class="mail__state mono" data-copy-state>Copier</span>
+            </button>
+            <dl class="reach__meta mono">
+              <div><dt>Où</dt><dd>Laval, Mayenne</dd></div>
+              <div><dt>Dispo</dt><dd><span class="ph">[Ce que je cherche, à partir de quand]</span></dd></div>
+            </dl>
+            <nav class="links mono">
+              <a class="lg lg--clear" href="https://github.com/Taksy01" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="lg lg--clear" href="#contact" title="[lien LinkedIn à compléter]">LinkedIn <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="lg lg--red" href="#contact" title="[fichier du CV à compléter]">CV — PDF <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </nav>
+          </div>
+          <form class="cform glass-dark" data-form>
+            <label class="cfield"><span class="mono">Nom</span><input name="nom" type="text" autocomplete="name" required placeholder="Ton nom" /></label>
+            <label class="cfield"><span class="mono">E-mail</span><input name="email" type="email" autocomplete="email" required placeholder="nom@domaine.fr" /></label>
+            <label class="cfield"><span class="mono">Message</span><textarea name="message" rows="5" required placeholder="Une alternance, un stage, une question…"></textarea></label>
+            <div class="cform__foot">
+              <button class="btn btn--red lg lg--red magnetic" type="submit"><span>Envoyer</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>
+              <span class="mono muted">Ouvre ta messagerie, rien n'est stocké.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <footer class="foot">
+        <canvas class="foot__led" data-foot-led></canvas>
+        <div class="foot__bar mono">
+          <span>© 2026 Alexandre Tricot</span>
+          <span class="muted">Laval · fait main, Vite + WebGL</span>
+          <a href="#hero" data-top>Haut de page ↑</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+
+  <!-- ============ FICHE PROJET (s'ouvre par-dessus la page) ============ -->
+  <div class="pv" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pv-title" data-pv>
+    <div class="pv__bg"></div>
+    <canvas class="pv__zoom" aria-hidden="true"></canvas>
+    <div class="pv__scroll" data-lenis-prevent>
+      <header class="pv__head wrap">
+        <p class="pv__kicker mono"><span data-pv-n>01 / 04</span> · <span data-pv-kind></span></p>
+        <h2 class="pv__title" id="pv-title" data-pv-title></h2>
+        <p class="pv__pitch" data-pv-pitch></p>
+        <dl class="pv__meta" data-pv-meta></dl>
+      </header>
+      <div class="pv__media" data-pv-media></div>
+      <div class="pv__body wrap">
+        <p class="pv__intro" data-pv-intro></p>
+        <div class="pv__cols">
+          <div class="pv__text" data-pv-body></div>
+          <ul class="pv__points" data-pv-points></ul>
+        </div>
+        <figure class="pv__fig">
+          <div class="pv__flow" data-pv-flow></div>
+          <figcaption class="mono" data-pv-figcap></figcaption>
+        </figure>
+        <p class="pv__extra" data-pv-extra></p>
+      </div>
+      <button class="pv__next" data-pv-next>
+        <span class="mono">Projet suivant</span>
+        <b data-pv-next-title></b>
+        <canvas class="pv__next-led" aria-hidden="true"></canvas>
+      </button>
+    </div>
+    <button class="pv__close mono" data-pv-close aria-label="Fermer la fiche projet"><span>Fermer</span><kbd>Échap</kbd><i></i></button>
+  </div>
+
+</body>
 </html>
