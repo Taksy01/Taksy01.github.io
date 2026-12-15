@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#fff" stroke="none">
-<!-- [À REMPLACER] logo provisoire -->
-<path fill-rule="evenodd" d="M80 80 H432 V432 H80 Z M112 112 V400 H400 V112 Z"/>
-<rect x="246" y="150" width="20" height="212"/><rect x="150" y="196" width="212" height="20"/>
-<path d="M256 216 L170 340 L196 352 L266 240 Z"/><path d="M256 216 L342 340 L316 352 L246 240 Z"/>
-</svg>
