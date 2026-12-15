@@ -7,8 +7,22 @@
   <meta name="description" content="Alexandre Tricot, développeur en alternance chez Valeo à Laval et étudiant en BUT Informatique à l'IUT de Laval : parcours, projets, compétences." />
   <meta name="theme-color" content="#0a0b0e" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e2382a'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-BMMsgZw2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BCp_JZwO.css">
+  <script>
+    // un rechargement repart toujours du tout début : le navigateur ne restaure ni la position, ni l'ancre
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    (function () {
+      var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (n && n.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      addEventListener('pagehide', function () { window.scrollTo(0, 0); });
+    })();
+  </script>
+  <!-- l'écran de chargement est stylé ici : il s'affiche dès la première peinture, avant tout le JS, et ses
+       animations ne touchent que transform / opacity (fil du compositeur : elles restent fluides même pendant
+       que le fil principal compile les shaders) -->
+  <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot) .grain{display:none}.boot{z-index:300;color:#f4f6f8;contain:strict;background:#050506;position:fixed;inset:0;overflow:hidden}.boot__leds{background:#a9b5c416;position:absolute;inset:0;-webkit-mask:radial-gradient(circle,#000 1.55px,#0000 2.35px) 0 0/11px 11px,radial-gradient(circle,#000 1.55px,#0000 2.35px) 5.5px 5.5px/11px 11px;mask:radial-gradient(circle,#000 1.55px,#0000 2.35px) 0 0/11px 11px,radial-gradient(circle,#000 1.55px,#0000 2.35px) 5.5px 5.5px/11px 11px}.boot__leds>i{pointer-events:none;will-change:transform, opacity;display:block;position:absolute}.boot__glow{background:radial-gradient(closest-side,#fff4f0 0%,#ff6a4e 9%,#e2382a 24%,#8e17129e 46%,#3a465847 70%,#0000 100%);border-radius:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;transition:transform 1.2s cubic-bezier(.16,1,.3,1);animation:2.8s ease-in-out infinite boot-breathe;top:50%;left:50%;transform:scale(.08)}.boot__ring{opacity:0;background:radial-gradient(closest-side,#0000 84%,#ff6a4e8c 92%,#dfe5ec80 95%,#0000 100%);border-radius:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;animation:3.2s cubic-bezier(.2,.6,.3,1) infinite boot-ring;top:50%;left:50%}.boot__ring+.boot__ring{animation-delay:-1.6s}.boot__scan{background:linear-gradient(#0000,#dfe5ec29 46%,#f4f6f86b 50%,#dfe5ec29 54%,#0000);height:38vh;animation:3.4s linear infinite boot-scan;top:0;left:0;right:0}.boot__vig{background:radial-gradient(#0000 30%,#0505068c 70%,#050506 100%);position:absolute;inset:0}.boot__line{will-change:transform;background:#ff6a4e8c;height:1px;animation:3.4s linear -1.1s infinite boot-scan;position:absolute;top:0;left:0;right:0;box-shadow:0 0 12px 1px #e2382a99}.boot__core{text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-54%)}.boot__num{opacity:0;letter-spacing:-.045em;font-variant-numeric:tabular-nums;padding:.04em .1em 0;font:900 125% clamp(110px,21vw,360px)/.82 Archivo Variable,Archivo,Arial Black,sans-serif;transition:opacity .6s;display:block;position:relative;overflow:hidden}.boot.is-type .boot__num{opacity:1}.boot__n{will-change:transform;display:block}.boot__n--r,.boot__n--b{position:absolute;top:.04em;left:.1em}.boot__n--r{color:#e2382a;animation:2.3s step-end infinite boot-fr-r}.boot__n--b{color:#8fa6c4;animation:2.3s step-end infinite boot-fr-b}.boot__n--w{color:#f4f6f8;position:relative}.boot__unit{letter-spacing:.04em;color:#e2382a;font:500 12px/1 Geist Mono Variable,Geist Mono,monospace;position:absolute;top:.55em;right:-.2em}.boot__hud{letter-spacing:.04em;color:#a9b5c4;text-transform:uppercase;font:450 12px/1.4 Geist Mono Variable,Geist Mono,ui-monospace,monospace;position:absolute;inset:0}.boot__hud>*{position:absolute}.boot__tl{top:28px;left:32px}.boot__tr{text-align:right;top:28px;right:32px}.boot__tr b,.boot__tl b,.boot__bl b{color:#f4f6f8;font-weight:450}.boot__bl{bottom:44px;left:32px}.boot__br{font-variant-numeric:tabular-nums;bottom:44px;right:32px}.boot__dot{vertical-align:1px;background:#e2382a;border-radius:50%;width:6px;height:6px;margin-right:8px;animation:1s step-end infinite boot-blink;display:inline-block;box-shadow:0 0 8px #e2382a}.boot__bar{background:#a9b5c424;height:2px;position:absolute;bottom:28px;left:32px;right:32px;overflow:hidden}.boot__bar i{will-change:transform;background:linear-gradient(90deg,#8e1712,#e2382a 70%,#ff6a4e);transition:transform .9s cubic-bezier(.16,1,.3,1);display:block;position:absolute;inset:0;transform:translate(-100%)}.boot__bar i:after{content:"";background:radial-gradient(closest-side,#fff4f0,#ff6a4e99,#0000);width:40px;height:8px;position:absolute;top:-3px;right:0}.boot__grain{opacity:.07;pointer-events:none;will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:.8s steps(6,end) infinite boot-grain;position:absolute;inset:-120px}@keyframes boot-breathe{50%{opacity:.78}}@keyframes boot-ring{0%{opacity:0;transform:scale(.06)}12%{opacity:.9}to{opacity:0;transform:scale(1)}}@keyframes boot-scan{0%{transform:translateY(-40vh)}to{transform:translateY(105vh)}}@keyframes boot-blink{50%{opacity:.2}}@keyframes boot-grain{0%{transform:translate(0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-30px,-40px)}80%{transform:translate(70px,30px)}}@keyframes boot-fr-r{0%{transform:translate(-.022em)}31%{transform:translate(-.05em,.01em)}34%{transform:translate(-.02em)}63%{transform:translate(.03em,-.012em)}65%{transform:translate(-.024em)}88%{transform:translate(-.07em)}90%{transform:translate(-.022em)}}@keyframes boot-fr-b{0%{transform:translate(.022em)}31%{transform:translate(.05em,-.01em)}34%{transform:translate(.02em)}63%{transform:translate(-.03em,.012em)}65%{transform:translate(.024em)}88%{transform:translate(.07em)}90%{transform:translate(.022em)}}@media (width<=760px){.boot__tl,.boot__bl{left:18px}.boot__tr,.boot__br{right:18px}.boot__bar{left:18px;right:18px}.boot__leds{-webkit-mask-position:0 0,4.5px 4.5px;mask-position:0 0,4.5px 4.5px;-webkit-mask-size:9px 9px;mask-size:9px 9px}}@media (prefers-reduced-motion:reduce){.boot *,.boot :after{animation:none!important}}.boot__iris{z-index:301;pointer-events:none;width:100%;height:100%;position:fixed;inset:0}</style>
+  <script type="module" crossorigin src="./assets/index-BNnTyxQY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D30Px46D.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -45,13 +59,21 @@
     </filter>
   </svg>
   <!-- ============ PRÉCHARGEMENT ============ -->
-  <div class="loader" aria-hidden="true">
-    <canvas class="loader__led"></canvas>
-    <div class="loader__meta mono">
-      <span>Portfolio</span>
-      <span class="loader__count">000</span>
-      <span>Alexandre Tricot — 2026</span>
+  <div class="boot" aria-hidden="true">
+    <div class="boot__leds"><i class="boot__glow"></i><i class="boot__ring"></i><i class="boot__ring"></i><i class="boot__scan"></i></div>
+    <div class="boot__vig"></div>
+    <i class="boot__line"></i>
+    <div class="boot__core">
+      <div class="boot__num"><span class="boot__n boot__n--r">000</span><span class="boot__n boot__n--b">000</span><span class="boot__n boot__n--w">000</span></div>
     </div>
+    <div class="boot__hud">
+      <span class="boot__tl">Portfolio<br><b>Édition 2026</b></span>
+      <span class="boot__tr"><span class="boot__dot"></span><b data-boot-step>Mise sous tension</b></span>
+      <span class="boot__bl">Chargement</span>
+      <span class="boot__br" data-boot-count>00 / 00</span>
+    </div>
+    <div class="boot__bar"><i></i></div>
+    <div class="boot__grain"></div>
   </div>
 
   <div class="grain" aria-hidden="true"></div>
