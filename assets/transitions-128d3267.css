@@ -45,7 +45,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
 /* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
-.mur { --padB: 34svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
+.mur { --padB: 42svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
 .mur__stage { height: 78svh; min-height: 540px; }
 .mur__hud { inset: 40px 0 44px; }
 
@@ -59,6 +59,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__head .title br { display: none; }
 .mur .mur__head .eyebrow { grid-column: 2 / span 6; }
 #projets .mur__head .sec__lede { grid-row: 1; grid-column: 8 / span 5; max-width: 50ch; justify-self: end; color: #dbe3ec; }
+.mur__screen { z-index: 1; }
 .mur__tabs { position: relative; z-index: 2; }
 .mur__tabs .mur__chips { max-width: none; margin: 0; padding: 0; gap: 0; }
 .mur__tabs .mur__chip { padding: 20px 0 22px; border: 0; font-size: 15px; font-weight: 600; opacity: 0.55; box-shadow: inset 0 -1px 0 var(--ml); }
