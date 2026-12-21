@@ -129,7 +129,7 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 // Un mur de LED à pixels carrés, avec une peinture bleue qui coule. Trois temps, tous pilotés par le scroll :
 //   1. ses pixels grossissent en montant et recouvrent la chronologie ;
 //   2. il couvre le haut de la vidéo, sauf dans les lettres géantes du titre : elle joue à travers, et continue dessous ;
-//   3. il se retire vers le haut, rangée par rangée, à travers les lettres : la vidéo se libère au fil du scroll.
+//   3. il se retire vers le haut à travers les lettres, en se désagrégeant : la vidéo se libère au fil du scroll.
 const FS_MUR = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -142,6 +142,8 @@ uniform vec4 uTitreR;                         // le cadre du titre (x, y, largeu
 uniform float uOuvre;                         // 0 : le titre est découpé dans le mur ; 1 : la vidéo est libre
 uniform float uT, uDefil, uVu;
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float brume(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), f.x), f.y); }
 vec2 coule(vec2 u){
   float t = uT * 0.10;
   vec2 w = vec2(sin(u.y * 4.2 + t * 1.7 + sin(u.x * 2.3 - t)), cos(u.x * 3.6 - t * 1.4 + cos(u.y * 2.7 + t * 0.8)));
@@ -174,18 +176,22 @@ void main(){
   float q = clamp((C.y - uFront) / (0.34 * uV) + 0.5, 0.0, 1.0);
   // et rétrécissent sous la vidéo, jusqu'au noir
   if (C.y > uCache.y) q = clamp((uTaille.y - C.y) / (uTaille.y - uCache.y) * 1.12, 0.0, 1.0);
-  // devant la vidéo : le bord du mur est sous le titre, puis il remonte et libère l'image
-  float bord0 = uTitreR.y + uTitreR.w + 0.10 * uV, bord = mix(bord0, uCache.x, uOuvre), fondu = 0.13 * uV;
-  bool devant = yp > uCache.x && yp < uCache.y;
-  float couvre = devant ? clamp((bord - yp) / fondu, 0.0, 1.0) : 1.0, allume = smoothstep(0.75, 1.0, q);
-  if (C.y > uCache.x && C.y < uCache.y) q = min(q, clamp((bord - C.y) / fondu, 0.0, 1.0));
+  // devant la vidéo : le bord du mur est sous le titre, puis il remonte et libère l'image. Il n'est jamais droit : de grandes
+  // vagues irrégulières, et des pixels isolés qui partent avant ou après les autres.
+  float allume = smoothstep(0.75, 1.0, q), fondu = 0.10 * uV, vif = mix(1.0, 0.34, uOuvre);
+  vec2 pv = C / uV;
+  float hasard = (brume(vec2(pv.x * 4.2, pv.y * 2.6) + 3.7) - 0.5) * 0.30 + (brume(pv * vec2(13.0, 9.0) + 11.0) - 0.5) * 0.14 + (r2 - 0.5) * 0.15;
+  float bord = mix(uTitreR.y + uTitreR.w + 0.17 * uV, uCache.x + 0.125 * uV, uOuvre) + hasard * vif * uV;
+  float couvre = C.y > uCache.x && C.y < uCache.y ? clamp((bord - C.y) / fondu, 0.0, 1.0) : 1.0;
+  q = min(q, couvre);
   // les lettres : la vidéo telle quelle, à peine éclaircie
   vec2 lt = (vec2(gl_FragCoord.x, yp) - uTitreR.xy) / uTitreR.zw;
+  float grain = clamp(0.5 - (max(abs(dans.x), abs(dans.y)) - 0.5 * smoothstep(0.0, 0.9, couvre)) * uPas, 0.0, 1.0);      // elles aussi partent par pixels
+  if (couvre >= 1.0) grain = 1.0;
   float lettre = all(greaterThan(lt, vec2(0.0))) && all(lessThan(lt, vec2(1.0))) ? texture(uTitre, lt).r : 0.0;
-  vec4 verre = (uTaille.x > uV ? vec4(0.29, 0.32, 0.36, 0.08) : vec4(0.40, 0.43, 0.48, 0.10)) * couvre;
-  // un dégradé noir court sur le haut de la vidéo, une fois libre
-  float noir = devant ? uOuvre * (1.0 - smoothstep(0.0, 0.082, (yp - uCache.x) / uV)) : 0.0;
-  if (q <= 0.0) { o = vec4(vec3(0.0), noir) * (1.0 - lettre * couvre) + verre * lettre * allume; return; }
+  lettre *= 1.0 - smoothstep(0.70, 0.95, uOuvre);                              // aucun bout de lettre ne reste à la fin
+  vec4 verre = (uTaille.x > uV ? vec4(0.29, 0.32, 0.36, 0.08) : vec4(0.40, 0.43, 0.48, 0.10)) * grain;
+  if (q <= 0.0) { o = verre * lettre * allume; return; }
   // relief de peinture fraîche
   vec2 e = vec2(0.0018, 0.0018 * ia), f = vec2(0.0090, 0.0090 * ia);
   vec2 g = vec2(lum(u + vec2(e.x, 0.0), 1.0) - lum(u - vec2(e.x, 0.0), 1.0), lum(u + vec2(0.0, e.y), 1.0) - lum(u - vec2(0.0, e.y), 1.0)) * 1.4
@@ -196,13 +202,9 @@ void main(){
   col = pow(col, vec3(0.98)) * (0.80 + 1.05 * dif);
   col += vec3(0.72, 0.86, 1.0) * (spe * 0.42 + large * 0.07) * smoothstep(0.03, 0.30, l);
   col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.16) * uVu; halo *= uVu;
-  // plus sombre autour du titre, pour qu'il se détache
-  vec2 autour = max(abs(C - uTitreR.xy - 0.5 * uTitreR.zw) - 0.5 * uTitreR.zw, 0.0) / (0.20 * uV);
-  float omb = 0.42 * (1.0 - smoothstep(0.0, 1.0, length(autour)));
-  // et plus encore derrière le petit texte, juste au-dessus
-  float hb = (uTaille.x > uV ? 0.045 : 0.10) * uV; vec2 petit = max(abs(C - vec2(uTitreR.x + 0.5 * uTitreR.z, uTitreR.y - hb)) - vec2(0.5 * uTitreR.z, hb), 0.0) / (0.10 * uV);
-  omb = max(omb, 0.74 * (1.0 - smoothstep(0.0, 1.0, length(petit))) * (1.0 - uOuvre));
-  if (C.y < uCache.x) omb = max(omb, uOuvre * (1.0 - smoothstep(-0.01, 0.085, dv / uV)));                 // dégradé noir court, au-dessus de la vidéo
+  // un seul dégradé, long et doux : la peinture est pleine en haut et s'assombrit peu à peu jusqu'au titre
+  float pente = clamp((C.y - (uTitreR.y - 0.56 * uV)) / (uTitreR.w + 0.50 * uV), 0.0, 1.0);
+  float omb = 0.74 * pente * pente * pente * (pente * (pente * 6.0 - 15.0) + 10.0) * (1.0 - uOuvre);
   if (C.y > uCache.y) omb = 1.0 - smoothstep(-0.01, 0.075, (C.y - uCache.y) / uV);                       // et dessous
   col *= 1.0 - omb; halo *= 1.0 - omb;
   col *= 1.0 + 0.05 * (r2 - 0.5);
@@ -212,8 +214,8 @@ void main(){
   float led = clamp(0.5 - (length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - coin) * uPas, 0.0, 1.0);
   float a = ouvre >= 1.0 ? 1.0 : clamp(0.5 - (max(abs(dans.x), abs(dans.y)) - 0.5 * ouvre) * uPas, 0.0, 1.0);   // la dalle noire du pixel
   vec3 c = col * 1.42 * led * (1.0 - 0.88 * dot(dans, dans)) + (halo * 0.13 + col * 0.05) * (1.0 - led);
-  o = vec4(max(c, 0.0) * a, a); o += vec4(vec3(0.0), noir) * (1.0 - o.a);
-  o = mix(o, verre + vec4(vec3(0.0), noir), lettre * allume);
+  o = vec4(max(c, 0.0) * a, a);
+  o = mix(o, verre, lettre * allume);
 }`;
 export function creerMur({ section, bandeau, titre, tete, textes, image, gl: contexte, reduit = false }) {
   const noms = ['uTitre', 'uTitreR', 'uOuvre', 'uImg', 'uTaille', 'uImage', 'uLampe', 'uPas', 'uOrig', 'uHaut', 'uLimite', 'uFront', 'uV', 'uCache', 'uT', 'uDefil', 'uVu'];
@@ -286,9 +288,10 @@ export function creerMur({ section, bandeau, titre, tete, textes, image, gl: con
       const y0 = Math.max(0, Math.floor((y - haut + A - 0.12 * v) * k)), y1 = Math.min(cv.height, Math.ceil((y - haut + A + 1.12 * v) * k)), h = y1 - y0;
       if (h < 2) return;
       const b = borne((haut - y) / v, 0, 1.1);               // 1 : la section arrive en bas de l'écran ; 0 : elle le remplit
-      // la vidéo se libère pendant que le haut de la section passe de 2 % à -29 % de l'écran
-      const ouvre = borne((0.02 - (haut - y) / v) / 0.31), o = Math.round(ouvre * 200) / 200;
-      pose(tete, 'opacity', String(borne(1 - o * 2))); pose(textes, 'opacity', String(borne(o * 2.4 - 1.4)));
+      // la vidéo se libère pendant que le haut de la section passe de 6 % à -17 % de l'écran : à la fin, elle tient en entier
+      const ouvre = borne((0.06 - (haut - y) / v) / 0.23) ** 1.5, o = Math.round(ouvre * 200) / 200;
+      pose(tete, 'opacity', String(borne(1 - o * 2.6))); pose(textes, 'opacity', String(borne(o * 3.4 - 0.5)));
+      pose(textes.firstElementChild, 'opacity', String(borne(o * 4 - 3)));      // le compteur, en haut, attend que le titre soit parti
       const front = reduit ? 0.2 * v : (0.30 - 0.62 * (1 - b)) * v;
       m.debut(cv.width, h);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texT); gl.uniform1i(u.uTitre, 1);
