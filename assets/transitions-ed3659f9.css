@@ -23,8 +23,25 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sous-trame { overflow: visible; overflow-x: clip; }
 .sous-trame .dissolve { display: none; }
 .concept--scroll { padding-bottom: 24svh; }
-#parcours.sous-trame { padding-top: 18svh; padding-bottom: 36svh; }
-#projets.sous-trame > .trame { z-index: 2; }
+#parcours.sous-trame { padding-top: 18svh; }
+#parcours:has(+ .cale) { padding-bottom: 14svh; }
+
+/* ---- Parcours → Projets : la page s'ouvre en deux. La cale donne la longueur du scroll (1,7 + 0,4 − 1 écran) */
+.cale { height: 110svh; }
+.portes { position: fixed; inset: 0; z-index: 30; overflow: hidden; visibility: hidden; pointer-events: none; }
+.porte { position: absolute; inset: 0; will-change: transform; backface-visibility: hidden; }
+.porte > div { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--ink); }
+.porte:nth-child(1) { transform-origin: 0 50%; clip-path: inset(0 calc(100% - var(--coupe)) 0 0); }
+.porte:nth-child(2) { transform-origin: 100% 50%; clip-path: inset(0 0 0 var(--coupe)); }
+.porte > b { position: absolute; inset: 0; z-index: 1; background: #020203; opacity: var(--ombre, 0); }
+.porte > i { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--coupe); width: 240px; opacity: var(--lueur, 0); background: linear-gradient(90deg, #fff 0 1.5px, #ffd9cf66 3px, #ff4a3640 26px, #ff4a3600); }
+.porte:nth-child(1) > i { transform: translateX(-100%) scaleX(-1); }
+.fente { position: absolute; top: 0; bottom: 0; left: calc(var(--coupe) - 1px); width: 2px; background: #fff; transform: scaleY(0); box-shadow: 0 0 10px 1px #ffe3da, 0 0 46px 8px #ff4a36a6, 0 0 120px 22px #ff4a364d; }
+.portes--h .porte:nth-child(1) { transform-origin: 50% 0; clip-path: inset(0 0 calc(100% - var(--coupe)) 0); }
+.portes--h .porte:nth-child(2) { transform-origin: 50% 100%; clip-path: inset(var(--coupe) 0 0 0); }
+.portes--h .porte > i { top: var(--coupe); bottom: auto; left: 0; width: 100%; height: 180px; background: linear-gradient(#fff 0 1.5px, #ffd9cf66 3px, #ff4a3640 24px, #ff4a3600); }
+.portes--h .porte:nth-child(1) > i { transform: translateY(-100%) scaleY(-1); }
+.portes--h .fente { top: calc(var(--coupe) - 1px); bottom: auto; left: 0; width: 100%; height: 2px; transform: scaleX(0); }
 #dossiers.sous-trame { padding-top: 19svh; }
 #competences:has(+ .sous-trame) { padding-bottom: 26svh; }
 #passions.sous-trame > .ecrans__pin { background: none; }
@@ -48,34 +65,24 @@ main { position: relative; z-index: 0; isolation: isolate; }
 /* ---- projets : le tube cathodique, presque plein écran, accroché devant le mur (son cadre est dessiné avec l'image) */
 .mur { --padB: 38svh; }
 .mur__screen { padding: 0 14px; }
-.mur__stage { height: 94svh; min-height: 560px; overflow: visible; }
+.mur__stage { height: calc(100svh - var(--titre) - 14px); min-height: 480px; overflow: visible; }
 .mur__hit { border-radius: 60px; }
-.mur__hud { inset: 84px 0 62px; }
+.mur__hud { inset: 48px 0 52px; }
 .mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px) 0 calc(var(--rail) + var(--margin) + 2px); }
 .mur--vif { background: none; }
-/* fond de la page de titre < trame du haut < son texte < l'écran et sa trame */
-.mur .mur__head { z-index: auto; }
-.mur__head .sec__head { position: relative; z-index: 3; }
-.mur__screen { z-index: 4; }
+.mur__head, .mur__screen { z-index: 2; }
+/* le titre et l'écran tiennent dans une seule vue : une ligne de titre, et l'écran qui prend tout le reste */
+.mur { --titre: clamp(150px, 21svh, 200px); }
+.mur__head.wrap { height: var(--titre); padding-top: 82px; padding-bottom: 0; }
+.mur__head .sec__head { height: 100%; align-content: center; align-items: center; row-gap: 0; margin: 0; }
+.mur__head .sec__head .idx, .mur__head .sec__head .eyebrow { display: none; }
+#projets .mur__head .title { grid-column: 1 / span 9; margin: 0; font-size: clamp(34px, 4.7vw, 88px); white-space: nowrap; }
+#projets .mur__head .title .line-mask, #projets .mur__head .title .line-mask > span { display: inline-block; }
+#projets .mur__head .title br { display: none; }
+#projets .mur__head .title .red { display: inline-block; margin-left: 0.26em; }
+#projets .mur__head .sec__lede { grid-column: 10 / span 3; font-size: 14px; line-height: 1.45; }
 .mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
 .mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
-
-/* la page de titre des projets : claire, comme une page de chapitre, entre la chronologie et l'écran */
-.mur__head.wrap { max-width: none; }
-.mur__head {
-  display: flex; align-items: center; min-height: 104svh; padding-top: 16svh; padding-bottom: 20svh; color: var(--ink);
-  background:
-    var(--ht-l, none) right -140px top 10% / 1600px auto no-repeat,
-    radial-gradient(70% 45% at 12% 0%, #fffc, transparent 62%),
-    var(--speck-l, none) 0 0 / 256px 256px,
-    #e6e9ed;
-}
-.mur__head .sec__head { flex: 1; max-width: var(--maxw); row-gap: 5svh; }
-#projets .mur__head .title { grid-column: 1 / -1; margin-top: 0; font-size: clamp(52px, 10.4vw, 200px); color: var(--ink); }
-#projets .mur__head .title .red { color: var(--red); }
-#projets .mur__head .sec__lede { color: var(--slate-5); font-size: 19px; }
-.mur__head .bloom__glow { display: none; }
-.mur__screen { padding-top: 15svh !important; }
 
 /* textes sur l'écran : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -88,6 +95,11 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
+  .mur { --titre: 176px; }
+  #projets .mur__head .title { grid-column: 1 / -1; font-size: clamp(30px, 9.6vw, 44px); white-space: normal; }
+  #projets .mur__head .title br { display: inline; }
+  #projets .mur__head .title .red { margin-left: 0; }
+  #projets .mur__head .sec__lede { display: none; }
   .mur__screen { padding: 0 5px; }
   .mur__hud { inset: 70px 0 66px; }
   .mur__hud.wrap { padding: 0 32px; }

@@ -1,7 +1,7 @@
 // Passages entre les sections, pilotés par le scroll.
 //   entre clair et sombre : la partie suivante monte dans la précédente, annoncée par une trame de points
-//     Présentation → Parcours, Parcours → page de titre des projets, page de titre → écran,
-//     Projets → Petits projets, Compétences → Passions
+//     Présentation → Parcours, Projets → Petits projets, Compétences → Passions
+//   Parcours → Projets             une ligne de lumière coupe la page, qui s'ouvre en deux sur le titre et l'écran
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
 //   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
@@ -12,6 +12,9 @@ export const REGLAGES = {
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
   sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
+  // Parcours → Projets : longueur du scroll pour l'ouverture, puis temps d'arrêt avant de repartir
+  // (leur somme moins 1 écran = hauteur de .cale dans la feuille de style)
+  ouverture: 1.7, arret: 0.4,
 };
 
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -109,6 +112,7 @@ export function creerMur({ section, stage, ambiance, tube, gl: contexte, reduit 
   const c2 = cv.getContext('2d'), m = moteur(contexte, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
   if (!m) return null;
   section.prepend(boite); section.classList.add('mur--vif');
+  const hud = section.querySelector('.mur__hud');
   const { gl, u } = m;
   let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, yStage = 0;
   const lum = { t: [0.2, 0.21, 0.24], b: [0.2, 0.21, 0.24] };
@@ -128,12 +132,14 @@ export function creerMur({ section, stage, ambiance, tube, gl: contexte, reduit 
     },
     lacher() {},
     maj(y, v, t, dt) {
+      y = haut - section.getBoundingClientRect().top;          // position réelle : la section peut être tenue en place
       const actif = y > haut - hs - v && y < bas;
       cv.style.visibility = actif ? '' : 'hidden';
       if (!actif) return;
+      if (hud && tube) pose(hud, 'opacity', borne(((tube.on ?? 1) - 0.62) / 0.38).toFixed(3));   // les textes n'apparaissent qu'une fois l'écran allumé
       const am = ambiance?.();
       if (am) { suivi(lum.t, couleur(am.top), dt); suivi(lum.b, couleur(am.bot), dt); }
-      const cy = Math.max(0, haut - hs - y), e = stage.getBoundingClientRect();
+      const cy = cv.getBoundingClientRect().top, e = stage.getBoundingClientRect();
       m.debut(cv.width, cv.height);
       gl.uniform2f(u.uTaille, w, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600); gl.uniform1f(u.uHs, hs);
       gl.uniform1f(u.uDef, Math.max(0, y - (haut - hs)));
@@ -202,6 +208,69 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
   };
 }
 
+/* ------------------------------------------------------------------ Parcours → Projets : la page s'ouvre en deux */
+// La page qu'on lisait est tenue en place ; une ligne de lumière la coupe, et ses deux moitiés s'écartent comme des
+// portes. Derrière, le titre et l'écran sont déjà en place, à leur taille. Les moitiés sont deux copies de la section,
+// faites au moment où l'ouverture commence. Sur ordinateur la coupe passe entre les deux colonnes ; sur téléphone
+// elle est horizontale.
+export function creerPortes({ avant, apres }) {
+  const cale = document.createElement('div'), boite = document.createElement('div');
+  cale.className = 'cale'; cale.setAttribute('aria-hidden', 'true'); apres.before(cale);
+  boite.className = 'portes'; boite.setAttribute('aria-hidden', 'true'); boite.inert = true;
+  boite.innerHTML = '<div class="porte"><div></div><b></b><i></i></div><div class="porte"><div></div><b></b><i></i></div><i class="fente"></i>';
+  avant.parentElement.appendChild(boite);
+  const portes = [...boite.querySelectorAll('.porte')], fente = boite.querySelector('.fente'), voile = voiler(apres), R = REGLAGES;
+  let E0 = 0, E1 = 0, H = 0, debout = true, coupe = 0, pret = false;
+  const copier = (v) => {
+    const tete = avant.querySelector('.sec__head'), cadre = tete.parentElement, st = getComputedStyle(tete);
+    // le titre collant : sa position au moment où la page s'arrête
+    const haut0 = cadre.offsetTop, bas0 = haut0 + cadre.offsetHeight - tete.offsetHeight;
+    const decal = st.position === 'sticky' ? Math.min(Math.max(haut0, H - v + (parseFloat(st.top) || 0)), bas0) - haut0 : 0;
+    const vus = avant.querySelectorAll('canvas');
+    portes.forEach((p) => {
+      const c = avant.cloneNode(true), t = c.querySelector('.sec__head');
+      c.removeAttribute('style'); c.classList.remove('is-off'); c.querySelector('.trame')?.remove();
+      Object.assign(c.style, { position: 'absolute', left: 0, right: 0, top: `${v - H}px`, height: `${H}px` });
+      if (st.position === 'sticky') Object.assign(t.style, { position: 'relative', top: `${decal}px` });
+      // les copies montrent la page posée, même si des textes étaient encore en train d'apparaître
+      c.querySelectorAll('[style]').forEach((e) => { if (!e.matches('.tl__fill, .tl__dot, .bloom__glow')) ['opacity', 'transform', 'translate', 'filter', 'text-shadow'].forEach((n) => e.style.removeProperty(n)); });
+      const copies = c.querySelectorAll('canvas'), src = [...vus].filter((x) => !x.classList.contains('trame'));
+      copies.forEach((d, i) => { const o = src[i]; if (o?.width && o.height) { d.width = o.width; d.height = o.height; try { d.getContext('2d').drawImage(o, 0, 0); } catch { /* canvas illisible : on garde le fond */ } } });
+      p.firstElementChild.replaceChildren(c);
+    });
+    pret = true;
+  };
+  return {
+    mesurer(v) {
+      H = avant.offsetHeight; E0 = avant.offsetTop + H - v; E1 = apres.offsetTop; debout = innerWidth >= 1100; pret = false;
+      const tl = avant.querySelector('.tl')?.getBoundingClientRect(), tt = avant.querySelector('.sec__head .title')?.getBoundingClientRect();
+      coupe = debout ? Math.round(tl && tt ? tl.left - 26 : innerWidth / 2) : Math.round(v / 2);
+      boite.classList.toggle('portes--h', !debout); boite.style.setProperty('--coupe', `${coupe}px`);
+    },
+    lacher() { apres.style.transform = avant.style.visibility = ''; },
+    maj(y, v) {
+      const p = (y - E0) / (R.ouverture * v), vif = p > 0 && p < 1;
+      pose(apres, 'transform', y > E0 ? tr3(relachement(y, E1, 0.18 * v)) : '');
+      if (vif && !pret) copier(v);
+      if (!vif && p < 0) pret = false;                         // la page a pu changer : on refera les copies
+      pose(boite, 'visibility', vif ? 'visible' : 'hidden');
+      pose(avant, 'visibility', p > 0 ? 'hidden' : '');
+      if (!vif) { voile(0); return; }
+      const trait = doux(p / 0.2), u = borne((p - 0.2) / 0.74), o = u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
+      pose(fente, 'transform', debout ? `scaleY(${trait.toFixed(4)})` : `scaleX(${trait.toFixed(4)})`);
+      pose(fente, 'opacity', (borne(p / 0.02) * (1 - borne(u / 0.10))).toFixed(3));
+      const lueur = (trait * (1 - 0.75 * o)).toFixed(3);
+      const course = debout ? [coupe, innerWidth - coupe] : [coupe, v - coupe];
+      portes.forEach((d, i) => {
+        const s = i ? 1 : -1, x = s * o * (course[i] * 1.04 + 40), a = s * 16 * Math.sin(o * Math.PI * 0.5);
+        d.style.transform = debout ? `perspective(1800px) translate3d(${x.toFixed(2)}px, 0, 0) rotateY(${(-a).toFixed(3)}deg)` : `perspective(1400px) translate3d(0, ${x.toFixed(2)}px, 0) rotateX(${(a * 0.7).toFixed(3)}deg)`;
+        d.style.setProperty('--lueur', u > 0 ? lueur : '0'); d.style.setProperty('--ombre', (0.62 * o).toFixed(3));
+      });
+      voile(0.8 * (1 - doux(u / 0.75)));                       // derrière, la lumière monte pendant l'ouverture
+    },
+  };
+}
+
 /* ------------------------------------------------------------------ Petits projets → Compétences : le dossier */
 export function creerOnglet({ avant, apres }) {
   const el = document.createElement('div'), voile = voiler(avant), idx = apres.querySelector('.idx'), nom = apres.querySelector('.eyebrow');
@@ -239,7 +308,7 @@ export function creerPresentation({ gsap, section, texte, fin, suivante }) {
     maj(y, v) {
       const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W);
       pose(section, 'transform', tr3(tx));
-      pose(suivante, 'transform', y > E - W ? tr3(tx) : '');
+      if (y < E + 2 * v) pose(suivante, 'transform', y > E - W ? tr3(tx) : '');   // au-delà, la traversée s'en occupe
       if (y > E + 1.6 * v) return;
       const monte = borne((y - E - tx) / v, 0, 9), n = (y - F) / v;
       entete.progress(borne((n - R.texteDebut + 0.1) / 0.35));
