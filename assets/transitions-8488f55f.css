@@ -41,32 +41,17 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
-/* ---- projets : le tube cathodique, accroché devant le mur (son cadre est dessiné avec l'image) */
-.mur { --padB: 55vh; }
+/* ---- projets : le tube cathodique, presque plein écran, accroché devant le mur (son cadre est dessiné avec l'image) */
+.mur { --padB: 30svh; }
 .mur__screen { padding: 0 14px; }
-.mur__stage { height: 94svh; min-height: 560px; overflow: visible; transform-origin: 50% 50%; will-change: transform; }
+.mur__stage { height: 94svh; min-height: 560px; overflow: visible; }
 .mur__hit { border-radius: 60px; }
-.mur__hud { inset: 60px 0 62px; }
-.mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px); }
-.mur--vif { background: none; padding-bottom: 0; }
-/* le titre et l'écran partagent la même scène : tout reste en place pendant que l'écran avance */
-.mur--vif > .mur__head { position: sticky; top: 0; height: 100svh; padding-top: clamp(84px, 13svh, 150px); padding-bottom: 0; transform-origin: 50% 40%; }
-.mur--vif .mur__screen { height: 285svh; margin-top: -100svh; z-index: 3; }
-.mur--vif .mur__stage { position: sticky; top: 3svh; }
-/* écran en grand : la barre du haut et le menu se retirent */
-.topbar { transition: opacity 0.45s, translate 0.6s var(--ease-out); }
-body.cinema .topbar { opacity: 0; translate: 0 -24px; pointer-events: none; }
-body.cinema .rail { opacity: 0; translate: -96px; pointer-events: none; }
-@media (width<=760px) { body.cinema .rail { translate: 0 96px; } }
-.mur--vif:after { content: ""; display: block; height: 205svh; pointer-events: none; }
-.mur--vif { pointer-events: none; }
-.mur--vif .mur__stage { pointer-events: auto; }
-.mur--vif .mur__hud { pointer-events: none; }
-.mur--fige { background: none; }
+.mur__hud { inset: 84px 0 62px; }
+.mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px) 0 calc(var(--rail) + var(--margin) + 2px); }
+.mur--vif { background: none; }
 .mur__head, .mur__screen { z-index: 2; }
 .mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
 .mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
-.mur--vif + .dossiers { margin-top: -100svh; min-height: 100svh; transform-origin: 50% 50svh; }
 
 /* textes sur l'écran : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -80,8 +65,7 @@ body.cinema .rail { opacity: 0; translate: -96px; pointer-events: none; }
 
 @media (width<=760px) {
   .mur__screen { padding: 0 5px; }
-  .mur--fige .mur__stage { height: 84svh; }
-  .mur__hud { inset: 46px 0 46px; }
+  .mur__hud { inset: 70px 0 66px; }
   .mur__hud.wrap { padding: 0 32px; }
   .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
