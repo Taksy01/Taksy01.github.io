@@ -50,27 +50,33 @@ main { position: relative; z-index: 0; isolation: isolate; }
 
 /* le titre, au-dessus de l'écran, avec de l'air ; il se lève de derrière lui au scroll */
 /* --ecran : la largeur de l'écran 16/9 ; le titre a exactement la même */
-.mur { --ecran: min(100vw - 248px, 72svh * 16 / 9); overflow: visible; overflow-x: clip; }
+.mur { --ecran: min(100vw - 196px, 79svh * 16 / 9); overflow: visible; overflow-x: clip; }
 .mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
 .mur .mur__head { --mi: #eef0f4; --mm: #eef0f4d9; color: var(--mi); position: relative; z-index: 1; min-height: 62svh; padding-top: 0; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: center; max-width: none; padding-left: 0; padding-right: 0; }
 .mur .mur__head .sec__head { flex: none; width: var(--ecran); display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 3.2svh; align-items: end; margin: 0; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { grid-column: auto; grid-row: 1; margin: 0; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
 #projets .mur__head .sec__lede { grid-column: 3; max-width: 44ch; color: #eef3f8; }
-#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 6svh; font-size: 6.9cqw; font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
+#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 3.6svh; font-size: 6.9cqw; font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
 #projets .mur__head .title .red { color: var(--red); }
 .mur__head .title br { display: none; }
 .mur__screen { z-index: 2; perspective: 1500px; }
 .mur__stage {
-  width: var(--ecran); height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 12px; will-change: transform;
-  box-shadow: 0 0 0 1px #000, 0 0 0 9px #0c0d11, 0 0 0 10px #ffffff38, 0 0 0 11px #000;
+  width: var(--ecran); height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 30px / 28px; will-change: transform;
+  box-shadow: inset 0 0 0 1px #ffffff26, 0 0 0 1px #000;
+  background: #0c0d11;
 }
 /* la vitre : un reflet qui glisse à l'opposé de la souris */
 .mur__stage:after {
   content: ""; position: absolute; inset: -20% -60%; z-index: 3; pointer-events: none;
-  background: linear-gradient(112deg, transparent 40%, #ffffff12 46%, #ffffff08 53%, transparent 58%);
+  background: linear-gradient(112deg, transparent 40%, #ffffff0d 46%, #ffffff06 53%, transparent 58%);
   transform: translate(calc(var(--rx, 0) * -22%), calc(var(--ry, 0) * -5%));
 }
-.mur__stage .mur__hud { width: auto; max-width: none; margin: 0; padding: 0 40px; transform: translate(calc(var(--rx, 0) * 7px), calc(var(--ry, 0) * 5px)); }
+.mur__stage .mur__name { font-size: clamp(24px, 2.7vw, 44px); margin: 6px 0; }
+.mur__stage .mur__sub { font-size: 14px; margin: 0 0 8px; max-width: 46ch; }
+.mur__stage .mur__cap { grid-area: 3 / 1; margin: 0; }
+.mur__stage .mur__chips { grid-area: 3 / 2; align-self: end; width: clamp(300px, 33vw, 520px); margin: 0; padding: 0; }
+.mur__stage .mur__top { grid-column: 1 / -1; }
+.mur__stage .mur__hud { grid-template-columns: 1fr auto; column-gap: 40px; inset: 8.5% 0 10%; width: auto; max-width: none; margin: 0; padding: 0 6.8%; transform: translate(calc(var(--rx, 0) * 7px), calc(var(--ry, 0) * 5px)); }
 
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -82,16 +88,17 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip i { opacity: 0.8; }
 .mur__chip b { height: 2px; }
 
-@media (width<=1000px) { .mur { --ecran: min(100vw - 204px, 72svh * 16 / 9); } }
+@media (width<=1000px) { .mur { --ecran: min(100vw - 196px, 79svh * 16 / 9); } }
 @media (width<=760px) {
-  .mur { --ecran: calc(100vw - 44px); }
+  .mur { --ecran: calc(100vw - 28px); }
   .mur__stage { aspect-ratio: auto; height: 64svh; }
-  .mur__stage .mur__hud { padding: 0 18px; }
+  .mur__stage .mur__hud { grid-template-columns: 1fr; inset: 38px 0 44px; padding: 0 32px; }
+  .mur__stage .mur__chips { grid-area: 4 / 1; width: 100%; margin-top: 16px; }
+  .mur__stage .mur__name { font-size: 27px; }
   .mur .mur__head .sec__head { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 16px; }
   #projets .mur__head .sec__lede { grid-column: 1 / -1; grid-row: 2; }
   #projets .mur__head .title { grid-row: 3; font-size: 12.4cqw; line-height: 0.88; margin-bottom: 4svh; }
   #projets .mur__head .title .red { display: block; font-size: 1.245em; }
   .mur__chip { font-size: 11px; }
-  .mur__hud { inset: 32px 0 36px; }
   .mur__sub { font-size: 15px; }
 }
