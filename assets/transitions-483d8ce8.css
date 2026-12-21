@@ -45,38 +45,37 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
 /* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
-.mur { --padB: 46svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
+.mur { --padB: 40svh; background: var(--speck-d, none) 0 0 / 256px 256px, linear-gradient(var(--ink), #030304 40%); }
+/* la lumière bleue de la chronologie s'éteint avant la fin de la section : aucune coupure avec le noir des projets */
+#parcours { background: radial-gradient(55% 45% at 6% 22%, #e2382a2b, transparent 70%), radial-gradient(45% 36% at 100% 60%, #60749629, transparent 72%), var(--speck-d, none) 0 0 / 256px 256px, var(--ink) !important; }
 .mur__hud { inset: 40px 0 44px; }
 
 /* le titre, au-dessus de l'écran, avec de l'air ; il se lève de derrière lui au scroll */
-/* --ecran : la largeur de l'écran 16/9 ; le titre a exactement la même */
-.mur { --ecran: min(100vw - 196px, 79svh * 16 / 9); overflow: visible; overflow-x: clip; }
-.mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+/* --ecran : la largeur du titre ; la vidéo, elle, prend toute la page */
+.mur { --ecran: calc(100vw - 196px); overflow: visible; overflow-x: clip; }
+/* la lueur rouge du bandeau sur le fond noir, au-dessus et en dessous */
+.mur__screen:before, .mur__screen:after { content: ""; position: absolute; left: 0; right: 0; height: 46svh; pointer-events: none; }
+.mur__screen:before { bottom: 100%; background: radial-gradient(62% 100% at 50% 100%, #e2301f70, #c4261a3d 28%, #a01d1419 58%, transparent); }
+.mur__screen:after { top: 100%; height: 32svh; background: radial-gradient(62% 100% at 50% 0, #e2301f5c, #c4261a30 28%, #a01d1412 58%, transparent); }
 .mur .mur__head { --mi: #eef0f4; --mm: #eef0f4d9; color: var(--mi); position: relative; z-index: 1; min-height: 62svh; padding-top: 0; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: center; max-width: none; padding-left: 0; padding-right: 0; }
 .mur .mur__head .sec__head { flex: none; width: var(--ecran); display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 3.2svh; align-items: end; margin: 0; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { grid-column: auto; grid-row: 1; margin: 0; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
 #projets .mur__head .sec__lede { grid-column: 3; max-width: 44ch; color: #eef3f8; }
-#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 3.6svh; font-size: 6.9cqw; font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
+#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 3.6svh; font-size: min(6.9cqw, 9.6svh); font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
 #projets .mur__head .title .red { color: var(--red); }
 .mur__head .title br { display: none; }
-.mur__screen { z-index: 2; perspective: 1500px; }
+.mur__screen { z-index: 0; }
 .mur__stage {
-  width: var(--ecran); height: auto; min-height: 0; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 30px / 28px; will-change: transform;
-  
+  width: 100%; height: 78svh; min-height: 0; margin: 0;
   background: #0c0d11;
 }
-/* la vitre : un reflet qui glisse à l'opposé de la souris */
-.mur__stage:after {
-  content: ""; position: absolute; inset: -20% -60%; z-index: 3; pointer-events: none;
-  background: linear-gradient(112deg, transparent 40%, #ffffff0d 46%, #ffffff06 53%, transparent 58%);
-  transform: translate(calc(var(--rx, 0) * -22%), calc(var(--ry, 0) * -5%));
-}
-.mur__stage .mur__name { font-size: clamp(24px, 2.7vw, 44px); margin: 6px 0; }
+.mur__stage .mur__name { font-size: clamp(30px, 3.3vw, 60px); margin: 6px 0; }
 .mur__stage .mur__sub { font-size: 14px; margin: 0 0 8px; max-width: 46ch; }
-.mur__stage .mur__cap { grid-area: 3 / 1; margin: 0; }
-.mur__stage .mur__chips { grid-area: 3 / 2; align-self: end; width: clamp(300px, 33vw, 520px); margin: 0; padding: 0; }
+.mur__stage .mur__cap { grid-area: 3 / 1; margin: 0; max-width: none; }
+.mur__stage .mur__chips { grid-area: 3 / 2; align-self: end; width: clamp(470px, 35vw, 620px); margin: 0; padding: 0; }
+.mur__stage .mur__chip { white-space: nowrap; }
 .mur__stage .mur__top { grid-column: 1 / -1; }
-.mur__stage .mur__hud { grid-template-columns: 1fr auto; column-gap: 40px; inset: 8.5% 0 10%; width: auto; max-width: none; margin: 0; padding: 0 6.8%; transform: translate(calc(var(--rx, 0) * 7px), calc(var(--ry, 0) * 5px)); }
+.mur__stage .mur__hud { grid-template-columns: 1fr auto; column-gap: 40px; inset: 34px 0 44px; width: auto; max-width: none; margin: 0; padding: 0 max(6.8vw, 64px) 0 max(6.8vw, 124px); }
 
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -88,11 +87,15 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip i { opacity: 0.8; }
 .mur__chip b { height: 2px; }
 
-@media (width<=1000px) { .mur { --ecran: min(100vw - 196px, 79svh * 16 / 9); } }
+@media (width<=1000px) {
+  .mur__stage .mur__hud { grid-template-columns: 1fr; padding: 0 56px 0 116px; }
+  .mur__stage .mur__chips { grid-area: 4 / 1; width: 100%; max-width: 520px; margin-top: 20px; }
+}
 @media (width<=760px) {
+  .mur__screen:before, .mur__screen:after { left: -35%; right: -35%; }
   .mur { --ecran: calc(100vw - 28px); }
-  .mur__stage { aspect-ratio: auto; height: 64svh; }
-  .mur__stage .mur__hud { grid-template-columns: 1fr; inset: 38px 0 44px; padding: 0 32px; }
+  .mur__stage { height: 75svh; }
+  .mur__stage .mur__hud { grid-template-columns: 1fr; inset: 26px 0 104px; padding: 0 26px; }
   .mur__stage .mur__chips { grid-area: 4 / 1; width: 100%; margin-top: 16px; }
   .mur__stage .mur__name { font-size: 27px; }
   .mur .mur__head .sec__head { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 16px; }
