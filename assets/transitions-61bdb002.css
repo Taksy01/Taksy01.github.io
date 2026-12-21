@@ -18,6 +18,12 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
 .hero--door + .concept--scroll { min-height: 100svh; }
 
+/* ---- Présentation → Parcours : la trame, à cheval sur les deux sections, sous le texte */
+.trame { position: absolute; left: 0; top: -24svh; width: 100%; height: 48svh; z-index: -1; pointer-events: none; }
+.concept--scroll { padding-bottom: 28svh; }
+#parcours.sous-trame { padding-top: 25svh; overflow: visible; overflow-x: clip; }
+.sous-trame .dissolve { display: none; }
+
 /* ---- de la place sous la chronologie pour le fondu au noir */
 @media (prefers-reduced-motion: no-preference) { #parcours { padding-bottom: 30svh; } }
 
