@@ -49,6 +49,19 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__stage { height: 78svh; min-height: 540px; }
 .mur__hud { inset: 40px 0 44px; }
 
+/* un seul mur de LED : le titre est posé dessus, son dernier mot dans la vidéo */
+.mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+.a-mur { --titre: clamp(46px, 7.6vw, 140px); overflow: visible; overflow-x: clip; }
+.a-mur .mur__head {
+  display: flex; align-items: flex-end; position: relative; z-index: 3; pointer-events: none;
+  min-height: 92svh; padding-top: 20svh; padding-bottom: 0; margin-bottom: calc(var(--titre) * -1.12);
+}
+.a-mur .mur__head .sec__head { flex: 1; margin-bottom: 0; }
+.a-mur .mur__head, .a-mur .mur__tc { --mi: #eef0f4; --mm: #eef0f4b3; color: var(--mi); }
+#projets.a-mur .mur__head .title { font-size: var(--titre); margin-bottom: 0; }
+#projets.a-mur .mur__head .sec__lede { color: #dbe3ec; align-self: start; }
+.a-mur .mur__screen { z-index: 1; }
+
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
 .mur[data-env="white"] { --ml: #0b0d1259; }
@@ -60,6 +73,8 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
+  .a-mur .mur__head { margin-bottom: -20px; }
+  .a-mur .mur__head .sec__head { padding-bottom: 0; }
   .mur__hud { inset: 32px 0 36px; }
   .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
