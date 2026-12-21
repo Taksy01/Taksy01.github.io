@@ -49,12 +49,23 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__stage { height: 78svh; min-height: 540px; }
 .mur__hud { inset: 40px 0 44px; }
 
-/* la peinture liquide derrière le titre : elle sépare la chronologie des projets */
-.fluide { position: absolute; top: 0; left: 0; width: 100%; z-index: 0; pointer-events: none; }
-.a-fluide .mur__head { display: flex; align-items: flex-end; min-height: 100svh; padding-top: 20svh; padding-bottom: 11svh; }
-.a-fluide .mur__head .sec__head { flex: 1; }
-#projets.a-fluide .mur__head .title { font-size: clamp(46px, 7.6vw, 140px); }
-#projets.a-fluide .mur__head .sec__lede { color: #dbe3ec; }
+/* le titre sur une ligne, les trois projets en onglets, la vidéo juste dessous : un seul bloc */
+.mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+.mur { overflow: visible; overflow-x: clip; }
+.mur .mur__head, .mur .mur__tabs { --mi: #eef0f4; --mm: #eef0f4b3; --ml: #eef0f42e; color: var(--mi); }
+.mur .mur__head { display: flex; align-items: flex-end; min-height: 64svh; padding-top: 22svh; padding-bottom: 30px; }
+.mur .mur__head .sec__head { flex: 1; row-gap: 22px; }
+#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: clamp(38px, 5.75vw, 92px); white-space: nowrap; }
+.mur__head .title br { display: none; }
+.mur .mur__head .eyebrow { grid-column: 2 / span 6; }
+#projets .mur__head .sec__lede { grid-row: 1; grid-column: 8 / span 5; max-width: 50ch; justify-self: end; color: #dbe3ec; }
+.mur__tabs { position: relative; z-index: 2; }
+.mur__tabs .mur__chips { max-width: none; margin: 0; padding: 0; gap: 0; }
+.mur__tabs .mur__chip { padding: 20px 0 22px; border: 0; font-size: 15px; font-weight: 600; opacity: 0.55; box-shadow: inset 0 -1px 0 var(--ml); }
+.mur__tabs .mur__chip:before { inset: 0; }
+.mur__tabs .mur__chip:hover, .mur__tabs .mur__chip[aria-selected="true"] { opacity: 1; }
+.mur__tabs .mur__chip[aria-selected="true"] i { color: var(--red); opacity: 1; }
+.mur__tabs .mur__chip b { top: auto; bottom: 0; height: 4px; }
 
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -67,7 +78,11 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
+  .mur .mur__head { min-height: 66svh; padding-bottom: 18px; }
+  #projets .mur__head .title { white-space: normal; margin-top: 18px; font-size: clamp(38px, 11.6vw, 60px); }
+  .mur__head .title br { display: inline; }
+  .mur__tabs .mur__chip { display: block; padding: 12px 6px 14px 0; font-size: 12px; line-height: 1.35; }
+  .mur__tabs .mur__chip i { display: block; }
   .mur__hud { inset: 32px 0 36px; }
-  .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
 }
