@@ -47,10 +47,10 @@ main { position: relative; z-index: 0; isolation: isolate; }
 /* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
 .mur { --padB: 46svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
 .mur__stage { height: 88svh; min-height: 560px; }
-.mur__hud { inset: 84px 0 72px; }
+.mur__hud { inset: 40px 0 44px; }
 
 /* le mur de LED couvre le haut de la vidéo ; le titre géant y est découpé, puis tout se retire au scroll */
-.mur { overflow: visible; overflow-x: clip; padding-top: 30svh; }
+.mur { overflow: visible; overflow-x: clip; padding-top: 25svh; }
 .mur__screen { z-index: 1; }
 .mur__led { position: absolute; left: 0; width: 100%; z-index: 2; pointer-events: none; }
 .mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: 33svh; z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
@@ -80,6 +80,6 @@ main { position: relative; z-index: 0; isolation: isolate; }
   .mur .mur__head .eyebrow { left: 32px; }
   #projets .mur__head .sec__lede { left: 0; right: 0; bottom: calc(100% + 18px); }
   .mur__chip { font-size: 11px; }
-  .mur__hud { inset: 76px 0 72px; }
+  .mur__hud { inset: 32px 0 36px; }
   .mur__sub { font-size: 15px; }
 }
