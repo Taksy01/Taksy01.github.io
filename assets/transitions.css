@@ -1,0 +1,68 @@
+/* Complète la feuille principale : durée de la plongée, présentation au scroll, mur des projets, relais. */
+main { position: relative; z-index: 0; isolation: isolate; }
+
+/* ---- la plongée : deux fois plus de scroll (340 → 680, 280 → 560 sur téléphone) */
+.hero--door { --flight: 680svh; --hold: 165svh; }
+@media (width<=760px) { .hero--door { --flight: 560svh; } }
+
+/* ---- ordre d'empilement : chaque section passe par-dessus la précédente */
+#parcours { z-index: 5; }
+#dossiers { z-index: 10; }
+#projets { z-index: 12; }
+#competences { z-index: 14; }
+#passions { z-index: 16; }
+#contact { z-index: 18; }
+.dissolve { display: none !important; }
+.relais { position: relative; height: 0; pointer-events: none; }
+.relais canvas { position: absolute; left: 0; width: 100%; display: block; }
+
+/* de la place sous le contenu : le front de la section suivante ne mord pas sur ce qu'on lit */
+@media (prefers-reduced-motion: no-preference) {
+  .concept--scroll { padding-bottom: 38svh; }
+  #parcours { padding-bottom: 34svh; }
+  #dossiers { padding-bottom: 42svh; }
+  #competences { padding-bottom: 34svh; }
+  #passions { padding-bottom: 30svh; }
+}
+
+/* ---- présentation : le trait des colonnes suit le scroll */
+.concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
+
+/* ---- projets : l'écran est un objet accroché devant le mur */
+.mur { --padB: 55vh; }
+.mur__screen { padding: 0 104px; }
+.mur__stage {
+  height: 88svh; min-height: 600px; border-radius: 42px; background: #060608;
+  transform-origin: 50% 50%; will-change: transform;
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 0 3px #34373f,
+    0 -1px 0 3px #8b909c,
+    0 0 0 4px #000,
+    0 40px 70px -18px #000,
+    0 90px 140px -30px #000;
+}
+.mur__stage:after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 1px 0 #ffffff52, inset 0 0 0 9px #101116, inset 0 0 0 10px #000, inset 0 10px 0 1px #ffffff14;
+}
+.mur__cv { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); border-radius: 34px; }
+.mur__hud { inset: 44px 0 46px; }
+.mur__hud.wrap { max-width: none; padding: 0 clamp(28px, 4vw, 68px); }
+.mur--vif { background: none; padding-bottom: 0; }
+.mur--vif:after { content: ""; display: block; height: 185svh; pointer-events: none; }
+.mur--vif { pointer-events: none; }
+.mur--vif > .mur__head, .mur--vif .mur__stage { pointer-events: auto; }
+.mur--vif .mur__hud { pointer-events: none; }
+.mur--fige { background: none; }
+.mur__head, .mur__screen { z-index: 2; }
+.mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
+.mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
+.mur--vif + .dossiers { margin-top: -100svh; min-height: 100svh; }
+@media (width<=900px) { .mur__screen { padding: 0 clamp(10px, 2.4vw, 24px); } }
+@media (width<=760px) {
+  .mur__stage { height: 84svh; min-height: 540px; border-radius: 30px; }
+  .mur__cv { border-radius: 22px; }
+  .mur__hud { inset: 34px 0 30px; }
+  .mur__hud.wrap { padding: 0 26px; }
+}
