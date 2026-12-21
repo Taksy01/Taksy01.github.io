@@ -14,8 +14,8 @@ export const REGLAGES = {
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Fond des projets
   pixels: 6, pixelsMobile: 4.5,           // taille d'un pixel de l'écran LED, en px CSS
-  titreTient: 0.25,                      // le titre reste entier pendant ce défilement, en hauteurs d'écran
-  videoTient: 0.35,                      // et la vidéo libérée reste en place pendant celui-ci ; entre les deux, l'animation
+  glisseTemps: 1.6,                      // défilement pendant lequel le titre et la vidéo sont ralentis, en hauteurs d'écran
+  glisseVitesse: 0.25,                   // leur vitesse à l'écran pendant ce temps (1 = comme la page ; 0 = figés)
   murDepasse: 0.34,                      // de combien la peinture dépasse sous la vidéo
   murAdapte: true,                       // baisse un peu la finesse si la machine rame (jamais sous 1 pixel pour 1)
 };
@@ -131,7 +131,8 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 // Un mur de LED à pixels carrés, avec une peinture bleue qui coule. Trois temps, tous pilotés par le scroll :
 //   1. ses pixels grossissent en montant et recouvrent la chronologie ;
 //   2. il couvre le haut de la vidéo, sauf dans les lettres géantes du titre : elle joue à travers, et continue dessous ;
-//   3. la section reste en place, et le scroll désagrège le mur vers le haut, lentement : la vidéo se libère.
+//   3. la page défile toujours ; le titre et la vidéo glissent dedans, plus lentement qu'elle, pendant que le bord du mur
+//      remonte à travers les lettres : la vidéo se libère.
 const FS_MUR = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -140,6 +141,8 @@ uniform vec2 uTaille, uImage, uLampe;         // le mur en px de rendu, la peint
 uniform float uPas, uOrig, uHaut;             // taille d'un pixel, début de la tranche dessinée, sa hauteur
 uniform float uLimite, uFront, uV;            // haut de la section, front d'allumage, hauteur d'écran
 uniform vec2 uCache;                          // haut et bas de la vidéo
+uniform vec2 uRepere;                         // les mêmes, à leur place finale : la grille, elle, suit la page
+uniform float uEcran, uLag;                   // haut de l'écran ; retard de la peinture sur la page
 uniform vec4 uTitreR;                         // le cadre du titre (x, y, largeur, hauteur)
 uniform float uOuvre;                         // 0 : le titre est découpé dans le mur ; 1 : la vidéo est libre
 uniform float uT, uDefil, uVu;
@@ -157,15 +160,14 @@ vec2 coule(vec2 u){
 const vec3 Y = vec3(0.30, 0.55, 0.15);
 float lum(vec2 u, float l){ return dot(textureLod(uImg, u, l).rgb, Y); }
 void main(){
-  // la grille part du haut de la vidéo : une rangée entière la touche
+  // la grille part de la place finale de la vidéo : une rangée entière la touche
   float yp = uOrig + uHaut - gl_FragCoord.y;
-  vec2 P = vec2(gl_FragCoord.x, uCache.x - yp), num = floor(P / uPas), dans = P / uPas - num - 0.5;
-  vec2 C = (num + 0.5) * uPas; float dv = C.y; C.y = uCache.x - C.y;             // centre du pixel ; dv : hauteur au-dessus de la vidéo
+  vec2 P = vec2(gl_FragCoord.x, uRepere.x - yp), num = floor(P / uPas), dans = P / uPas - num - 0.5;
+  vec2 C = (num + 0.5) * uPas; C.y = uRepere.x - C.y;             // centre du pixel
+  bool devant = yp > uCache.x && yp < uCache.y, dessous = yp >= uCache.y;
   float r2 = h12(num + 71.7);
-  // la peinture couvre d'un seul tenant tout ce qui se voit avant l'ouverture ; sous la vidéo, elle continue plus bas
-  float debut = uLimite - 0.55 * uV;
-  vec2 T = vec2(uTaille.x, uCache.y - debut), uv = vec2(C.x, C.y - debut) / T;
-  if (C.y >= uCache.y) uv.y = (C.y - uCache.y) / T.y + 0.36;
+  // la peinture couvre toute la section d'un seul tenant
+  vec2 T = vec2(uTaille.x, 2.56 * uV), uv = vec2(C.x, C.y - uLag - uLimite + 0.55 * uV) / T;
   float sa = T.x / T.y, ia = uImage.x / uImage.y;
   vec2 s = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);
   vec2 u = (uv - 0.5) * s * 0.92 + 0.5;
@@ -177,14 +179,14 @@ void main(){
   // les pixels grossissent en montant
   float q = clamp((C.y - uFront) / (0.34 * uV) + 0.5, 0.0, 1.0);
   // et rétrécissent sous la vidéo, jusqu'au noir
-  if (C.y >= uCache.y) q = clamp((uTaille.y - C.y) / (uTaille.y - uCache.y) * 1.12, 0.0, 1.0);
+  if (dessous) q = clamp((uTaille.y - C.y) / (uTaille.y - uRepere.y) * 1.12, 0.0, 1.0);
   // devant la vidéo : le bord du mur est sous le titre, puis il remonte et libère l'image. Il n'est jamais droit : de grandes
   // vagues irrégulières, et des pixels isolés qui partent avant ou après les autres.
   float fondu = 0.10 * uV, vif = mix(0.80, 0.34, uOuvre);
   vec2 pv = C / uV;
   float hasard = (brume(vec2(pv.x * 4.2, pv.y * 2.6) + 3.7) - 0.5) * 0.30 + (brume(pv * vec2(13.0, 9.0) + 11.0) - 0.5) * 0.14 + (r2 - 0.5) * 0.15;
   float bord = mix(uTitreR.y + uTitreR.w + 0.235 * uV, uCache.x - 0.13 * uV, uOuvre) + hasard * vif * uV;
-  float couvre = C.y > uCache.x && C.y < uCache.y ? clamp((bord - C.y) / fondu, 0.0, 1.0) : 1.0;
+  float couvre = devant ? clamp((bord - C.y) / fondu, 0.0, 1.0) : 1.0;
   q = min(q, couvre);
   // les lettres : de simples trous dans le mur, la vidéo y est strictement identique
   vec2 lt = (vec2(gl_FragCoord.x, yp) - uTitreR.xy) / uTitreR.zw;
@@ -195,7 +197,7 @@ void main(){
   vec2 g = vec2(lum(u + vec2(e.x, 0.0), 1.0) - lum(u - vec2(e.x, 0.0), 1.0), lum(u + vec2(0.0, e.y), 1.0) - lum(u - vec2(0.0, e.y), 1.0)) * 1.4
          + vec2(lum(u + vec2(f.x, 0.0), 3.0) - lum(u - vec2(f.x, 0.0), 3.0), lum(u + vec2(0.0, f.y), 3.0) - lum(u - vec2(0.0, f.y), 3.0)) * 1.7;
   vec3 n = normalize(vec3(-g * 2.6, 1.0));
-  vec3 L = normalize(vec3(uLampe - (uv * 2.0 - 1.0) * vec2(1.0, 0.8), 0.85)), H = normalize(L + vec3(0.0, 0.0, 1.0));
+  vec3 L = normalize(vec3(uLampe - (vec2(C.x / uTaille.x, (C.y - uEcran) / uV) * 2.0 - 1.0) * vec2(1.0, 0.8), 0.85)), H = normalize(L + vec3(0.0, 0.0, 1.0));
   float dif = max(dot(n, L), 0.0), spe = pow(max(dot(n, H), 0.0), 70.0), large = pow(max(dot(n, H), 0.0), 14.0);
   col = pow(col, vec3(0.98)) * (0.80 + 1.05 * dif);
   col += vec3(0.72, 0.86, 1.0) * (spe * 0.42 + large * 0.07) * smoothstep(0.03, 0.30, l);
@@ -214,8 +216,8 @@ void main(){
   o = vec4(max(c, 0.0) * a, a);
   o *= 1.0 - lettre;
 }`;
-export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, image, gl: contexte, reduit = false }) {
-  const noms = ['uTitre', 'uTitreR', 'uOuvre', 'uImg', 'uTaille', 'uImage', 'uLampe', 'uPas', 'uOrig', 'uHaut', 'uLimite', 'uFront', 'uV', 'uCache', 'uT', 'uDefil', 'uVu'];
+export function creerMur({ section, scene, bandeau, titre, tete, textes, image, gl: contexte, reduit = false }) {
+  const noms = ['uRepere', 'uEcran', 'uLag', 'uTitre', 'uTitreR', 'uOuvre', 'uImg', 'uTaille', 'uImage', 'uLampe', 'uPas', 'uOrig', 'uHaut', 'uLimite', 'uFront', 'uV', 'uCache', 'uT', 'uDefil', 'uVu'];
   const m = moteur(contexte, FS_MUR, noms);
   if (!m) return null;
   const { gl, u } = m, cv = document.createElement('canvas'), c2 = cv.getContext('2d'), img = new Image();
@@ -228,11 +230,11 @@ export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, 
     return x;
   };
   const tex = texture(), texT = texture(), ct = document.createElement('canvas'), x2 = ct.getContext('2d');
-  let cadre = [0, 0, 1, 1];
+  let cadre = [0, 0, 1, 1], M = 0, decale = 0;             // M : de combien ils démarrent plus haut que leur place finale ; decale : où ils en sont
   // les lettres du titre, dessinées là où la page les place (une par une : même espacement, mêmes retours à la ligne)
   const lettres = () => {
     const o = cv.getBoundingClientRect(), b = titre.getBoundingClientRect(), marge = 8, r = document.createRange(), marche = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
-    cadre = [b.left - o.left - marge, b.top - o.top - marge, b.width + 2 * marge, b.height + 2 * marge];
+    cadre = [b.left - o.left - marge, b.top - o.top - decale - marge, b.width + 2 * marge, b.height + 2 * marge];
     ct.width = Math.max(1, Math.round(cadre[2] * k)); ct.height = Math.max(1, Math.round(cadre[3] * k));
     x2.fillStyle = '#000'; x2.fillRect(0, 0, ct.width, ct.height); x2.scale(k, k); x2.textBaseline = 'alphabetic';
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
@@ -241,12 +243,12 @@ export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, 
       [...n.data].forEach((c, i) => {
         if (!c.trim()) return; r.setStart(n, i); r.setEnd(n, i + 1);
         const e = r.getBoundingClientRect(), z = s.textTransform === 'uppercase' ? c.toUpperCase() : c;
-        x2.fillText(z, e.left - o.left - cadre[0], e.top - o.top - cadre[1] + x2.measureText(z).fontBoundingBoxAscent);
+        x2.fillText(z, e.left - o.left - cadre[0], e.top - o.top - decale - cadre[1] + x2.measureText(z).fontBoundingBoxAscent);
       });
     }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ct); gl.activeTexture(gl.TEXTURE0);
   };
-  let pret = false, demande = false, vu = 0, V = 1, A = 0, H = 0, B = 0, D = 0, C = 0, L = 1, haut = 0, avance = 0, k = 1, vieux = null, iw = 1, ih = 1;
+  let pret = false, demande = false, vu = 0, V = 1, A = 0, H = 0, B = 0, D = 0, L = 1, haut = 0, avance = 0, k = 1, vieux = null, iw = 1, ih = 1;
   let finesse = 1, lent = 0, vus = 0;                       // 1 = la vraie résolution de l'écran, jusqu'à la 4K
   const charger = async () => {                              // après le reste de la page, et décodée hors du fil principal
     demande = true;
@@ -259,13 +261,13 @@ export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, 
     pret = true; vieux = null;
   };
   const vise = [0.35, -0.45], lampe = [0.35, -0.45];
-  if (!reduit) addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); vise[0] = ((e.clientX - b.left) / b.width) * 2 - 1; vise[1] = borne(((e.clientY - b.top) / b.height) * 2 - 1, -1.6, 1.6); }, { passive: true });
+  if (!reduit) addEventListener('pointermove', (e) => { vise[0] = (e.clientX / innerWidth) * 2 - 1; vise[1] = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
   const piece = {
     mesurer(v = V) {
       V = v; haut = section.offsetTop; H = 0;
       for (let e = bandeau; e && e !== scene; e = e.offsetParent) H += e.offsetTop;
       A = Math.round((reduit ? 0.12 : 0.62) * v);
-      C = piste.offsetHeight - scene.offsetHeight;            // le défilement pendant lequel la section reste en place
+      M = reduit ? 0 : REGLAGES.glisseTemps * (1 - REGLAGES.glisseVitesse) * v;
       L = cv.clientWidth || innerWidth;
       B = bandeau.offsetHeight; D = Math.round(REGLAGES.murDepasse * v);      // la vidéo, puis ce qui dépasse dessous
       const max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((3840 * 2160) / (L * v)), Math.sqrt(16e6 / (L * (A + H + B + D))));
@@ -274,10 +276,10 @@ export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, 
       cv.width = Math.round(L * k); cv.height = Math.round((A + H + B + D) * k); vieux = null; lettres();
     },
     pas: () => Math.max(3, Math.round((innerWidth < 760 ? REGLAGES.pixelsMobile : REGLAGES.pixels) * k)),
-    lacher() {},
+    lacher() { decale = 0; bandeau.style.transform = tete.style.transform = bandeau.style.clipPath = ''; },
     maj(y, v, t, dt) {
       if (!demande && document.readyState === 'complete') charger().catch(() => { pret = true; });
-      if (y < haut - 1.15 * v || y > haut + C + H + B + D) {
+      if (y < haut - 1.15 * v || y > haut + H + B + D) {
         if (pret) vu = 1; vieux = null;
         avance = y > haut ? 1 : 0;
         return;
@@ -285,25 +287,30 @@ export function creerMur({ section, piste, scene, bandeau, titre, tete, textes, 
       if (reduit && vieux === y) return;
       // s : où en est le haut de la section, en hauteurs d'écran (1 : en bas de l'écran ; 0 : en place)
       const s = (haut - y) / v;
-      const but = borne((-s - REGLAGES.titreTient) / Math.max(0.1, C / v - REGLAGES.titreTient - REGLAGES.videoTient));
-      avance = reduit ? +(but > 0.5) : avance + (but - avance) * (1 - Math.exp(-dt / 0.12));      // suit le scroll, en arrondissant les crans de molette
+      // le glissement : comme la page, puis ralenti, puis de nouveau comme la page, sans à-coup
+      const x = 0.32 - s, w = 0.16, Z = REGLAGES.glisseTemps, dx = (a) => (a <= -w ? 0 : a >= w ? a : ((a + w) * (a + w)) / (4 * w));
+      decale = reduit ? 0 : Math.round((-M + (1 - REGLAGES.glisseVitesse) * (dx(x) - dx(x - Z)) * v) * 2) / 2;
+      pose(bandeau, 'transform', tr3(decale)); pose(tete, 'transform', tr3(decale));
+      const but = reduit ? +(s < -0.08) : borne((x - 0.36) / (Z - 0.44));
+      avance = reduit ? but : avance + (but - avance) * (1 - Math.exp(-dt / 0.12));      // en arrondissant les crans de molette
       if (Math.abs(but - avance) < 0.0005) avance = but;
-      const yr = y - haut - borne(y - haut, 0, C);             // défilement vu par la scène : nul pendant qu'elle reste en place
+      const yr = y - haut;
       const y0 = Math.max(0, Math.floor((yr + A - 0.12 * v) * k)), y1 = Math.min(cv.height, Math.ceil((yr + A + 1.12 * v) * k)), h = y1 - y0;
       if (h < 2) return;
       const ouvre = avance, o = Math.round(ouvre * 200) / 200;
-      const front = reduit ? -0.12 * v : (0.30 - 0.62 * (1 - borne(s, 0, 1.1))) * v, nu = Math.max(0, Math.round(front + 0.17 * v - H));
+      const front = reduit ? -0.12 * v : (0.30 - 0.62 * (1 - borne(s, 0, 1.1))) * v, nu = Math.max(0, Math.round(front + 0.17 * v - H - decale));
       pose(bandeau, 'clipPath', nu > 0 ? `inset(${nu}px 0 0 0)` : '');      // la vidéo ne se montre jamais avant le mur
       pose(tete, 'opacity', String(borne(1 - o * 2.6))); pose(textes, 'opacity', String(borne((o - 0.36) / 0.14)));
       pose(textes.firstElementChild, 'opacity', String(borne(o * 4 - 3)));      // le compteur, en haut, attend que le titre soit parti
       m.debut(cv.width, h);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texT); gl.uniform1i(u.uTitre, 1);
-      gl.uniform4f(u.uTitreR, cadre[0] * k, cadre[1] * k, cadre[2] * k, cadre[3] * k); gl.uniform1f(u.uOuvre, ouvre);
+      gl.uniform4f(u.uTitreR, cadre[0] * k, (cadre[1] + decale) * k, cadre[2] * k, cadre[3] * k); gl.uniform1f(u.uOuvre, ouvre);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uImg, 0);
       gl.uniform2f(u.uTaille, cv.width, cv.height); gl.uniform2f(u.uImage, iw, ih); gl.uniform2f(u.uLampe, lampe[0], lampe[1]);
       gl.uniform1f(u.uPas, piece.pas()); gl.uniform1f(u.uOrig, y0); gl.uniform1f(u.uHaut, h);
-      gl.uniform1f(u.uLimite, A * k); gl.uniform1f(u.uFront, (A + front) * k); gl.uniform1f(u.uV, v * k); gl.uniform2f(u.uCache, Math.round((A + H) * k), Math.round((A + H + B) * k));
-      gl.uniform1f(u.uT, reduit ? 20 : (t % 3600) + 20); gl.uniform1f(u.uDefil, (y - haut + v) / (C + 2 * v)); gl.uniform1f(u.uVu, doux(vu));
+      gl.uniform1f(u.uLimite, A * k); gl.uniform1f(u.uFront, (A + front) * k); gl.uniform1f(u.uV, v * k); gl.uniform2f(u.uRepere, Math.round((A + H) * k), Math.round((A + H + B) * k)); gl.uniform2f(u.uCache, Math.round((A + H + decale) * k), Math.round((A + H + B + decale) * k));
+      gl.uniform1f(u.uEcran, (yr + A) * k); gl.uniform1f(u.uLag, reduit ? 0 : 0.35 * yr * k);
+      gl.uniform1f(u.uT, reduit ? 20 : (t % 3600) + 20); gl.uniform1f(u.uDefil, (yr + v) / (H + B + D + v)); gl.uniform1f(u.uVu, doux(vu));
       m.fin(c2, cv.width, h, y0);
     },
   };

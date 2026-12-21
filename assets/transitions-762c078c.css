@@ -49,15 +49,16 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__stage { height: 88svh; min-height: 560px; }
 .mur__hud { inset: 40px 0 44px; }
 
-/* le mur de LED couvre le haut de la vidéo ; le titre géant y est découpé, puis tout se retire, pendant que la scène reste en place */
+/* le mur de LED couvre le haut de la vidéo ; le titre géant y est découpé, puis tout se retire.
+   --monte : la place que le titre et la vidéo parcourent en glissant (glisseTemps x (1 - glisseVitesse) dans REGLAGES) */
 .mur { overflow: visible; overflow-x: clip; }
-.mur__piste { height: calc(max(100svh, 640px) + 260svh); }
-@media (prefers-reduced-motion: reduce) { .mur__piste { height: calc(max(100svh, 640px) + 80svh); } }
-.mur__scene { position: sticky; top: 0; height: max(100svh, 640px); }
-.mur__scene .mur__screen { padding-top: 6svh; }
+.mur { --monte: 120svh; }
+@media (prefers-reduced-motion: reduce) { .mur { --monte: 0svh; } }
+.mur__scene { position: relative; }
+.mur__scene .mur__screen { padding-top: calc(6svh + var(--monte)); }
 .mur__screen { z-index: 1; }
 .mur__led { position: absolute; left: 0; width: 100%; z-index: 2; pointer-events: none; }
-.mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: 28svh; z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
+.mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: calc(28svh + var(--monte)); z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
 .mur .mur__head .sec__head { display: block; position: relative; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { position: absolute; bottom: calc(100% + 26px); margin: 0; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow { text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
@@ -81,7 +82,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
-  .mur .mur__head { top: 36svh; }
+  .mur .mur__head { top: calc(36svh + var(--monte)); }
   .mur .mur__head .idx, .mur .mur__head .eyebrow { bottom: calc(100% + 112px); }
   .mur .mur__head .eyebrow { left: 32px; }
   #projets .mur__head .sec__lede { left: 0; right: 0; bottom: calc(100% + 18px); }
