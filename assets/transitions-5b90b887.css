@@ -10,21 +10,19 @@ main { position: relative; z-index: 0; isolation: isolate; }
 #dossiers { z-index: 10; }
 #projets { z-index: 12; }
 #competences { z-index: 14; }
-#contact { z-index: 15; }
 #passions { z-index: 16; }
-.dissolve { display: none !important; }
+#contact { z-index: 18; }
 .voile { position: absolute; inset: 0; z-index: 20; background: #030304; opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* ---- présentation : le trait des colonnes suit le scroll */
 .concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
-.hero--door + .concept--scroll { transform-origin: 50% calc(100% - 50svh); min-height: 100svh; }
+.hero--door + .concept--scroll { min-height: 100svh; }
 
-/* ---- Présentation → Parcours : la carte */
-.en-carte {
-  border-radius: calc(var(--coin, 0) * 48px) calc(var(--coin, 0) * 48px) 0 0;
-  box-shadow: 0 -30px 80px -10px #0009, inset 0 1px 0 #ffffff24;
-}
-#parcours.en-carte { padding-bottom: 30svh; }
+/* ---- de la place sous la chronologie pour le fondu au noir */
+@media (prefers-reduced-motion: no-preference) { #parcours { padding-bottom: 30svh; } }
+
+/* ---- Compétences → Passions : la carte sombre, coins arrondis qui s'effacent en arrivant */
+.en-carte { overflow: clip; border-radius: calc(var(--coin, 0) * 40px) calc(var(--coin, 0) * 40px) 0 0; box-shadow: 0 -24px 60px -20px #0006; }
 
 /* ---- Petits projets → Compétences : le dossier à onglet */
 #dossiers:has(+ .onglet) { padding-bottom: 26svh; }
@@ -42,31 +40,17 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
-/* ---- Compétences → Passions : le disque */
-#passions.au-disque { margin-top: 10svh; }
-#passions.au-disque > .ecrans__pin { transform-origin: 50% 50svh; }
-
-/* ---- Passions → Contact : le rideau */
-#passions.en-rideau { overflow: clip; border-radius: 0 0 calc(var(--pli, 0) * 48px) calc(var(--pli, 0) * 48px); }
-#passions.en-rideau:after { content: ""; position: absolute; inset: 0; z-index: 19; border-radius: inherit; pointer-events: none; box-shadow: inset 0 -1px 0 #ffffff2e; opacity: var(--pli, 0); }
-
-/* ---- projets : le tube cathodique, accroché devant le mur (son cadre est dessiné avec l'image) */
-.mur { --padB: 55vh; }
-.mur__screen { padding: 0 96px; }
-.mur__stage { height: 90svh; min-height: 600px; overflow: visible; transform-origin: 50% 50%; will-change: transform; }
+/* ---- projets : le tube cathodique, presque plein écran, accroché devant le mur (son cadre est dessiné avec l'image) */
+.mur { --padB: 30svh; }
+.mur__screen { padding: 0 14px; }
+.mur__stage { height: 94svh; min-height: 560px; overflow: visible; }
 .mur__hit { border-radius: 60px; }
-.mur__hud { inset: 58px 0 58px; }
-.mur__hud.wrap { max-width: none; padding: 0 clamp(52px, 5.4vw, 92px); }
-.mur--vif { background: none; padding-bottom: 0; }
-.mur--vif:after { content: ""; display: block; height: 205svh; pointer-events: none; }
-.mur--vif { pointer-events: none; }
-.mur--vif > .mur__head, .mur--vif .mur__stage { pointer-events: auto; }
-.mur--vif .mur__hud { pointer-events: none; }
-.mur--fige { background: none; }
+.mur__hud { inset: 84px 0 62px; }
+.mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px) 0 calc(var(--rail) + var(--margin) + 2px); }
+.mur--vif { background: none; }
 .mur__head, .mur__screen { z-index: 2; }
 .mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
 .mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
-.mur--vif + .dossiers { margin-top: -100svh; min-height: 100svh; transform-origin: 50% 50svh; }
 
 /* textes sur l'écran : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -78,10 +62,9 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip i { opacity: 0.8; }
 .mur__chip b { height: 2px; }
 
-@media (width<=900px) { .mur__screen { padding: 0 clamp(6px, 2vw, 20px); } }
 @media (width<=760px) {
-  .mur__stage { height: 84svh; min-height: 540px; }
-  .mur__hud { inset: 44px 0 40px; }
+  .mur__screen { padding: 0 5px; }
+  .mur__hud { inset: 70px 0 66px; }
   .mur__hud.wrap { padding: 0 32px; }
   .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
