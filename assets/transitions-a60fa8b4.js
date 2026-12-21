@@ -12,6 +12,8 @@ export const REGLAGES = {
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
   sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
+  // Fond des projets
+  fluideAdapte: true,                    // baisse un peu la finesse si la machine rame (jamais sous 1 pixel pour 1)
 };
 
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -149,9 +151,9 @@ void main(){
   vec2 u = (uv - 0.5) * s * 0.80 + 0.5;
   u += vec2(-0.035, -0.075) * (uDefil - 0.5);                  // elle glisse moins vite que la page
   u = coule(u);
-  vec3 col = texture(uImg, u).rgb;
+  vec3 col = texture(uImg, u, -0.5).rgb;
   // relief : la pente de la luminosité, à deux échelles, donne une surface de peinture encore fraîche
-  vec2 e = vec2(0.0024, 0.0024 * ia), f = e * 4.0;
+  vec2 e = vec2(0.0011, 0.0011 * ia), f = vec2(0.0090, 0.0090 * ia);
   vec2 g = vec2(lum(u + vec2(e.x, 0.0), 1.0) - lum(u - vec2(e.x, 0.0), 1.0), lum(u + vec2(0.0, e.y), 1.0) - lum(u - vec2(0.0, e.y), 1.0)) * 1.4
          + vec2(lum(u + vec2(f.x, 0.0), 3.0) - lum(u - vec2(f.x, 0.0), 3.0), lum(u + vec2(0.0, f.y), 3.0) - lum(u - vec2(0.0, f.y), 3.0)) * 1.7;
   vec3 n = normalize(vec3(-g * 2.6, 1.0));
@@ -178,35 +180,44 @@ export function creerFluide({ section, tete, image, gl: contexte, reduit = false
   cv.className = 'fluide'; cv.setAttribute('aria-hidden', 'true'); section.prepend(cv); section.classList.add('a-fluide');
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 11, 14, 255]));
-  let pret = false, vu = 0, H = 0, haut = 0, trace = false;
-  img.onload = () => {
+  let pret = false, demande = false, vu = 0, H = 0, haut = 0, trace = false, iw = 1, ih = 1;
+  let finesse = 1, lent = 0, vus = 0;                       // 1 = la vraie résolution de l'écran, jusqu'à la 4K
+  const charger = async () => {                              // après le reste de la page, et décodée hors du fil principal
+    demande = true;
+    img.src = image; await img.decode();
+    let src = img; try { src = await createImageBitmap(img); } catch { /* vieux navigateur : l'image directement */ }
+    iw = img.naturalWidth; ih = img.naturalHeight;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); src.close?.();
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
     pret = true;
   };
-  img.src = image;
   const vise = [0.35, -0.45], lampe = [0.35, -0.45];
   if (!reduit) addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); vise[0] = ((e.clientX - b.left) / b.width) * 2 - 1; vise[1] = borne(((e.clientY - b.top) / b.height) * 2 - 1, -1.6, 1.6); }, { passive: true });
-  return {
+  const piece = {
     mesurer() {
       H = tete.offsetHeight; haut = section.offsetTop; cv.style.height = `${H}px`;
-      const w = cv.clientWidth, k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(18e5 / Math.max(1, w * H)));
+      const w = cv.clientWidth, max = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3840 * 2160 / Math.max(1, w * H))), k = Math.max(Math.min(1, max), max * finesse);
       cv.width = Math.round(w * k); cv.height = Math.round(H * k); trace = false;
     },
     lacher() {},
     maj(y, v, t, dt) {
-      if (!pret || y < haut - v || y > haut + H || (reduit && trace)) return;
+      if (!demande && document.readyState === 'complete') charger().catch(() => {});
+      if (!pret || (reduit && trace)) return;
+      if (y < haut - v || y > haut + H) { vu = 1; return; }        // prête avant qu'on arrive : pas de fondu
       vu = reduit ? 1 : Math.min(1, vu + dt / 0.9); trace = true;
+      // si la machine ne suit pas (moins de 40 images par seconde), on dessine un peu moins fin plutôt que de saccader
+      if (REGLAGES.fluideAdapte && !reduit && ++vus > 30) { lent += (dt - lent) * 0.05; if (lent > 0.025 && finesse > 0.5 && cv.width > cv.clientWidth) { finesse = Math.max(0.5, finesse * 0.8); lent = 0; vus = 0; piece.mesurer(); } }
       lampe.forEach((x, i) => (lampe[i] += (vise[i] - x) * Math.min(1, dt * 2.2)));      // la lumière suit la souris, sans hâte
       m.debut(cv.width, cv.height);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uImg, 0);
-      gl.uniform2f(u.uTaille, cv.width, cv.height); gl.uniform2f(u.uImage, img.naturalWidth, img.naturalHeight); gl.uniform2f(u.uLampe, lampe[0], lampe[1]);
+      gl.uniform2f(u.uTaille, cv.width, cv.height); gl.uniform2f(u.uImage, iw, ih); gl.uniform2f(u.uLampe, lampe[0], lampe[1]);
       gl.uniform1f(u.uT, t % 3600 + 20); gl.uniform1f(u.uDefil, (y - haut + v) / (H + v)); gl.uniform1f(u.uVu, doux(vu));
       m.fin(c2, cv.width, cv.height);
     },
   };
+  return piece;
 }
 
 /* ------------------------------------------------------------------ Petits projets → Compétences : le dossier */
