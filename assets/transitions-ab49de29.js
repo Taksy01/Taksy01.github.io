@@ -1,7 +1,7 @@
 // Passages entre les sections, pilotés par le scroll. Volontairement peu nombreux et simples :
 //   Présentation → Parcours        simple scroll
-//   Parcours → Projets             fondu au noir
-//   Projets → Petits projets       la section s'ouvre depuis le milieu, comme un tube qu'on allume
+//   Parcours → Projets             fondu au noir, puis l'écran arrive de loin, s'allume et prend toute la page
+//   Projets → Petits projets       le mur se lève et découvre la section, déjà en place derrière
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
 //   Compétences → Passions         la section sombre glisse par-dessus
 //   Passions → Contact             simple scroll
@@ -13,9 +13,11 @@ export const REGLAGES = {
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
   sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
+  // Projets : l'écran avance (arrivee), puis reste en grand jusqu'à la fin de .mur__screen (sa hauteur, en CSS)
+  arrivee: 1.15,
   // Projets → Petits projets
-  noir: 0.7,                             // hauteur de noir sous l'écran avant que la ligne s'allume
-  ouverture: 0.8,                        // scroll nécessaire pour ouvrir le tube
+  noir: 0.7,                             // hauteur de noir sous l'écran avant que le mur se lève
+  ouverture: 1.0,                        // scroll nécessaire pour lever le mur
   douceurMur: 0.3,
 };
 
@@ -47,7 +49,7 @@ precision highp float;
 out vec4 o;
 uniform vec2 uTaille;            // px CSS
 uniform float uK, uT, uHs, uDef; // densité, temps, hauteur du fondu d'entrée, défilement depuis le haut du mur
-uniform float uAllume, uTube;    // allumage du mur (0 → 1) ; ouverture du tube (< 0 : pas commencée)
+uniform float uAllume, uTube;    // allumage du mur (0 → 1) ; levée du mur (< 0 : pas commencée)
 uniform vec4 uEcran;             // centre et demi-taille de l'écran, px CSS
 uniform float uCoin;
 uniform vec3 uHaut, uBas;        // lumière de l'image, en haut et en bas
@@ -77,17 +79,13 @@ void main(){
   vec4 col = vec4(clamp(mur, 0.0, 1.0), 1.0);
   // ---- l'entrée : un long fondu au noir par-dessus la section précédente
   float f = clamp((P.y + uDef) / uHs, 0.0, 1.0); col *= f * f * (3.0 - 2.0 * f);
-  // ---- la sortie : une ligne de lumière s'étire, puis s'ouvre comme un tube qu'on allume
+  // ---- la sortie : le mur se lève, bord net, et porte une ombre douce sur la section qu'il découvre
   if (uTube > 0.0) {
-    float v = uTaille.y, l = smoothstep(0.0, 0.3, uTube), t = clamp((uTube - 0.24) / 0.76, 0.0, 1.0);
-    float o2 = pow(t, 1.7);
-    vec2 b = vec2(l * uTaille.x * 0.5 + 0.35 * v * t, 1.3 + o2 * 0.62 * v);
-    float sd = boite(P - vec2(uTaille.x * 0.5, 0.5 * v), b, min(b.y, 0.14 * v)), e = max(sd, 0.0);
-    float feu = (1.0 - smoothstep(0.55, 1.0, uTube)) * smoothstep(0.0, 0.06, uTube);
-    col.rgb += (vec3(1.0, 0.97, 0.95) * exp(-e / 3.0) * 0.5 + vec3(0.80, 0.86, 1.0) * exp(-e / 40.0) * 0.12) * feu;
-    col.rgb = min(col.rgb, vec3(1.0));
-    vec4 dedans = vec4(1.0) * (1.0 - smoothstep(0.26, 0.5, uTube));          // blanc d'abord, puis la section
-    col = mix(col, dedans, 1.0 - smoothstep(-0.7, 0.7, sd));
+    float v = uTaille.y, bord = v * (1.0 - uTube), coin = 44.0 * smoothstep(0.0, 0.08, uTube);
+    float sd = boite(P - vec2(uTaille.x * 0.5, bord - v), vec2(uTaille.x * 0.5, v), coin);
+    col.rgb += 0.10 * smoothstep(-2.0, -0.5, sd);
+    vec4 ombre = vec4(0.0, 0.0, 0.0, 0.30 * exp(-max(sd, 0.0) / 38.0) * (1.0 - smoothstep(0.85, 1.0, uTube)));
+    col = mix(col, ombre, smoothstep(-0.7, 0.7, sd));
   }
   o = col;
 }`;
@@ -120,14 +118,15 @@ function moteur(gl, fs, noms) {
   };
 }
 
-export function creerMur({ section, stage, avant, suite, ambiance, gl: contexte, reduit = false }) {
+export function creerMur({ section, stage, avant, suite, ambiance, tube, gl: contexte, reduit = false }) {
   const boite = document.createElement('div'), cv = document.createElement('canvas');
   boite.className = 'mur__fond'; boite.setAttribute('aria-hidden', 'true'); boite.appendChild(cv);
   const c2 = cv.getContext('2d'), m = moteur(contexte, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uTube', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
   if (!m) return null;
   section.prepend(boite); section.classList.add(reduit ? 'mur--fige' : 'mur--vif');
+  const tete = section.querySelector('.mur__head'), hud = section.querySelector('.mur__hud'), cadre = stage.parentElement;
   const { gl, u } = m, voile = reduit ? () => {} : voiler(avant), R = REGLAGES;
-  let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, yStage = 0, bStage = 0, E = 0, oSuite = 0;
+  let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, bStage = 0, depart = 0, E = 0, allume = false;
   const lum = { t: [0.2, 0.21, 0.24], b: [0.2, 0.21, 0.24] };
   const suivi = (c, cible, dt) => c.forEach((v, i) => (c[i] += (cible[i] - v) * Math.min(1, dt * 2.6)));
   const couleur = ([r, g, b]) => {               // la teinte de l'image, jamais tout à fait éteinte
@@ -142,36 +141,45 @@ export function creerMur({ section, stage, avant, suite, ambiance, gl: contexte,
       const W = Math.round(w * k), H = Math.round(h * k);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       haut = section.offsetTop; bas = haut + section.offsetHeight;
-      yStage = haut + stage.parentElement.offsetTop + stage.offsetTop; bStage = yStage + stage.offsetHeight;
-      E = suite[0].offsetTop; oSuite = parseFloat(getComputedStyle(suite[0]).transformOrigin.split(' ')[1]) || 0;
+      bStage = haut + cadre.offsetTop + cadre.offsetHeight;             // bas de l'écran une fois relâché
+      depart = bStage - 0.97 * v;                                       // le scroll où il commence à repartir
+      E = suite[0].offsetTop;
     },
-    lacher() { stage.style.transform = ''; suite.forEach((e) => (e.style.transform = '')); },
+    lacher() { stage.style.transform = tete.style.transform = ''; suite.forEach((e) => (e.style.transform = '')); },
     maj(y, v, t, dt) {
       if (reduit) y = Math.min(y, bas - 1);
       const y1 = debut(v), p = reduit ? 0 : (y - y1) / (R.ouverture * v), W = R.douceurMur * v;
-      // la section suivante attend, en place, derrière le mur, et avance d'un rien pendant l'ouverture
-      const tx = !reduit && y > y1 - 0.2 * v ? relachement(y, E, W) : 0, z = p > 0 && p < 1 ? 0.1 * (1 - doux(p)) : 0;
-      suite.forEach((e, i) => pose(e, 'transform', i === 0
-        ? (z ? `translate3d(0, ${(tx - (v / 2 - oSuite) * z).toFixed(2)}px, 0) scale(${(1 + z).toFixed(4)})` : tr3(tx))
-        : (y > E - W ? tr3(tx) : '')));
+      // la section suivante attend, en place, derrière le mur, et remonte un peu pendant qu'il se lève
+      const tx = !reduit && y > y1 - 0.2 * v ? relachement(y, E, W) : 0, monte = p > 0 && p < 1 ? 0.2 * v * (1 - p) ** 2 : 0;
+      suite.forEach((e, i) => pose(e, 'transform', i === 0 ? tr3(tx + monte) : (y > E - W ? tr3(tx) : '')));
       if (!reduit) voile(0.75 * doux((y - haut + v) / (0.8 * v)) * (y < haut ? 1 : 0));
       const actif = y > haut - hs - v && y < bas && p < 1;
+      if (!reduit) document.body.classList.toggle('cinema', y > haut + 0.72 * R.arrivee * v && y < depart + 0.16 * v);
       cv.style.visibility = actif ? '' : 'hidden';
       if (!actif) return;
-      // l'écran s'avance vers nous en arrivant, puis recule en partant
-      const a = 1 - (1 - borne((y - yStage + v) / (0.86 * v))) ** 3, b = doux((y - yStage - 0.16 * v) / (0.8 * v));
-      const ech = (0.86 + 0.14 * a) * (1 - 0.07 * b), rot = 12 * (1 - a) - 6 * b;
-      stage.style.transform = reduit || (a >= 1 && b <= 0) ? '' : `perspective(1500px) rotateX(${rot.toFixed(3)}deg) scale(${ech.toFixed(4)})`;
+      // l'écran part de loin, sous le titre ; il monte, grandit et s'allume jusqu'à remplir la page
+      const q = reduit ? 1 : borne((y - haut) / (R.arrivee * v)), a = q * q * (3 - 2 * q), b = reduit ? 0 : doux((y - depart - 0.1 * v) / (0.75 * v));
+      const ech = (0.46 + 0.54 * a) * (1 - 0.07 * b), dy = 0.56 * v * (1 - a) ** 1.25;
+      stage.style.transform = a >= 1 && b <= 0 ? '' : `translate3d(0, ${dy.toFixed(1)}px, 0) perspective(1500px) rotateX(${(14 * (1 - a) - 5 * b).toFixed(3)}deg) scale(${ech.toFixed(4)})`;
+      const on = borne((q - 0.3) / 0.5);
+      if (!reduit) {
+        if (tube) { tube.on = on; if (on > 0 !== allume) { allume = on > 0; if (allume) tube.jump(0); } }    // à l'allumage, on repart du premier projet
+        pose(hud, 'opacity', borne((q - 0.74) / 0.22).toFixed(3));
+        const f = doux((q - 0.22) / 0.4);                                 // le titre s'efface derrière lui
+        pose(tete, 'opacity', (1 - f).toFixed(3)); pose(tete, 'visibility', f >= 1 ? 'hidden' : '');
+        pose(tete, 'transform', q > 0 ? `translate3d(0, ${(-0.1 * v * a).toFixed(1)}px, 0) scale(${(1 - 0.06 * a).toFixed(4)})` : '');
+      }
       const am = ambiance?.();
       if (am) { suivi(lum.t, couleur(am.top), dt); suivi(lum.b, couleur(am.bot), dt); }
       const cy = Math.max(0, haut - hs - y), e = stage.getBoundingClientRect();
       m.debut(cv.width, cv.height);
       gl.uniform2f(u.uTaille, w, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600); gl.uniform1f(u.uHs, hs);
       gl.uniform1f(u.uDef, Math.max(0, y - (haut - hs)));
-      gl.uniform1f(u.uAllume, reduit ? 1 : doux((y - yStage + 1.05 * v) / (0.8 * v)));
+      gl.uniform1f(u.uAllume, reduit ? 1 : doux((y - haut + 0.75 * v) / (1.3 * v)));
       gl.uniform1f(u.uTube, p > 0 ? p : -1);
       gl.uniform4f(u.uEcran, e.left + e.width / 2, e.top + e.height / 2 - cy, e.width * 0.488, e.height * 0.485);
-      gl.uniform1f(u.uCoin, 60); gl.uniform3fv(u.uHaut, lum.t); gl.uniform3fv(u.uBas, lum.b);
+      gl.uniform1f(u.uCoin, 60); const f = 0.4 + 0.6 * on;
+      gl.uniform3fv(u.uHaut, lum.t.map((x) => x * f)); gl.uniform3fv(u.uBas, lum.b.map((x) => x * f));
       m.fin(c2, cv.width, cv.height);
     },
     bascule: (v) => debut(v) + 0.93 * R.ouverture * v,   // l'en-tête passe au clair quand le haut est découvert
