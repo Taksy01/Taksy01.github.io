@@ -198,6 +198,21 @@ void main(){
   vec3 c = col * 1.42 * led * (1.0 - 0.88 * dot(dans, dans)) + (halo * 0.13 + col * 0.05) * (1.0 - led);
   o = vec4(max(c, 0.0) * a, a);
 }`;
+// le contour bombé de l'écran : un rectangle aux coins ronds, courbé comme l'image (même formule que dans son shader)
+function contourTube(w, h) {
+  const a = w / 2, b = h / 2, borner = (x, m, n) => Math.min(n, Math.max(m, x));
+  const r = borner(a * 0.11, 26, 74) + 0.7 * borner(a * 0.036, 11, 24), points = [];
+  const dehors = (x, y) => {
+    const X = Math.abs(x * (1 + 0.05 * y * y)) * a - a + r, Y = Math.abs(y * (1 + 0.085 * x * x)) * b - b + r;
+    return Math.hypot(Math.max(X, 0), Math.max(Y, 0)) + Math.min(Math.max(X, Y), 0) - r > 0;
+  };
+  for (let i = 0; i < 240; i++) {
+    const g = (i / 240) * 2 * Math.PI, dx = Math.cos(g), dy = Math.sin(g); let m = 0, n = 1.5;
+    for (let j = 0; j < 18; j++) { const c = (m + n) / 2; if (dehors(dx * c, dy * c)) n = c; else m = c; }
+    points.push(`${(50 + 50 * dx * m).toFixed(3)}% ${(50 + 50 * dy * m).toFixed(3)}%`);
+  }
+  return `polygon(${points.join(',')})`;
+}
 export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit = false }) {
   const noms = ['uEcranR', 'uImg', 'uTaille', 'uImage', 'uLampe', 'uPas', 'uOrig', 'uHaut', 'uLimite', 'uFront', 'uV', 'uCache', 'uT', 'uDefil', 'uVu'];
   const m = moteur(contexte, FS_MUR, noms);
@@ -238,6 +253,7 @@ export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit 
       A = Math.round((reduit ? 0.12 : 0.62) * v);
       air = parseFloat(getComputedStyle(titre).marginBottom);      // l'espace entre le titre et le bandeau
       L = cv.clientWidth || innerWidth;
+      bandeau.style.clipPath = contourTube(bandeau.offsetWidth, bandeau.offsetHeight); bandeau.style.borderRadius = '0';
       largeur = bandeau.offsetWidth; gauche = bandeau.offsetLeft;
       B = bandeau.offsetHeight; D = Math.round(REGLAGES.murDepasse * v);      // la vidéo, puis ce qui dépasse dessous
       const max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((3840 * 2160) / (L * v)), Math.sqrt(16e6 / (L * (A + H + B + D))));
