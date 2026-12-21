@@ -1,24 +1,22 @@
-// Passages entre les sections, pilotés par le scroll. Chacun a le sien :
-//   Présentation → Parcours        une carte sombre glisse par-dessus, la page claire recule
-//   Parcours → Projets             fondu au noir, puis le mur s'allume depuis l'écran
-//   Projets → Petits projets       allumage de tube : une ligne de lumière s'ouvre sur la section suivante
-//   Petits projets → Compétences   un grand dossier à onglet vient se poser dessus
-//   Compétences → Passions         un disque s'ouvre au centre (le vinyle est derrière)
-//   Passions → Contact             rideau : la section se lève et découvre la suivante
+// Passages entre les sections, pilotés par le scroll. Volontairement peu nombreux et simples :
+//   Présentation → Parcours        simple scroll
+//   Parcours → Projets             fondu au noir
+//   Projets → Petits projets       la section s'ouvre depuis le milieu, comme un tube qu'on allume
+//   Petits projets → Compétences   un dossier à onglet glisse par-dessus
+//   Compétences → Passions         la section sombre glisse par-dessus
+//   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
 
 export const REGLAGES = {
   // Présentation (à partir de la fin de la plongée)
   texteDebut: -0.45, texteFin: 0.75,     // le texte s'écrit entre ces deux points
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
-  sortieDebut: 0.3, sortieFin: 0.85,     // il s'efface pendant que la carte le recouvre
+  sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Projets → Petits projets
   noir: 0.7,                             // hauteur de noir sous l'écran avant que la ligne s'allume
-  ouverture: 1.0,                        // scroll nécessaire pour ouvrir le tube
+  ouverture: 0.8,                        // scroll nécessaire pour ouvrir le tube
   douceurMur: 0.3,
-  // Compétences → Passions
-  disque: 0.95, douceurDisque: 0.22,
 };
 
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -86,7 +84,7 @@ void main(){
     vec2 b = vec2(l * uTaille.x * 0.5 + 0.35 * v * t, 1.3 + o2 * 0.62 * v);
     float sd = boite(P - vec2(uTaille.x * 0.5, 0.5 * v), b, min(b.y, 0.14 * v)), e = max(sd, 0.0);
     float feu = (1.0 - smoothstep(0.55, 1.0, uTube)) * smoothstep(0.0, 0.06, uTube);
-    col.rgb += (vec3(1.0, 0.97, 0.95) * exp(-e / 5.0) * 0.8 + vec3(0.80, 0.86, 1.0) * exp(-e / 46.0) * 0.30 + vec3(1.0, 0.36, 0.26) * exp(-e / 150.0) * 0.13) * feu;
+    col.rgb += (vec3(1.0, 0.97, 0.95) * exp(-e / 3.0) * 0.5 + vec3(0.80, 0.86, 1.0) * exp(-e / 40.0) * 0.12) * feu;
     col.rgb = min(col.rgb, vec3(1.0));
     vec4 dedans = vec4(1.0) * (1.0 - smoothstep(0.26, 0.5, uTube));          // blanc d'abord, puis la section
     col = mix(col, dedans, 1.0 - smoothstep(-0.7, 0.7, sd));
@@ -94,9 +92,11 @@ void main(){
   o = col;
 }`;
 
-function moteur(canvas, fs, noms) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false });
+// Les téléphones n'acceptent que 8 contextes WebGL à la fois : le mur emprunte celui des Passions (jamais affiché
+// en même temps), dessine dedans, puis recopie l'image dans son propre canvas.
+function moteur(gl, fs, noms) {
   if (!gl) return null;
+  const avant = gl.getParameter(gl.CURRENT_PROGRAM);
   const pr = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
     const sh = gl.createShader(t);
@@ -105,18 +105,25 @@ function moteur(canvas, fs, noms) {
   }
   gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.useProgram(pr);
   const u = Object.fromEntries(noms.map((n) => [n, gl.getUniformLocation(pr, n)]));
-  return { gl, u, trace: () => gl.drawArrays(gl.TRIANGLES, 0, 3) };
+  return {
+    gl, u,
+    debut(w, h) {
+      const c = gl.canvas;
+      if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+      gl.useProgram(pr); gl.viewport(0, 0, w, h);
+    },
+    fin(c2, w, h) {
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.useProgram(avant);      // l'autre module retrouve son programme
+      c2.globalCompositeOperation = 'copy'; c2.drawImage(gl.canvas, 0, gl.canvas.height - h, w, h, 0, 0, w, h);
+    },
+  };
 }
 
-export function creerMur({ section, stage, avant, suite, ambiance, reduit = false }) {
+export function creerMur({ section, stage, avant, suite, ambiance, gl: contexte, reduit = false }) {
   const boite = document.createElement('div'), cv = document.createElement('canvas');
   boite.className = 'mur__fond'; boite.setAttribute('aria-hidden', 'true'); boite.appendChild(cv);
-  const m = moteur(cv, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uTube', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
+  const c2 = cv.getContext('2d'), m = moteur(contexte, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uTube', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
   if (!m) return null;
   section.prepend(boite); section.classList.add(reduit ? 'mur--fige' : 'mur--vif');
   const { gl, u } = m, voile = reduit ? () => {} : voiler(avant), R = REGLAGES;
@@ -133,7 +140,7 @@ export function creerMur({ section, stage, avant, suite, ambiance, reduit = fals
       hs = 0.55 * v; boite.style.top = `${-hs}px`;
       w = cv.clientWidth; h = cv.clientHeight; k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
       const W = Math.round(w * k), H = Math.round(h * k);
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       haut = section.offsetTop; bas = haut + section.offsetHeight;
       yStage = haut + stage.parentElement.offsetTop + stage.offsetTop; bStage = yStage + stage.offsetHeight;
       E = suite[0].offsetTop; oSuite = parseFloat(getComputedStyle(suite[0]).transformOrigin.split(' ')[1]) || 0;
@@ -158,13 +165,14 @@ export function creerMur({ section, stage, avant, suite, ambiance, reduit = fals
       const am = ambiance?.();
       if (am) { suivi(lum.t, couleur(am.top), dt); suivi(lum.b, couleur(am.bot), dt); }
       const cy = Math.max(0, haut - hs - y), e = stage.getBoundingClientRect();
-      gl.uniform2f(u.uTaille, w, h); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600); gl.uniform1f(u.uHs, hs);
+      m.debut(cv.width, cv.height);
+      gl.uniform2f(u.uTaille, w, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600); gl.uniform1f(u.uHs, hs);
       gl.uniform1f(u.uDef, Math.max(0, y - (haut - hs)));
       gl.uniform1f(u.uAllume, reduit ? 1 : doux((y - yStage + 1.05 * v) / (0.8 * v)));
       gl.uniform1f(u.uTube, p > 0 ? p : -1);
       gl.uniform4f(u.uEcran, e.left + e.width / 2, e.top + e.height / 2 - cy, e.width * 0.488, e.height * 0.485);
       gl.uniform1f(u.uCoin, 60); gl.uniform3fv(u.uHaut, lum.t); gl.uniform3fv(u.uBas, lum.b);
-      m.trace();
+      m.fin(c2, cv.width, cv.height);
     },
     bascule: (v) => debut(v) + 0.93 * R.ouverture * v,   // l'en-tête passe au clair quand le haut est découvert
   };
@@ -188,40 +196,19 @@ export function creerOnglet({ avant, apres }) {
   };
 }
 
-/* ------------------------------------------------------------------ Compétences → Passions : le disque */
-export function creerDisque({ avant, apres }) {
-  apres.classList.add('au-disque');
-  const voile = voiler(avant), dedans = apres.firstElementChild, R = REGLAGES;
-  let y0 = 0, E = 0, w = 0;
-  return {
-    mesurer(v) { E = apres.offsetTop; y0 = avant.offsetTop + avant.offsetHeight - v; w = innerWidth; },
-    lacher() { avant.style.translate = apres.style.transform = apres.style.clipPath = dedans.style.scale = ''; },
-    maj(y, v) {
-      const t = borne((y - (E - R.disque * v - 0.04 * v)) / (R.disque * v)), W = R.douceurDisque * v, tenu = y > y0 && y < E + W;
-      pose(avant, 'translate', tenu ? `0 ${(y - y0).toFixed(1)}px` : '');         // elle reste en place, dessous
-      voile(tenu ? 0.45 * t : 0);
-      pose(apres, 'transform', tenu ? tr3(relachement(y, E, W)) : '');
-      const r = (0.2 * t + 0.8 * t * t) * Math.hypot(w / 2, v / 2) * 1.03;
-      pose(apres, 'clipPath', y < E - 1.6 * v || t >= 1 ? '' : `circle(${r.toFixed(1)}px at 50% ${(v / 2).toFixed(0)}px)`);
-      pose(dedans, 'scale', t > 0 && t < 1 ? (1 + 0.16 * (1 - doux(t))).toFixed(4) : '');
-    },
-    bascule: (v) => E - 0.16 * v,
-  };
-}
-
-/* ------------------------------------------------------------------ Passions → Contact : le rideau */
-export function creerRideau({ avant, apres }) {
-  avant.classList.add('en-rideau'); apres.classList.add('sous-rideau');
-  const voile = voiler(apres);
+/* ------------------------------------------------------------------ Compétences → Passions : la carte */
+export function creerCarte({ avant, apres }) {
+  apres.classList.add('en-carte');
+  const voile = voiler(avant);
   let B = 0;
   return {
     mesurer() { B = apres.offsetTop; },
-    lacher() { apres.style.transform = ''; },
+    lacher() { avant.style.translate = ''; },
     maj(y, v) {
-      const u = (B - y) / v, ici = u > 0 && u <= 1;
-      pose(apres, 'transform', ici ? tr3(-0.5 * u * u * v) : '');    // part de mi-hauteur et rejoint la vitesse du scroll
-      voile(ici ? 0.85 * doux(u * 1.1) : 0);
-      avant.style.setProperty('--pli', ici ? doux((1 - u) * 5).toFixed(3) : '0');
+      const b = B - y, ici = b > 0 && b < v;
+      pose(avant, 'translate', ici ? `0 ${(0.45 * (v - b)).toFixed(1)}px` : '');    // la section qui part ralentit
+      voile(ici ? 0.4 * (1 - b / v) : 0);
+      apres.style.setProperty('--coin', borne(b / (0.25 * v)).toFixed(3));
     },
   };
 }
@@ -229,8 +216,7 @@ export function creerRideau({ avant, apres }) {
 /* ------------------------------------------------------------------ le texte de Présentation */
 export function creerPresentation({ gsap, section, texte, fin, suivante }) {
   const piles = [...section.querySelectorAll('.pillar')], tete = section.querySelectorAll('.idx, .eyebrow');
-  section.classList.add('concept--scroll'); suivante.classList.add('en-carte');
-  const voile = voiler(section);
+  section.classList.add('concept--scroll');
   const anim = piles.map((p) => gsap.timeline({ paused: true })
     .fromTo(p, { '--trait': 0 }, { '--trait': 1, duration: 0.7, ease: 'power2.inOut' }, 0)
     .fromTo(p.children, { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.14 }, 0.12));
@@ -242,18 +228,11 @@ export function creerPresentation({ gsap, section, texte, fin, suivante }) {
       pos = piles.map((p) => { let y = 0, e = p; while (e && e !== section) { y += e.offsetTop; e = e.offsetParent; } return y; });
       pin = piles.map((p, i) => pos[i] + p.offsetHeight * 0.6 < v);    // visible pendant que la page est tenue ?
     },
-    lacher() { section.style.transform = suivante.style.transform = section.style.translate = section.style.scale = section.style.clipPath = ''; },
+    lacher() { section.style.transform = suivante.style.transform = ''; },
     maj(y, v) {
-      const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W), b = suivante.offsetTop - y + tx;
+      const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W);
       pose(section, 'transform', tr3(tx));
       pose(suivante, 'transform', y > E - W ? tr3(tx) : '');
-      // la carte sombre monte par-dessus ; la page claire ralentit, recule et s'assombrit
-      const ici = b > 0 && b < v, p = ici ? 1 - b / v : 0;
-      pose(section, 'translate', ici ? `0 ${(0.62 * (v - b)).toFixed(1)}px` : '');
-      pose(section, 'scale', ici ? (1 - 0.09 * p).toFixed(4) : '');
-      pose(section, 'clipPath', ici ? `inset(0 round ${(40 * Math.min(1, p * 4)).toFixed(1)}px)` : '');
-      voile(0.6 * p);
-      suivante.style.setProperty('--coin', borne(b / (0.3 * v)).toFixed(3));
       if (y > E + 1.6 * v) return;
       const monte = borne((y - E - tx) / v, 0, 9), n = (y - F) / v;
       entete.progress(borne((n - R.texteDebut + 0.1) / 0.35));
