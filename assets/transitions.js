@@ -1,27 +1,36 @@
-// Transitions entre les sections, pilotées par le scroll.
-//   creerMur        le mur de LED derrière l'écran des projets, puis sa dissolution sur « Petits projets »
-//   creerRelais     le front de pastilles qui fait entrer une section par-dessus la précédente
-//   creerPresentation  le texte de « Présentation » écrit (et effacé) par le scroll
-//   demarrer        la boucle : une seule lecture du scroll par image pour tout ce qui précède
+// Passages entre les sections, pilotés par le scroll. Chacun a le sien :
+//   Présentation → Parcours        une carte sombre glisse par-dessus, la page claire recule
+//   Parcours → Projets             fondu au noir, puis le mur s'allume depuis l'écran
+//   Projets → Petits projets       allumage de tube : une ligne de lumière s'ouvre sur la section suivante
+//   Petits projets → Compétences   un grand dossier à onglet vient se poser dessus
+//   Compétences → Passions         un disque s'ouvre au centre (le vinyle est derrière)
+//   Passions → Contact             rideau : la section se lève et découvre la suivante
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
 
 export const REGLAGES = {
   // Présentation (à partir de la fin de la plongée)
   texteDebut: -0.45, texteFin: 0.75,     // le texte s'écrit entre ces deux points
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
-  sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
+  sortieDebut: 0.3, sortieFin: 0.85,     // il s'efface pendant que la carte le recouvre
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Projets → Petits projets
-  noir: 0.55,                            // marge noire visible sous l'écran avant que la lumière monte
-  dissolution: 1.0,                      // scroll nécessaire pour dissoudre le mur
+  noir: 0.7,                             // hauteur de noir sous l'écran avant que la ligne s'allume
+  ouverture: 1.0,                        // scroll nécessaire pour ouvrir le tube
   douceurMur: 0.3,
-  // Entrée des autres sections
-  relaisHaut: 0.5, relaisFront: 0.17, relaisAvance: 0.26,
-  recul: 0.16,                           // la section qui part ralentit d'autant
+  // Compétences → Passions
+  disque: 0.95, douceurDisque: 0.22,
 };
 
 const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const doux = (x) => { x = borne(x); return x * x * (3 - 2 * x); };
+const pose = (el, prop, val) => { if (el.style[prop] !== val) el.style[prop] = val; };
+const tr3 = (y) => (y ? `translate3d(0, ${y.toFixed(2)}px, 0)` : '');
+// un voile noir sur une section, pour qu'elle s'éteigne en partant
+function voiler(section) {
+  const i = document.createElement('i');
+  i.className = 'voile'; i.setAttribute('aria-hidden', 'true'); section.appendChild(i);
+  return (o) => { pose(i, 'opacity', o > 0.002 ? o.toFixed(3) : '0'); pose(i, 'visibility', o > 0.002 ? 'visible' : 'hidden'); };
+}
 
 // Section épinglée jusqu'à E, puis relâchée en accélérant doucement entre E-W et E+W (jamais d'à-coup :
 // la vitesse passe de 0 à 1 sans saut). Renvoie le décalage à appliquer à sa position naturelle.
@@ -32,101 +41,55 @@ export function relachement(y, E, W) {
   return y - E - 2 * W * (u * u * u - (u * u * u * u) / 2);
 }
 
-/* ------------------------------------------------------------------ WebGL */
+/* ------------------------------------------------------------------ le mur des projets */
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
-
-const COMMUN = `#version 300 es
+const FS_MUR = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform vec2 uTaille;            // px CSS
-uniform float uK, uT, uPas, uFront, uZone, uHs;
-const mat2 R = mat2(0.7071, -0.7071, 0.7071, 0.7071);
-float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
-float disque(vec2 d, float r, float ax){ float a = 1.0 / (uPas * uK); return r <= 0.0 ? 0.0 : 1.0 - smoothstep(-a, a, length(vec2(d.x / max(ax, 0.06), d.y)) - r); }
-float houle(float x){ return 0.5 * sin(x * 5.1 + uT * 0.35) + 0.3 * sin(x * 11.7 - uT * 0.5) + 0.2 * sin(x * 23.0 + uT * 0.8); }
-// avancement du front n° q pour la pastille de centre c : 0 = pas encore, 1 = tout est passé (défini plus bas)
-float front(int q, vec2 c);
-float etat(int q, vec2 cel){ return clamp(front(q, transpose(R) * cel * uPas) * 1.4 - 0.4 * h12(cel), 0.0, 1.0); }
-float ouverture(float s){ return 0.80 * smoothstep(0.42, 1.0, s); }
-// Le passage de A à B (couleurs prémultipliées) au point P. Chaque pastille s'allume en rouge, se retourne,
-// pâlit, puis s'ouvre jusqu'à rejoindre ses voisines.
-vec4 bascule(vec4 A, vec4 B, int q, vec2 P){
-  vec2 g = R * P / uPas, cel = floor(g) + 0.5, d = g - cel;
-  float s = etat(q, cel);
-  vec2 vx = vec2(d.x < 0.0 ? -1.0 : 1.0, 0.0), vy = vec2(0.0, d.y < 0.0 ? -1.0 : 1.0);
-  float sx = etat(q, cel + vx), sy = etat(q, cel + vy);
-  if (max(s, max(sx, sy)) <= 0.0) return A;
-  if (min(s, min(sx, sy)) >= 1.0) return B;
-  float vif = 0.9 + 0.1 * sin(uT * 3.0 + h12(cel) * 40.0);
-  float th = 3.14159 * smoothstep(0.12, 0.6, s);
-  vec3 braise = mix(vec3(0.886, 0.18, 0.12), vec3(1.0, 0.80, 0.70), smoothstep(0.3, 0.62, s));
-  vec4 c = mix(A, vec4(braise, 1.0), disque(transpose(R) * d, 0.36 * smoothstep(0.0, 0.3, s) * vif, abs(cos(th))));
-  // l'ouverture déborde sur les cases voisines : les disques restent ronds jusqu'à se toucher
-  float o1 = max(disque(d, ouverture(s), 1.0), max(disque(d - vx, ouverture(sx), 1.0), disque(d - vy, ouverture(sy), 1.0)));
-  return mix(c, B, o1);
-}
-`;
-
-const FS_RELAIS = COMMUN + `
-uniform vec3 uB; uniform float uFondu;
-float avancee(float x){ return min(uFront + (houle(x / uTaille.x) + 1.0) * 0.22 * uZone, uHs - uPas * 2.0); }
-float front(int q, vec2 c){ return (avancee(c.x) + c.y - uHs) / uZone; }
-void main(){
-  vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
-  vec4 col = bascule(vec4(0.0), vec4(uB, 1.0), 0, P);
-  float F = avancee(P.x);
-  float g = (F + P.y - uHs) / uZone;                       // lueur chaude juste devant le front
-  float halo = exp(-pow((g - 0.05) * 2.6, 2.0)) * 0.13 * (1.0 - col.a) * smoothstep(0.0, uPas * 8.0, P.y);
-  col += vec4(vec3(1.0, 0.30, 0.20) * halo, halo * 0.6);
-  o = col * (1.0 - smoothstep(uHs, uHs + uFondu, P.y));
-}`;
-
-const FS_MUR = COMMUN + `
-uniform float uDef, uSortie;     // défilement depuis le haut du mur ; front de sortie (< 0 : pas commencé)
+uniform float uK, uT, uHs, uDef; // densité, temps, hauteur du fondu d'entrée, défilement depuis le haut du mur
+uniform float uAllume, uTube;    // allumage du mur (0 → 1) ; ouverture du tube (< 0 : pas commencée)
 uniform vec4 uEcran;             // centre et demi-taille de l'écran, px CSS
 uniform float uCoin;
 uniform vec3 uHaut, uBas;        // lumière de l'image, en haut et en bas
+const mat2 R = mat2(0.7071, -0.7071, 0.7071, 0.7071);
+float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float boite(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-vec3 lumiere(vec2 P, out float proche){
+vec3 lumiere(vec2 P){
   float e = max(boite(P - uEcran.xy, uEcran.zw, uCoin), 0.0), v = uTaille.y;
+  float onde = smoothstep(0.0, 0.45, uAllume * 1.9 - e / v);      // la lumière part de l'écran et gagne le mur
   e *= 1.0 + 1.5 * smoothstep(0.0, 90.0, uEcran.y - uEcran.w - P.y);   // moins de lumière derrière le titre : il reste lisible
-  proche = exp(-e / (0.085 * v));
-  float loin = exp(-e / (0.36 * v));
   vec3 c = mix(uHaut, uBas, smoothstep(-1.0, 1.0, (P.y - uEcran.y) / uEcran.w));
-  return c * (proche * 0.9 + loin * 0.62);
+  return c * (exp(-e / (0.085 * v)) * 0.9 + exp(-e / (0.36 * v)) * 0.62) * onde;
 }
-float entree(float x){ return min(uFront + (houle(x / uTaille.x) + 1.0) * 0.22 * uZone, uHs - uPas * 2.0); }
-float sortie(float x){ x = x / uTaille.x; return uSortie - (x - 0.5) * (x - 0.5) * 0.7 * uTaille.y + (houle(x) - 1.0) * 0.05 * uTaille.y; }
-float front(int q, vec2 c){ return q == 0 ? (entree(c.x) + c.y - uHs) / uZone : (sortie(c.x) - uTaille.y + c.y) / (0.34 * uTaille.y); }
 void main(){
   vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
-  vec2 M = vec2(P.x, P.y + uDef);                          // point du mur, attaché à la page
-  // ---- le mur : une trame de diodes, éclairée par l'écran accroché devant
-  float pr, pr0;
-  vec2 W = vec2(P.x, P.y + uDef * 0.86);                   // il glisse un peu moins vite : il est derrière
-  vec2 g = R * W / 9.2, cl = floor(g) + 0.5, dl = g - cl;
-  vec2 cW = transpose(R) * cl * 9.2; vec2 cP = vec2(cW.x, cW.y - uDef * 0.86);
-  vec3 L = lumiere(cP, pr), Lp = lumiere(P, pr0);
-  float I = dot(L, vec3(0.33));
-  float hd = h12(cl), scint = 0.86 + 0.14 * sin(uT * (0.6 + hd) + hd * 40.0);
-  float r = 0.115 + 0.20 * smoothstep(0.0, 0.75, I);
-  float a = 0.75 / (9.2 * uK);
-  float dot_ = 1.0 - smoothstep(r - a, r + a, length(dl));
-  vec3 mur = vec3(0.012, 0.012, 0.016) + Lp * 0.13;
-  // ombre de l'écran sur le mur, décalée vers le bas
-  float om = exp(-max(boite(P - uEcran.xy - vec2(0.0, 34.0), uEcran.zw, uCoin), 0.0) / 26.0);
-  mur *= 1.0 - 0.75 * om;
-  mur += (vec3(0.115, 0.12, 0.135) * scint + L * 1.15) * dot_ * (1.0 - 0.45 * om);
+  // ---- une trame de diodes, éclairée par l'écran accroché devant ; elle glisse un peu moins vite que la page
+  vec2 g = R * vec2(P.x, P.y + uDef * 0.86) / 9.2, cl = floor(g) + 0.5, dl = g - cl;
+  vec2 cW = transpose(R) * cl * 9.2, cP = vec2(cW.x, cW.y - uDef * 0.86);
+  vec3 L = lumiere(cP), Lp = lumiere(P);
+  float I = dot(L, vec3(0.33)), hd = h12(cl), scint = 0.86 + 0.14 * sin(uT * (0.6 + hd) + hd * 40.0);
+  float r = 0.115 + 0.20 * smoothstep(0.0, 0.75, I), a = 0.75 / (9.2 * uK);
+  float pt = 1.0 - smoothstep(r - a, r + a, length(dl));
+  float om = exp(-max(boite(P - uEcran.xy - vec2(0.0, 40.0), uEcran.zw, uCoin), 0.0) / 34.0);   // ombre de l'écran
+  vec3 mur = (vec3(0.012, 0.012, 0.016) + Lp * 0.13) * (1.0 - 0.8 * om);
+  mur += (vec3(0.115, 0.12, 0.135) * scint * uAllume + L * 1.25 / (1.0 + 0.9 * I)) * pt * (1.0 - 0.6 * om);
   mur += (h12(gl_FragCoord.xy + floor(uT * 20.0) * 7.3) - 0.5) * 0.012;
   vec4 col = vec4(clamp(mur, 0.0, 1.0), 1.0);
-  // ---- l'entrée : le mur s'installe par-dessus la section précédente
-  if (uDef < uHs * 2.0) col = bascule(vec4(0.0), col, 0, M);
-  // ---- la sortie : la lumière monte du sol, pastille par pastille, et découvre la section suivante
-  if (uSortie > 0.0) {
-    float gl = (sortie(P.x) - uTaille.y + P.y) / (0.34 * uTaille.y);
-    col.rgb += vec3(1.0, 0.32, 0.20) * exp(-pow((gl + 0.02) * 3.2, 2.0)) * 0.16 * col.a;
-    col = bascule(col, vec4(0.0), 1, P);
+  // ---- l'entrée : un long fondu au noir par-dessus la section précédente
+  float f = clamp((P.y + uDef) / uHs, 0.0, 1.0); col *= f * f * (3.0 - 2.0 * f);
+  // ---- la sortie : une ligne de lumière s'étire, puis s'ouvre comme un tube qu'on allume
+  if (uTube > 0.0) {
+    float v = uTaille.y, l = smoothstep(0.0, 0.3, uTube), t = clamp((uTube - 0.24) / 0.76, 0.0, 1.0);
+    float o2 = pow(t, 1.7);
+    vec2 b = vec2(l * uTaille.x * 0.5 + 0.35 * v * t, 1.3 + o2 * 0.62 * v);
+    float sd = boite(P - vec2(uTaille.x * 0.5, 0.5 * v), b, min(b.y, 0.14 * v)), e = max(sd, 0.0);
+    float feu = (1.0 - smoothstep(0.55, 1.0, uTube)) * smoothstep(0.0, 0.06, uTube);
+    col.rgb += (vec3(1.0, 0.97, 0.95) * exp(-e / 5.0) * 0.8 + vec3(0.80, 0.86, 1.0) * exp(-e / 46.0) * 0.30 + vec3(1.0, 0.36, 0.26) * exp(-e / 150.0) * 0.13) * feu;
+    col.rgb = min(col.rgb, vec3(1.0));
+    vec4 dedans = vec4(1.0) * (1.0 - smoothstep(0.26, 0.5, uTube));          // blanc d'abord, puis la section
+    col = mix(col, dedans, 1.0 - smoothstep(-0.7, 0.7, sd));
   }
   o = col;
 }`;
@@ -149,113 +112,125 @@ function moteur(canvas, fs, noms) {
   const u = Object.fromEntries(noms.map((n) => [n, gl.getUniformLocation(pr, n)]));
   return { gl, u, trace: () => gl.drawArrays(gl.TRIANGLES, 0, 3) };
 }
-const COMMUNS = ['uTaille', 'uK', 'uT', 'uPas', 'uFront', 'uZone', 'uHs'];
-const densite = (w, h) => Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
-const pas = () => (innerWidth < 760 ? 13 : 17);
 
-/* ------------------------------------------------------------------ le mur des projets */
-export function creerMur({ section, stage, suite, ambiance, reduit = false }) {
+export function creerMur({ section, stage, avant, suite, ambiance, reduit = false }) {
   const boite = document.createElement('div'), cv = document.createElement('canvas');
-  boite.className = 'mur__fond'; boite.setAttribute('aria-hidden', 'true');
-  boite.appendChild(cv);
-  const m = moteur(cv, FS_MUR, [...COMMUNS, 'uDef', 'uSortie', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
+  boite.className = 'mur__fond'; boite.setAttribute('aria-hidden', 'true'); boite.appendChild(cv);
+  const m = moteur(cv, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uTube', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
   if (!m) return null;
   section.prepend(boite); section.classList.add(reduit ? 'mur--fige' : 'mur--vif');
-  const { gl, u } = m;
-  let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, yStage = 0, hStage = 0, bStage = 0, E = 0, coin = 40;
+  const { gl, u } = m, voile = reduit ? () => {} : voiler(avant), R = REGLAGES;
+  let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, yStage = 0, bStage = 0, E = 0, oSuite = 0;
   const lum = { t: [0.2, 0.21, 0.24], b: [0.2, 0.21, 0.24] };
   const suivi = (c, cible, dt) => c.forEach((v, i) => (c[i] += (cible[i] - v) * Math.min(1, dt * 2.6)));
   const couleur = ([r, g, b]) => {               // la teinte de l'image, jamais tout à fait éteinte
     const x = Math.max(r, g, b), f = x < 1 ? 0 : (0.44 * Math.min(1, x / 14) + 0.56 * Math.min(1, x / 150)) / x, n = 0.15 * (1 - Math.min(1, x / 60));
     return [r * f + n, g * f + n, b * f + n * 1.15];
   };
+  const debut = (v) => bStage - (1 - R.noir) * v;
   return {
     mesurer(v) {
-      const s = section.offsetTop;
-      hs = REGLAGES.relaisHaut * v; boite.style.top = `${-hs}px`;
-      w = cv.clientWidth; h = cv.clientHeight; k = densite(w, h);
+      hs = 0.55 * v; boite.style.top = `${-hs}px`;
+      w = cv.clientWidth; h = cv.clientHeight; k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
       const W = Math.round(w * k), H = Math.round(h * k);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
-      haut = s; bas = s + section.offsetHeight;
-      yStage = s + stage.parentElement.offsetTop + stage.offsetTop; hStage = stage.offsetHeight;
-      bStage = yStage + hStage; E = suite[0].offsetTop;
-      coin = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 0;
+      haut = section.offsetTop; bas = haut + section.offsetHeight;
+      yStage = haut + stage.parentElement.offsetTop + stage.offsetTop; bStage = yStage + stage.offsetHeight;
+      E = suite[0].offsetTop; oSuite = parseFloat(getComputedStyle(suite[0]).transformOrigin.split(' ')[1]) || 0;
     },
     lacher() { stage.style.transform = ''; suite.forEach((e) => (e.style.transform = '')); },
     maj(y, v, t, dt) {
       if (reduit) y = Math.min(y, bas - 1);
-      const y1 = bStage - (1 - REGLAGES.noir) * v, p = reduit ? 0 : (y - y1) / (REGLAGES.dissolution * v), W = REGLAGES.douceurMur * v;
-      // la section suivante attend, en place, derrière le mur
-      const tx = !reduit && y > y1 - 0.2 * v ? relachement(y, E, W) : 0, tr = tx ? `translate3d(0, ${tx.toFixed(2)}px, 0)` : '';
-      suite.forEach((e, i) => { const s = i === 0 || y > E - W ? tr : ''; if (e.style.transform !== s) e.style.transform = s; });
+      const y1 = debut(v), p = reduit ? 0 : (y - y1) / (R.ouverture * v), W = R.douceurMur * v;
+      // la section suivante attend, en place, derrière le mur, et avance d'un rien pendant l'ouverture
+      const tx = !reduit && y > y1 - 0.2 * v ? relachement(y, E, W) : 0, z = p > 0 && p < 1 ? 0.1 * (1 - doux(p)) : 0;
+      suite.forEach((e, i) => pose(e, 'transform', i === 0
+        ? (z ? `translate3d(0, ${(tx - (v / 2 - oSuite) * z).toFixed(2)}px, 0) scale(${(1 + z).toFixed(4)})` : tr3(tx))
+        : (y > E - W ? tr3(tx) : '')));
+      if (!reduit) voile(0.75 * doux((y - haut + v) / (0.8 * v)) * (y < haut ? 1 : 0));
       const actif = y > haut - hs - v && y < bas && p < 1;
       cv.style.visibility = actif ? '' : 'hidden';
       if (!actif) return;
       // l'écran s'avance vers nous en arrivant, puis recule en partant
-      const a = 1 - (1 - borne((yStage + 0.06 * v < y ? 1 : (y - (yStage - v)) / (0.86 * v)))) ** 3, b = doux((y - yStage - 0.16 * v) / (0.8 * v));
-      const ech = (0.84 + 0.16 * a) * (1 - 0.07 * b), rot = 15 * (1 - a) - 7 * b;
+      const a = 1 - (1 - borne((y - yStage + v) / (0.86 * v))) ** 3, b = doux((y - yStage - 0.16 * v) / (0.8 * v));
+      const ech = (0.86 + 0.14 * a) * (1 - 0.07 * b), rot = 12 * (1 - a) - 6 * b;
       stage.style.transform = reduit || (a >= 1 && b <= 0) ? '' : `perspective(1500px) rotateX(${rot.toFixed(3)}deg) scale(${ech.toFixed(4)})`;
       const am = ambiance?.();
       if (am) { suivi(lum.t, couleur(am.top), dt); suivi(lum.b, couleur(am.bot), dt); }
-      const cy = Math.max(0, haut - hs - y);      // position du canvas dans la fenêtre (collé en haut ensuite)
-      const e = stage.getBoundingClientRect();
-      gl.uniform2f(u.uTaille, w, h); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600);
-      gl.uniform1f(u.uPas, pas()); gl.uniform1f(u.uHs, hs); gl.uniform1f(u.uZone, REGLAGES.relaisFront * v);
-      gl.uniform1f(u.uFront, (REGLAGES.relaisFront + borne(1 - (haut - y) / v) * REGLAGES.relaisAvance) * v);
+      const cy = Math.max(0, haut - hs - y), e = stage.getBoundingClientRect();
+      gl.uniform2f(u.uTaille, w, h); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600); gl.uniform1f(u.uHs, hs);
       gl.uniform1f(u.uDef, Math.max(0, y - (haut - hs)));
-      gl.uniform1f(u.uSortie, p > 0 ? p * 1.62 * h : -1);
-      gl.uniform4f(u.uEcran, e.left + e.width / 2, e.top + e.height / 2 - cy, e.width / 2, e.height / 2);
-      gl.uniform1f(u.uCoin, coin); gl.uniform3fv(u.uHaut, lum.t); gl.uniform3fv(u.uBas, lum.b);
+      gl.uniform1f(u.uAllume, reduit ? 1 : doux((y - yStage + 1.05 * v) / (0.8 * v)));
+      gl.uniform1f(u.uTube, p > 0 ? p : -1);
+      gl.uniform4f(u.uEcran, e.left + e.width / 2, e.top + e.height / 2 - cy, e.width * 0.488, e.height * 0.485);
+      gl.uniform1f(u.uCoin, 60); gl.uniform3fv(u.uHaut, lum.t); gl.uniform3fv(u.uBas, lum.b);
       m.trace();
     },
-    // le moment où la section suivante a pris la place (pour l'en-tête clair / sombre)
-    bascule: (v) => bStage - (1 - REGLAGES.noir) * v + 0.86 * REGLAGES.dissolution * v,
+    bascule: (v) => debut(v) + 0.93 * R.ouverture * v,   // l'en-tête passe au clair quand le haut est découvert
   };
 }
 
-/* ------------------------------------------------------------------ les autres passages de section */
-let partage = null;
-export function creerRelais({ avant, apres, couleur }) {
-  partage ??= moteur(document.createElement('canvas'), FS_RELAIS, [...COMMUNS, 'uB', 'uFondu']);
-  if (!partage) return null;
-  const el = document.createElement('div'), cv = document.createElement('canvas'), c2 = cv.getContext('2d');
-  el.className = 'relais'; el.setAttribute('aria-hidden', 'true');
-  el.style.zIndex = (+getComputedStyle(apres).zIndex || 0) + 1;
-  el.appendChild(cv); apres.before(el);
-  const B = couleur.match(/\w\w/g).map((x) => parseInt(x, 16) / 255), fondu = 130;
-  let w = 0, h = 0, k = 1, hs = 0, haut = 0, vu = true;
+/* ------------------------------------------------------------------ Petits projets → Compétences : le dossier */
+export function creerOnglet({ avant, apres }) {
+  const el = document.createElement('div'), voile = voiler(avant), idx = apres.querySelector('.idx'), nom = apres.querySelector('.eyebrow');
+  el.className = 'onglet'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 0H100V60H0Z"/></svg><svg viewBox="0 0 90 60" preserveAspectRatio="none"><path d="M0 0C44 0 36 60 90 60H0Z"/></svg><p class="mono"><b>${idx.textContent}</b>${nom.textContent}</p></div>`;
+  apres.before(el); apres.classList.add('sur-dossier');
   return {
     el,
-    mesurer(v) {
-      hs = Math.round(REGLAGES.relaisHaut * v); w = el.clientWidth; h = hs + fondu; k = densite(w, h);
-      cv.style.top = `${-hs}px`; cv.style.height = `${h}px`;
-      cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-      haut = apres.offsetTop;
-    },
+    mesurer() {},
     lacher() { avant.style.translate = ''; },
-    maj(y, v, t) {
-      const b = haut - y, actif = b > -fondu && b < v + hs;
-      if (actif !== vu) { vu = actif; cv.style.visibility = actif ? '' : 'hidden'; }
-      const recul = b > 0 && b < v ? `0 ${(REGLAGES.recul * (v - b)).toFixed(1)}px` : '';
-      if (avant.style.translate !== recul) avant.style.translate = recul;
-      if (!actif) return;
-      const { gl, u } = partage, g = gl.canvas, W = cv.width, H = cv.height;
-      if (g.width < W || g.height < H) { g.width = Math.max(g.width, W); g.height = Math.max(g.height, H); }
-      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform2f(u.uTaille, w, H / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uT, t % 600);
-      gl.uniform1f(u.uPas, pas()); gl.uniform1f(u.uHs, hs); gl.uniform1f(u.uZone, REGLAGES.relaisFront * v);
-      gl.uniform1f(u.uFront, (REGLAGES.relaisFront + borne(1 - b / v) * REGLAGES.relaisAvance) * v);
-      gl.uniform3fv(u.uB, B); gl.uniform1f(u.uFondu, fondu);
-      partage.trace();
-      c2.clearRect(0, 0, W, H); c2.drawImage(g, 0, g.height - H, W, H, 0, 0, W, H);
+    maj(y, v) {
+      const b = apres.getBoundingClientRect().top, ici = b > 0 && b < v;
+      pose(avant, 'translate', ici ? `0 ${(0.5 * (v - b)).toFixed(1)}px` : '');
+      voile(ici ? 0.32 * (1 - b / v) : 0);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ Compétences → Passions : le disque */
+export function creerDisque({ avant, apres }) {
+  apres.classList.add('au-disque');
+  const voile = voiler(avant), dedans = apres.firstElementChild, R = REGLAGES;
+  let y0 = 0, E = 0, w = 0;
+  return {
+    mesurer(v) { E = apres.offsetTop; y0 = avant.offsetTop + avant.offsetHeight - v; w = innerWidth; },
+    lacher() { avant.style.translate = apres.style.transform = apres.style.clipPath = dedans.style.scale = ''; },
+    maj(y, v) {
+      const t = borne((y - (E - R.disque * v - 0.04 * v)) / (R.disque * v)), W = R.douceurDisque * v, tenu = y > y0 && y < E + W;
+      pose(avant, 'translate', tenu ? `0 ${(y - y0).toFixed(1)}px` : '');         // elle reste en place, dessous
+      voile(tenu ? 0.45 * t : 0);
+      pose(apres, 'transform', tenu ? tr3(relachement(y, E, W)) : '');
+      const r = (0.2 * t + 0.8 * t * t) * Math.hypot(w / 2, v / 2) * 1.03;
+      pose(apres, 'clipPath', y < E - 1.6 * v || t >= 1 ? '' : `circle(${r.toFixed(1)}px at 50% ${(v / 2).toFixed(0)}px)`);
+      pose(dedans, 'scale', t > 0 && t < 1 ? (1 + 0.16 * (1 - doux(t))).toFixed(4) : '');
+    },
+    bascule: (v) => E - 0.16 * v,
+  };
+}
+
+/* ------------------------------------------------------------------ Passions → Contact : le rideau */
+export function creerRideau({ avant, apres }) {
+  avant.classList.add('en-rideau'); apres.classList.add('sous-rideau');
+  const voile = voiler(apres);
+  let B = 0;
+  return {
+    mesurer() { B = apres.offsetTop; },
+    lacher() { apres.style.transform = ''; },
+    maj(y, v) {
+      const u = (B - y) / v, ici = u > 0 && u <= 1;
+      pose(apres, 'transform', ici ? tr3(-0.5 * u * u * v) : '');    // part de mi-hauteur et rejoint la vitesse du scroll
+      voile(ici ? 0.85 * doux(u * 1.1) : 0);
+      avant.style.setProperty('--pli', ici ? doux((1 - u) * 5).toFixed(3) : '0');
     },
   };
 }
 
 /* ------------------------------------------------------------------ le texte de Présentation */
-export function creerPresentation({ gsap, section, texte, fin, suite }) {
+export function creerPresentation({ gsap, section, texte, fin, suivante }) {
   const piles = [...section.querySelectorAll('.pillar')], tete = section.querySelectorAll('.idx, .eyebrow');
-  section.classList.add('concept--scroll');
+  section.classList.add('concept--scroll'); suivante.classList.add('en-carte');
+  const voile = voiler(section);
   const anim = piles.map((p) => gsap.timeline({ paused: true })
     .fromTo(p, { '--trait': 0 }, { '--trait': 1, duration: 0.7, ease: 'power2.inOut' }, 0)
     .fromTo(p.children, { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.14 }, 0.12));
@@ -267,13 +242,20 @@ export function creerPresentation({ gsap, section, texte, fin, suite }) {
       pos = piles.map((p) => { let y = 0, e = p; while (e && e !== section) { y += e.offsetTop; e = e.offsetParent; } return y; });
       pin = piles.map((p, i) => pos[i] + p.offsetHeight * 0.6 < v);    // visible pendant que la page est tenue ?
     },
-    lacher() { [section, ...suite].forEach((e) => (e.style.transform = '')); },
+    lacher() { section.style.transform = suivante.style.transform = section.style.translate = section.style.scale = section.style.clipPath = ''; },
     maj(y, v) {
-      const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W), tr = tx ? `translate3d(0, ${tx.toFixed(2)}px, 0)` : '';
-      if (section.style.transform !== tr) section.style.transform = tr;
-      suite.forEach((e) => { const s = y > E - W ? tr : ''; if (e.style.transform !== s) e.style.transform = s; });
+      const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W), b = suivante.offsetTop - y + tx;
+      pose(section, 'transform', tr3(tx));
+      pose(suivante, 'transform', y > E - W ? tr3(tx) : '');
+      // la carte sombre monte par-dessus ; la page claire ralentit, recule et s'assombrit
+      const ici = b > 0 && b < v, p = ici ? 1 - b / v : 0;
+      pose(section, 'translate', ici ? `0 ${(0.62 * (v - b)).toFixed(1)}px` : '');
+      pose(section, 'scale', ici ? (1 - 0.09 * p).toFixed(4) : '');
+      pose(section, 'clipPath', ici ? `inset(0 round ${(40 * Math.min(1, p * 4)).toFixed(1)}px)` : '');
+      voile(0.6 * p);
+      suivante.style.setProperty('--coin', borne(b / (0.3 * v)).toFixed(3));
       if (y > E + 1.6 * v) return;
-      const monte = (y - E - tx) / v, n = (y - F) / v;
+      const monte = borne((y - E - tx) / v, 0, 9), n = (y - F) / v;
       entete.progress(borne((n - R.texteDebut + 0.1) / 0.35));
       texte.scrub(Math.min(borne((n - R.texteDebut) / (R.texteFin - R.texteDebut)), 1 - borne((monte - R.sortieDebut) / (R.sortieFin - R.sortieDebut))));
       const P = borne((n - R.pilesDebut) / (R.pilesFin - R.pilesDebut));
