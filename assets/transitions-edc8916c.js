@@ -1,7 +1,7 @@
 // Passages entre les sections, pilotés par le scroll.
-//   entre une section claire et une sombre (Présentation → Parcours, Projets → Petits projets, Compétences → Passions) :
-//     la suivante monte dans la précédente, annoncée par une trame de points
-//   Parcours → Projets             les deux sont sombres : une vague de points clairs monte et laisse le mur derrière elle
+//   entre clair et sombre : la partie suivante monte dans la précédente, annoncée par une trame de points
+//     Présentation → Parcours, Parcours → page de titre des projets, page de titre → écran,
+//     Projets → Petits projets, Compétences → Passions
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
 //   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
@@ -149,11 +149,11 @@ export function creerMur({ section, stage, ambiance, tube, gl: contexte, reduit 
 /* ------------------------------------------------------------------ la trame de points */
 // Un dégradé tramé, comme à l'impression : des points de la couleur d'arrivée qui grossissent, un damier, puis des points
 // de la couleur de départ qui rétrécissent. Il avance plus vite que le scroll : la section suivante remonte dans la
-// précédente et la recouvre. En mode vague, des points clairs grossissent puis rétrécissent, et le fond change derrière.
+// précédente et la recouvre.
 const FS_TRAME = `#version 300 es
 precision highp float;
 out vec4 o;
-uniform vec2 uTaille; uniform float uK, uLimite, uFront, uEtendue, uPas, uVague;   // limite des sections et front, en px CSS
+uniform vec2 uTaille; uniform float uK, uLimite, uFront, uEtendue, uPas;   // limite des sections et front, en px CSS
 uniform vec3 uA, uB;                                        // couleur de la section qui part, de celle qui arrive
 void main(){
   vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
@@ -161,20 +161,18 @@ void main(){
   float x = 1.0 - pow(1.0 - clamp(abs(f), 0.0, 1.0), 1.35);
   vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * vec2(P.x - uTaille.x * 0.5, d) * 6.28318 / uPas;
   float c = 0.5 + 0.25 * (cos(g.x) + cos(g.y)), w = 3.14159 / (uPas * uK);
-  float t = uVague > 0.5 ? 0.5 * (1.0 - x) : 0.5 + 0.5 * sign(f) * x;
+  float t = 0.5 + 0.5 * sign(f) * x;
   float s = smoothstep(-w, w, c - (1.0 - t));
   s = mix(s, step(0.5, t), smoothstep(0.16, 0.0, 0.5 - abs(t - 0.5)));   // les dernières rangées s'effacent
-  float point = 0.0;
-  if (uVague > 0.5) { point = s; s = smoothstep(-0.55, 0.25, f); }
   // chaque section garde son propre fond ; il rejoint la couleur unie de la trame en approchant de la limite
   float fonte = 1.0 - smoothstep(0.0, uTaille.y * 0.2, abs(d));
-  float a = (1.0 - s) * (1.0 - point), b = s * (1.0 - point);
+  float a = 1.0 - s, b = s;
   if (abs(d) > 1.6) { if (d < 0.0) a *= fonte; else b *= fonte; }        // opaque sur la limite : aucune couture
-  o = vec4(uA, 1.0) * a + vec4(uB, 1.0) * b + vec4(0.90, 0.914, 0.94, 1.0) * point;
+  o = vec4(uA, 1.0) * a + vec4(uB, 1.0) * b;
 }`;
-export function creerTrame({ apres, gl: contexte, de, vers, vague = false, depart = 0.17 }) {
+export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
   const cv = document.createElement('canvas'), c2 = cv.getContext('2d');
-  const m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uLimite', 'uFront', 'uEtendue', 'uPas', 'uVague', 'uA', 'uB']);
+  const m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uLimite', 'uFront', 'uEtendue', 'uPas', 'uA', 'uB']);
   if (!m) return null;
   cv.className = 'trame'; cv.setAttribute('aria-hidden', 'true');
   apres.prepend(cv); apres.classList.add('sous-trame');
@@ -182,7 +180,8 @@ export function creerTrame({ apres, gl: contexte, de, vers, vague = false, depar
   let w = 0, h = 0, k = 1, B = 0, L = 0, fait = 1e9;
   return {
     mesurer(v) {
-      B = apres.offsetTop; w = cv.clientWidth; h = cv.clientHeight; L = -cv.offsetTop;
+      B = 0; for (let e = apres; e && e !== document.body; e = e.offsetParent) B += e.offsetTop;
+      w = cv.clientWidth; h = cv.clientHeight; L = -cv.offsetTop;
       k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
       cv.width = Math.round(w * k); cv.height = Math.round(h * k); fait = 1e9;
     },
@@ -196,8 +195,8 @@ export function creerTrame({ apres, gl: contexte, de, vers, vague = false, depar
       fait = avance;
       m.debut(cv.width, cv.height);
       gl.uniform2f(u.uTaille, cv.width / k, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uLimite, L);
-      gl.uniform1f(u.uFront, L + avance); gl.uniform1f(u.uEtendue, (vague ? 0.3 : 0.21) * v); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
-      gl.uniform1f(u.uVague, vague ? 1 : 0); gl.uniform3fv(u.uA, A); gl.uniform3fv(u.uB, C);
+      gl.uniform1f(u.uFront, L + avance); gl.uniform1f(u.uEtendue, 0.21 * v); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
+      gl.uniform3fv(u.uA, A); gl.uniform3fv(u.uB, C);
       m.fin(c2, cv.width, cv.height);
     },
   };

@@ -24,8 +24,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sous-trame .dissolve { display: none; }
 .concept--scroll { padding-bottom: 24svh; }
 #parcours.sous-trame { padding-top: 18svh; padding-bottom: 36svh; }
-#projets.sous-trame .mur__head { padding-top: 20svh; }
-#projets.sous-trame > .trame { z-index: 1; }
+#projets.sous-trame > .trame { z-index: 2; }
 #dossiers.sous-trame { padding-top: 19svh; }
 #competences:has(+ .sous-trame) { padding-bottom: 26svh; }
 #passions.sous-trame > .ecrans__pin { background: none; }
@@ -54,9 +53,29 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__hud { inset: 84px 0 62px; }
 .mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px) 0 calc(var(--rail) + var(--margin) + 2px); }
 .mur--vif { background: none; }
-.mur__head, .mur__screen { z-index: 2; }
+/* fond de la page de titre < trame du haut < son texte < l'écran et sa trame */
+.mur .mur__head { z-index: auto; }
+.mur__head .sec__head { position: relative; z-index: 3; }
+.mur__screen { z-index: 4; }
 .mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
 .mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
+
+/* la page de titre des projets : claire, comme une page de chapitre, entre la chronologie et l'écran */
+.mur__head.wrap { max-width: none; }
+.mur__head {
+  display: flex; align-items: center; min-height: 104svh; padding-top: 16svh; padding-bottom: 20svh; color: var(--ink);
+  background:
+    var(--ht-l, none) right -140px top 10% / 1600px auto no-repeat,
+    radial-gradient(70% 45% at 12% 0%, #fffc, transparent 62%),
+    var(--speck-l, none) 0 0 / 256px 256px,
+    #e6e9ed;
+}
+.mur__head .sec__head { flex: 1; max-width: var(--maxw); row-gap: 5svh; }
+#projets .mur__head .title { grid-column: 1 / -1; margin-top: 0; font-size: clamp(52px, 10.4vw, 200px); color: var(--ink); }
+#projets .mur__head .title .red { color: var(--red); }
+#projets .mur__head .sec__lede { color: var(--slate-5); font-size: 19px; }
+.mur__head .bloom__glow { display: none; }
+.mur__screen { padding-top: 15svh !important; }
 
 /* textes sur l'écran : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
