@@ -49,19 +49,21 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__stage { height: 88svh; min-height: 560px; }
 .mur__hud { inset: 40px 0 44px; }
 
-/* la vidéo joue dans les lettres du titre ; la scène reste en place pendant qu'on zoome dedans, jusqu'à l'écran */
+/* le mur de LED couvre le haut de la vidéo ; le titre géant y est découpé, puis tout se retire, pendant que la scène reste en place */
 .mur { overflow: visible; overflow-x: clip; }
-.mur__piste { height: calc(max(100svh, 640px) + 230svh); }
+.mur__piste { height: calc(max(100svh, 640px) + 260svh); }
+@media (prefers-reduced-motion: reduce) { .mur__piste { height: calc(max(100svh, 640px) + 80svh); } }
 .mur__scene { position: sticky; top: 0; height: max(100svh, 640px); }
 .mur__scene .mur__screen { padding-top: 6svh; }
 .mur__screen { z-index: 1; }
 .mur__led { position: absolute; left: 0; width: 100%; z-index: 2; pointer-events: none; }
-.mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: 36svh; z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
+.mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: 28svh; z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
 .mur .mur__head .sec__head { display: block; position: relative; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { position: absolute; bottom: calc(100% + 26px); margin: 0; }
+.mur .mur__head .idx, .mur .mur__head .eyebrow { text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
 .mur .mur__head .idx { left: 0; }
 .mur .mur__head .eyebrow { left: 8.4%; }
-#projets .mur__head .sec__lede { right: 0; max-width: 46ch; color: #eef3f8; text-shadow: 0 1px 10px #000a; }
+#projets .mur__head .sec__lede { right: 0; max-width: 46ch; color: #eef3f8; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
 /* chaque mot prend toute la largeur : la taille suit celle de la colonne */
 #projets .mur__head .title { margin: 0; font-size: 12.55cqw; font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; }
 #projets .mur__head .title .red { display: block; font-size: 1.245em; line-height: 0.84; margin-top: 0.02em; }
@@ -78,9 +80,8 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip i { opacity: 0.8; }
 .mur__chip b { height: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .mur__piste { height: calc(max(100svh, 640px) + 80svh); } }
 @media (width<=760px) {
-  .mur .mur__head { top: 46svh; }
+  .mur .mur__head { top: 36svh; }
   .mur .mur__head .idx, .mur .mur__head .eyebrow { bottom: calc(100% + 112px); }
   .mur .mur__head .eyebrow { left: 32px; }
   #projets .mur__head .sec__lede { left: 0; right: 0; bottom: calc(100% + 18px); }
