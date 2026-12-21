@@ -480,7 +480,7 @@ void main(){
   vec2 bg = vec2(q.x + demi.x, q.y + demi.y);                  // depuis le coin bas gauche
   float large = smoothstep(700.0, 1000.0, demi.x * 2.0);
   float zone = (1.0 - smoothstep(210.0, 440.0, bg.y)) * mix(1.0, 1.0 - smoothstep(640.0, 1160.0, bg.x), large);
-  float hautD = (1.0 - smoothstep(110.0, 210.0, demi.y * 2.0 - bg.y)) * (1.0 - smoothstep(220.0, 440.0, demi.x * 2.0 - bg.x));
+  float hautD = (1.0 - smoothstep(66.0, 160.0, demi.y * 2.0 - bg.y)) * (1.0 - smoothstep(220.0, 440.0, demi.x * 2.0 - bg.x));
   float lis = max(zone, hautD * 0.75);
   if (lis > 0.01) {
     vec3 fl = vec3(0.0); vec2 px = 26.0 * lis / (demi * 2.0) * uCov;

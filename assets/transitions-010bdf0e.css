@@ -44,9 +44,10 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
-/* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord et plein écran */
+/* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
 .mur { --padB: 34svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
-.mur__stage { height: 100svh; min-height: 600px; }
+.mur__stage { height: 78svh; min-height: 540px; }
+.mur__hud { inset: 40px 0 44px; }
 
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -59,7 +60,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
-  .mur__hud { inset: 76px 0 92px; }
+  .mur__hud { inset: 32px 0 36px; }
   .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
 }
