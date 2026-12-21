@@ -14,7 +14,6 @@ export const REGLAGES = {
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Fond des projets
   pixels: 6, pixelsMobile: 4.5,           // taille d'un pixel de l'écran LED, en px CSS
-  ecranPenche: 2,                        // de combien l'écran s'incline vers la souris, en degrés (0 = fixe)
   murDepasse: 0.34,                      // de combien la peinture dépasse sous la vidéo
   murAdapte: true,                       // baisse un peu la finesse si la machine rame (jamais sous 1 pixel pour 1)
 };
@@ -128,7 +127,7 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 
 /* ------------------------------------------------------------------ le mur des projets */
 // Un mur de LED à pixels carrés, avec une peinture bleue qui coule, derrière toute la section. Ses pixels grossissent en
-// montant et recouvrent la chronologie. Devant, l'écran, qui s'incline vers la souris ; le titre se lève de derrière lui, puis
+// montant et recouvrent la chronologie. Devant, le bandeau vidéo ; le titre se lève de derrière lui, puis
 // s'en détache. L'écran jette une ombre et une lueur rouge sur le mur.
 const FS_MUR = `#version 300 es
 precision highp float;
@@ -198,21 +197,6 @@ void main(){
   vec3 c = col * 1.42 * led * (1.0 - 0.88 * dot(dans, dans)) + (halo * 0.13 + col * 0.05) * (1.0 - led);
   o = vec4(max(c, 0.0) * a, a);
 }`;
-// le contour bombé de l'écran : un rectangle aux coins ronds, courbé comme l'image (même formule que dans son shader)
-function contourTube(w, h) {
-  const a = w / 2, b = h / 2, borner = (x, m, n) => Math.min(n, Math.max(m, x));
-  const r = borner(a * 0.09, 26, 84), points = [];
-  const dehors = (x, y) => {
-    const X = Math.abs(x * (1 + 0.018 * y * y)) * a - a + r, Y = Math.abs(y * (1 + 0.05 * x * x)) * b - b + r;
-    return Math.hypot(Math.max(X, 0), Math.max(Y, 0)) + Math.min(Math.max(X, Y), 0) - r > 0;
-  };
-  for (let i = 0; i < 240; i++) {
-    const g = (i / 240) * 2 * Math.PI, dx = Math.cos(g), dy = Math.sin(g); let m = 0, n = 1.5;
-    for (let j = 0; j < 18; j++) { const c = (m + n) / 2; if (dehors(dx * c, dy * c)) n = c; else m = c; }
-    points.push(`${(50 + 50 * dx * m).toFixed(3)}% ${(50 + 50 * dy * m).toFixed(3)}%`);
-  }
-  return `polygon(${points.join(',')})`;
-}
 export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit = false }) {
   const noms = ['uEcranR', 'uImg', 'uTaille', 'uImage', 'uLampe', 'uPas', 'uOrig', 'uHaut', 'uLimite', 'uFront', 'uV', 'uCache', 'uT', 'uDefil', 'uVu'];
   const m = moteur(contexte, FS_MUR, noms);
@@ -227,11 +211,8 @@ export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit 
     return x;
   };
   const tex = texture();
-  let largeur = 1, gauche = 0; const ix = [0, 0], cible = [0, 0];      // l'écran, et son inclinaison
-  if (!reduit) {
-    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { cible[0] = (e.clientX / innerWidth) * 2 - 1; cible[1] = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { cible[0] = cible[1] = 0; });
-  }
+  let largeur = 1, gauche = 0;
+
   let pret = false, demande = false, vu = 0, V = 1, A = 0, H = 0, B = 0, D = 0, air = 0, L = 1, haut = 0, k = 1, vieux = null, iw = 1, ih = 1;
   let finesse = 1, lent = 0, vus = 0;                       // 1 = la vraie résolution de l'écran, jusqu'à la 4K
   const charger = async () => {                              // après le reste de la page, et décodée hors du fil principal
@@ -253,7 +234,6 @@ export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit 
       A = Math.round((reduit ? 0.12 : 0.62) * v);
       air = parseFloat(getComputedStyle(titre).marginBottom);      // l'espace entre le titre et le bandeau
       L = cv.clientWidth || innerWidth;
-      bandeau.style.clipPath = contourTube(bandeau.offsetWidth, bandeau.offsetHeight); bandeau.style.borderRadius = '0';
       largeur = bandeau.offsetWidth; gauche = bandeau.offsetLeft;
       B = bandeau.offsetHeight; D = Math.round(REGLAGES.murDepasse * v);      // la vidéo, puis ce qui dépasse dessous
       const max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((3840 * 2160) / (L * v)), Math.sqrt(16e6 / (L * (A + H + B + D))));
@@ -273,13 +253,6 @@ export function creerMur({ section, bandeau, titre, image, gl: contexte, reduit 
       // le titre se lève de derrière l'écran, pendant que celui-ci monte de 96 % à 58 % de la page
       const leve = reduit ? 1 : borne((0.96 - (haut + H - y) / v) / 0.38), reste = (1 - leve) ** 2;
       pose(titre, 'transform', reste > 0.0005 ? `translate3d(0, calc(${(reste * 104).toFixed(2)}% + ${(reste * air).toFixed(1)}px), 0)` : '');
-      // l'écran se tourne vers la souris ; il arrive légèrement couché et se redresse en montant
-      if (!reduit) {
-        cible.forEach((x, i) => (ix[i] += (x - ix[i]) * (1 - Math.exp(-dt / 0.16))));
-        const couche = 5 * (1 - leve) ** 2, a = REGLAGES.ecranPenche;
-        pose(bandeau, 'transform', `rotateX(${(couche - ix[1] * a * 0.7).toFixed(2)}deg) rotateY(${(ix[0] * a).toFixed(2)}deg) scale(1.024)`);
-        pose(bandeau, '--rx', ix[0].toFixed(3)); pose(bandeau, '--ry', ix[1].toFixed(3));
-      }
       const yr = y - haut;
       const y0 = Math.max(0, Math.floor((yr + A - 0.12 * v) * k)), y1 = Math.min(cv.height, Math.ceil((yr + A + 1.12 * v) * k)), h = y1 - y0;
       if (h < 2) return;
