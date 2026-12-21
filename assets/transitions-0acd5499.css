@@ -1,0 +1,73 @@
+/* Complète la feuille principale : durée de la plongée, présentation au scroll, mur des projets, passages. */
+main { position: relative; z-index: 0; isolation: isolate; }
+
+/* ---- la plongée : deux fois plus de scroll (340 → 680, 280 → 560 sur téléphone) */
+.hero--door { --flight: 680svh; --hold: 165svh; }
+@media (width<=760px) { .hero--door { --flight: 560svh; } }
+
+/* ---- ordre d'empilement */
+#parcours { z-index: 5; }
+#projets { z-index: 10; }
+#dossiers { z-index: 12; }
+#competences { z-index: 14; }
+#passions { z-index: 16; }
+#contact { z-index: 18; }
+.voile { position: absolute; inset: 0; z-index: 20; background: #030304; opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ---- présentation : le trait des colonnes suit le scroll */
+.concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
+.hero--door + .concept--scroll { min-height: 100svh; }
+
+/* ---- la trame de points : elle monte de la section suivante dans la précédente, sous le texte */
+.trame { position: absolute; left: 0; top: -60svh; width: 100%; height: 100svh; z-index: -1; pointer-events: none; }
+.sous-trame { overflow: visible; overflow-x: clip; }
+.sous-trame .dissolve { display: none; }
+.concept--scroll { padding-bottom: 24svh; }
+#parcours.sous-trame { padding-top: 18svh; }
+#dossiers.sous-trame { padding-top: 19svh; }
+#competences:has(+ .sous-trame) { padding-bottom: 26svh; }
+#passions.sous-trame > .ecrans__pin { background: none; }
+
+/* ---- Petits projets → Compétences : le dossier à onglet */
+#dossiers:has(+ .onglet) { padding-bottom: 26svh; }
+.onglet { position: relative; z-index: 14; height: 0; --f: #f4f6f9; --h: clamp(44px, 4.2vw, 62px); }
+.onglet > div { position: absolute; left: 0; bottom: -1px; display: flex; height: var(--h); filter: drop-shadow(0 -8px 14px #1c243026); }
+.onglet svg { display: block; height: 100%; width: clamp(230px, 31vw, 520px); fill: var(--f); margin-right: -1px; }
+.onglet svg + svg { width: calc(var(--h) * 1.5); }
+.onglet p { position: absolute; left: calc(var(--rail) + var(--margin) + 16px); top: 50%; margin: 0; translate: 0 -40%; color: var(--ink); text-transform: uppercase; letter-spacing: 0.14em; white-space: nowrap; }
+.onglet p b { color: var(--red); font-weight: inherit; margin-right: 2em; }
+#competences.sur-dossier {
+  border-radius: 0 32px 0 0;
+  box-shadow: 0 -26px 60px -22px #1c243073, inset 0 1px 0 #fff;
+  background: linear-gradient(#f4f6f9, #f4f6f900 60vh), var(--ht-l2, none) left -160px bottom -120px / 1600px auto no-repeat, var(--speck-l, none) 0 0 / 256px 256px, var(--frost);
+}
+.sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
+.sur-dossier .sec__head .title { margin-top: 0; }
+
+/* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
+.mur { --padB: 34svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
+.mur__stage { height: 78svh; min-height: 540px; }
+.mur__hud { inset: 40px 0 44px; }
+
+/* la peinture liquide derrière le titre : elle sépare la chronologie des projets */
+.fluide { position: absolute; top: 0; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+.a-fluide .mur__head { display: flex; align-items: flex-end; min-height: 100svh; padding-top: 20svh; padding-bottom: 11svh; }
+.a-fluide .mur__head .sec__head { flex: 1; }
+#projets.a-fluide .mur__head .title { font-size: clamp(46px, 7.6vw, 140px); }
+#projets.a-fluide .mur__head .sec__lede { color: #dbe3ec; }
+
+/* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
+.mur { --ml: #eef0f459; }
+.mur[data-env="white"] { --ml: #0b0d1259; }
+.mur__hud:before { display: none; }
+.mur__ci, .mur__open, .mur__tc { opacity: 1; font-weight: 600; font-size: 12px; }
+.mur__sub { opacity: 0.94; font-size: 16px; font-weight: 500; }
+.mur__chip { opacity: 0.78; font-weight: 600; font-size: 13px; }
+.mur__chip i { opacity: 0.8; }
+.mur__chip b { height: 2px; }
+
+@media (width<=760px) {
+  .mur__hud { inset: 32px 0 36px; }
+  .mur__chip { font-size: 11px; }
+  .mur__sub { font-size: 15px; }
+}
