@@ -1,9 +1,8 @@
-// Passages entre les sections, pilotés par le scroll. Volontairement peu nombreux et simples :
-//   Présentation → Parcours        une trame de points, à cheval sur les deux sections
-//   Parcours → Projets             fondu au noir, le mur s'éclaire, l'écran s'allume
-//   Projets → Petits projets       simple scroll
+// Passages entre les sections, pilotés par le scroll.
+//   entre une section claire et une sombre (Présentation → Parcours, Projets → Petits projets, Compétences → Passions) :
+//     la suivante monte dans la précédente, annoncée par une trame de points
+//   Parcours → Projets             les deux sont sombres : une vague de points clairs monte et laisse le mur derrière elle
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
-//   Compétences → Passions         la section sombre glisse par-dessus
 //   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
 
@@ -104,13 +103,13 @@ function moteur(gl, fs, noms) {
   };
 }
 
-export function creerMur({ section, stage, avant, ambiance, tube, gl: contexte, reduit = false }) {
+export function creerMur({ section, stage, ambiance, tube, gl: contexte, reduit = false }) {
   const boite = document.createElement('div'), cv = document.createElement('canvas');
   boite.className = 'mur__fond'; boite.setAttribute('aria-hidden', 'true'); boite.appendChild(cv);
   const c2 = cv.getContext('2d'), m = moteur(contexte, FS_MUR, ['uTaille', 'uK', 'uT', 'uHs', 'uDef', 'uAllume', 'uEcran', 'uCoin', 'uHaut', 'uBas']);
   if (!m) return null;
   section.prepend(boite); section.classList.add('mur--vif');
-  const { gl, u } = m, voile = reduit ? () => {} : voiler(avant);
+  const { gl, u } = m;
   let w = 0, h = 0, k = 1, haut = 0, hs = 0, bas = 0, yStage = 0;
   const lum = { t: [0.2, 0.21, 0.24], b: [0.2, 0.21, 0.24] };
   const suivi = (c, cible, dt) => c.forEach((v, i) => (c[i] += (cible[i] - v) * Math.min(1, dt * 2.6)));
@@ -120,7 +119,7 @@ export function creerMur({ section, stage, avant, ambiance, tube, gl: contexte, 
   };
   return {
     mesurer(v) {
-      hs = 0.55 * v; boite.style.top = `${-hs}px`;
+      hs = reduit ? 0.55 * v : 1; boite.style.top = `${-hs}px`;
       w = cv.clientWidth; h = cv.clientHeight; k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
       const W = Math.round(w * k), H = Math.round(h * k);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -129,7 +128,6 @@ export function creerMur({ section, stage, avant, ambiance, tube, gl: contexte, 
     },
     lacher() {},
     maj(y, v, t, dt) {
-      if (!reduit) voile(0.75 * doux((y - haut + v) / (0.8 * v)) * (y < haut ? 1 : 0));    // la chronologie s'éteint
       const actif = y > haut - hs - v && y < bas;
       cv.style.visibility = actif ? '' : 'hidden';
       if (!actif) return;
@@ -148,50 +146,58 @@ export function creerMur({ section, stage, avant, ambiance, tube, gl: contexte, 
   };
 }
 
-/* ------------------------------------------------------------------ Présentation → Parcours : la trame */
-// Un dégradé tramé, comme à l'impression : en haut des points sombres qui grossissent sur le clair, au milieu un
-// damier, en bas des points clairs qui rétrécissent sur le sombre. Une seule formule des deux côtés de la limite :
-// les deux moitiés se répondent exactement. Seuls les points sont dessinés, le reste est transparent.
+/* ------------------------------------------------------------------ la trame de points */
+// Un dégradé tramé, comme à l'impression : des points de la couleur d'arrivée qui grossissent, un damier, puis des points
+// de la couleur de départ qui rétrécissent. Il avance plus vite que le scroll : la section suivante remonte dans la
+// précédente et la recouvre. En mode vague, des points clairs grossissent puis rétrécissent, et le fond change derrière.
 const FS_TRAME = `#version 300 es
 precision highp float;
 out vec4 o;
-uniform vec2 uTaille; uniform float uK, uEtendue, uPas;
+uniform vec2 uTaille; uniform float uK, uLimite, uFront, uEtendue, uPas, uVague;   // limite des sections et front, en px CSS
+uniform vec3 uA, uB;                                        // couleur de la section qui part, de celle qui arrive
 void main(){
   vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
-  float d = P.y - uTaille.y * 0.5;                          // distance à la limite (négative : au-dessus)
-  float x = clamp(abs(d) / uEtendue, 0.0, 1.0);
-  float t = 0.5 + 0.5 * sign(d) * (1.0 - pow(1.0 - x, 1.35)); // part de sombre ; les points finissent tout petits
+  float d = P.y - uLimite, f = (P.y - uFront) / uEtendue;   // distances à la limite réelle, et au front
+  float x = 1.0 - pow(1.0 - clamp(abs(f), 0.0, 1.0), 1.35);
   vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * vec2(P.x - uTaille.x * 0.5, d) * 6.28318 / uPas;
-  float c = 0.5 + 0.25 * (cos(g.x) + cos(g.y));
-  float w = 3.14159 / (uPas * uK);
-  float sombre = smoothstep(-w, w, c - (1.0 - t));
-  float bout = smoothstep(0.0, 0.16, 0.5 - abs(t - 0.5));       // les dernières rangées s'effacent
-  vec3 noir = vec3(0.039, 0.043, 0.055), clair = vec3(0.855, 0.882, 0.914);
-  o = d < 0.0 ? vec4(noir, 1.0) * sombre * bout : vec4(clair, 1.0) * (1.0 - sombre) * bout;
-  if (abs(d) < 1.6) o = vec4(mix(clair, noir, sombre), 1.0);  // opaque sur la limite : aucune couture
+  float c = 0.5 + 0.25 * (cos(g.x) + cos(g.y)), w = 3.14159 / (uPas * uK);
+  float t = uVague > 0.5 ? 0.5 * (1.0 - x) : 0.5 + 0.5 * sign(f) * x;
+  float s = smoothstep(-w, w, c - (1.0 - t));
+  s = mix(s, step(0.5, t), smoothstep(0.16, 0.0, 0.5 - abs(t - 0.5)));   // les dernières rangées s'effacent
+  float point = 0.0;
+  if (uVague > 0.5) { point = s; s = smoothstep(-0.55, 0.25, f); }
+  // chaque section garde son propre fond ; il rejoint la couleur unie de la trame en approchant de la limite
+  float fonte = 1.0 - smoothstep(0.0, uTaille.y * 0.2, abs(d));
+  float a = (1.0 - s) * (1.0 - point), b = s * (1.0 - point);
+  if (abs(d) > 1.6) { if (d < 0.0) a *= fonte; else b *= fonte; }        // opaque sur la limite : aucune couture
+  o = vec4(uA, 1.0) * a + vec4(uB, 1.0) * b + vec4(0.90, 0.914, 0.94, 1.0) * point;
 }`;
-export function creerTrame({ apres, gl: contexte }) {
-  const cv = document.createElement('canvas'), c2 = cv.getContext('2d'), m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uEtendue', 'uPas']);
+export function creerTrame({ apres, gl: contexte, de, vers, vague = false, depart = 0.17 }) {
+  const cv = document.createElement('canvas'), c2 = cv.getContext('2d');
+  const m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uLimite', 'uFront', 'uEtendue', 'uPas', 'uVague', 'uA', 'uB']);
   if (!m) return null;
   cv.className = 'trame'; cv.setAttribute('aria-hidden', 'true');
   apres.prepend(cv); apres.classList.add('sous-trame');
-  const { gl, u } = m;
-  let w = 0, h = 0, k = 1, B = 0, fait = -1;
+  const { gl, u } = m, rvb = (c) => c.match(/\w\w/g).map((n) => parseInt(n, 16) / 255), A = rvb(de), C = rvb(vers);
+  let w = 0, h = 0, k = 1, B = 0, L = 0, fait = 1e9;
   return {
     mesurer(v) {
-      B = apres.offsetTop; w = cv.clientWidth; h = cv.clientHeight; k = Math.min(devicePixelRatio || 1, 2);
-      cv.width = Math.round(w * k); cv.height = Math.round(h * k); fait = -1;
+      B = apres.offsetTop; w = cv.clientWidth; h = cv.clientHeight; L = -cv.offsetTop;
+      k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); fait = 1e9;
     },
     lacher() {},
     maj(y, v) {
       const b = B - y;
-      if (b < -h / 2 || b > v + h / 2) return;
-      // la trame s'étire des deux côtés de la limite pendant qu'elle monte dans l'écran
-      const e = Math.round((h / 2) * (0.3 + 0.7 * doux((v - b) / (0.6 * v))));
-      if (e === fait) return;
-      fait = e;
+      if (b < -(h - L) || b > v + L) return;
+      // le front part sous la limite, puis la dépasse et monte dans la section précédente
+      const avance = Math.round((depart - 0.72 * borne(1 - b / v, 0, 0.72)) * v * 2) / 2;
+      if (avance === fait) return;
+      fait = avance;
       m.debut(cv.width, cv.height);
-      gl.uniform2f(u.uTaille, cv.width / k, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uEtendue, e); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
+      gl.uniform2f(u.uTaille, cv.width / k, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uLimite, L);
+      gl.uniform1f(u.uFront, L + avance); gl.uniform1f(u.uEtendue, (vague ? 0.3 : 0.21) * v); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
+      gl.uniform1f(u.uVague, vague ? 1 : 0); gl.uniform3fv(u.uA, A); gl.uniform3fv(u.uB, C);
       m.fin(c2, cv.width, cv.height);
     },
   };
@@ -211,23 +217,6 @@ export function creerOnglet({ avant, apres }) {
       const b = apres.getBoundingClientRect().top, ici = b > 0 && b < v;
       pose(avant, 'translate', ici ? `0 ${(0.5 * (v - b)).toFixed(1)}px` : '');
       voile(ici ? 0.32 * (1 - b / v) : 0);
-    },
-  };
-}
-
-/* ------------------------------------------------------------------ Compétences → Passions : la carte */
-export function creerCarte({ avant, apres }) {
-  apres.classList.add('en-carte');
-  const voile = voiler(avant);
-  let B = 0;
-  return {
-    mesurer() { B = apres.offsetTop; },
-    lacher() { avant.style.translate = ''; },
-    maj(y, v) {
-      const b = B - y, ici = b > 0 && b < v;
-      pose(avant, 'translate', ici ? `0 ${(0.45 * (v - b)).toFixed(1)}px` : '');    // la section qui part ralentit
-      voile(ici ? 0.4 * (1 - b / v) : 0);
-      apres.style.setProperty('--coin', borne(b / (0.25 * v)).toFixed(3));
     },
   };
 }
