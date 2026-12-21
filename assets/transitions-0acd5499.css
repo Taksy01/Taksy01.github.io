@@ -7,8 +7,8 @@ main { position: relative; z-index: 0; isolation: isolate; }
 
 /* ---- ordre d'empilement */
 #parcours { z-index: 5; }
-#dossiers { z-index: 10; }
-#projets { z-index: 12; }
+#projets { z-index: 10; }
+#dossiers { z-index: 12; }
 #competences { z-index: 14; }
 #passions { z-index: 16; }
 #contact { z-index: 18; }
@@ -18,17 +18,15 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
 .hero--door + .concept--scroll { min-height: 100svh; }
 
-/* ---- Présentation → Parcours : la trame, qui monte de la section sombre dans la claire */
+/* ---- la trame de points : elle monte de la section suivante dans la précédente, sous le texte */
 .trame { position: absolute; left: 0; top: -60svh; width: 100%; height: 100svh; z-index: -1; pointer-events: none; }
-.concept--scroll { padding-bottom: 24svh; }
-#parcours.sous-trame { padding-top: 18svh; overflow: visible; overflow-x: clip; }
+.sous-trame { overflow: visible; overflow-x: clip; }
 .sous-trame .dissolve { display: none; }
-
-/* ---- de la place sous la chronologie pour le fondu au noir */
-@media (prefers-reduced-motion: no-preference) { #parcours { padding-bottom: 30svh; } }
-
-/* ---- Compétences → Passions : la carte sombre, coins arrondis qui s'effacent en arrivant */
-.en-carte { overflow: clip; border-radius: calc(var(--coin, 0) * 40px) calc(var(--coin, 0) * 40px) 0 0; box-shadow: 0 -24px 60px -20px #0006; }
+.concept--scroll { padding-bottom: 24svh; }
+#parcours.sous-trame { padding-top: 18svh; }
+#dossiers.sous-trame { padding-top: 19svh; }
+#competences:has(+ .sous-trame) { padding-bottom: 26svh; }
+#passions.sous-trame > .ecrans__pin { background: none; }
 
 /* ---- Petits projets → Compétences : le dossier à onglet */
 #dossiers:has(+ .onglet) { padding-bottom: 26svh; }
@@ -46,19 +44,19 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
-/* ---- projets : le tube cathodique, presque plein écran, accroché devant le mur (son cadre est dessiné avec l'image) */
-.mur { --padB: 30svh; }
-.mur__screen { padding: 0 14px; }
-.mur__stage { height: 94svh; min-height: 560px; overflow: visible; }
-.mur__hit { border-radius: 60px; }
-.mur__hud { inset: 84px 0 62px; }
-.mur__hud.wrap { max-width: none; padding: 0 clamp(56px, 6vw, 110px) 0 calc(var(--rail) + var(--margin) + 2px); }
-.mur--vif { background: none; }
-.mur__head, .mur__screen { z-index: 2; }
-.mur__fond { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; }
-.mur__fond canvas { position: sticky; top: 0; display: block; width: 100%; height: 100lvh; }
+/* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
+.mur { --padB: 34svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
+.mur__stage { height: 78svh; min-height: 540px; }
+.mur__hud { inset: 40px 0 44px; }
 
-/* textes sur l'écran : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
+/* la peinture liquide derrière le titre : elle sépare la chronologie des projets */
+.fluide { position: absolute; top: 0; left: 0; width: 100%; z-index: 0; pointer-events: none; }
+.a-fluide .mur__head { display: flex; align-items: flex-end; min-height: 100svh; padding-top: 20svh; padding-bottom: 11svh; }
+.a-fluide .mur__head .sec__head { flex: 1; }
+#projets.a-fluide .mur__head .title { font-size: clamp(46px, 7.6vw, 140px); }
+#projets.a-fluide .mur__head .sec__lede { color: #dbe3ec; }
+
+/* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
 .mur[data-env="white"] { --ml: #0b0d1259; }
 .mur__hud:before { display: none; }
@@ -69,9 +67,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
-  .mur__screen { padding: 0 5px; }
-  .mur__hud { inset: 70px 0 66px; }
-  .mur__hud.wrap { padding: 0 32px; }
+  .mur__hud { inset: 32px 0 36px; }
   .mur__chip { font-size: 11px; }
   .mur__sub { font-size: 15px; }
 }

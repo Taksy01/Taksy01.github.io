@@ -1,0 +1,271 @@
+// Passages entre les sections, pilotés par le scroll.
+//   entre clair et sombre : la partie suivante monte dans la précédente, annoncée par une trame de points
+//     Présentation → Parcours, Projets → Petits projets, Compétences → Passions
+//   Parcours → Projets             simple scroll, séparés par une peinture liquide derrière le titre des projets
+//   Petits projets → Compétences   un dossier à onglet glisse par-dessus
+//   Passions → Contact             simple scroll
+// Unités : tout est exprimé en « v » = hauteur de l'écran.
+
+export const REGLAGES = {
+  // Présentation (à partir de la fin de la plongée)
+  texteDebut: -0.45, texteFin: 0.75,     // le texte s'écrit entre ces deux points
+  pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
+  sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
+  douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
+};
+
+const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const doux = (x) => { x = borne(x); return x * x * (3 - 2 * x); };
+const pose = (el, prop, val) => { if (el.style[prop] !== val) el.style[prop] = val; };
+const tr3 = (y) => (y ? `translate3d(0, ${y.toFixed(2)}px, 0)` : '');
+// un voile noir sur une section, pour qu'elle s'éteigne en partant
+function voiler(section) {
+  const i = document.createElement('i');
+  i.className = 'voile'; i.setAttribute('aria-hidden', 'true'); section.appendChild(i);
+  return (o) => { pose(i, 'opacity', o > 0.002 ? o.toFixed(3) : '0'); pose(i, 'visibility', o > 0.002 ? 'visible' : 'hidden'); };
+}
+
+// Section épinglée jusqu'à E, puis relâchée en accélérant doucement entre E-W et E+W (jamais d'à-coup :
+// la vitesse passe de 0 à 1 sans saut). Renvoie le décalage à appliquer à sa position naturelle.
+export function relachement(y, E, W) {
+  if (y >= E + W) return 0;
+  if (y <= E - W) return y - E;
+  const u = (y - E + W) / (2 * W);
+  return y - E - 2 * W * (u * u * u - (u * u * u * u) / 2);
+}
+
+/* ------------------------------------------------------------------ WebGL */
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+// Les téléphones n'acceptent que 8 contextes WebGL à la fois : les trames empruntent celui des
+// Passions, dessinent dedans, puis recopient l'image dans leur propre canvas.
+function moteur(gl, fs, noms) {
+  if (!gl) return null;
+  const avant = gl.getParameter(gl.CURRENT_PROGRAM);
+  const pr = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(t);
+    gl.shaderSource(sh, s); gl.compileShader(sh); gl.attachShader(pr, sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error('[transitions]', gl.getShaderInfoLog(sh));
+  }
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  const u = Object.fromEntries(noms.map((n) => [n, gl.getUniformLocation(pr, n)]));
+  return {
+    gl, u,
+    debut(w, h) {
+      const c = gl.canvas;
+      if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+      gl.useProgram(pr); gl.viewport(0, 0, w, h);
+    },
+    fin(c2, w, h) {
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.useProgram(avant);      // l'autre module retrouve son programme
+      c2.globalCompositeOperation = 'copy'; c2.drawImage(gl.canvas, 0, gl.canvas.height - h, w, h, 0, 0, w, h);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ la trame de points */
+// Un dégradé tramé, comme à l'impression : des points de la couleur d'arrivée qui grossissent, un damier, puis des points
+// de la couleur de départ qui rétrécissent. Il avance plus vite que le scroll : la section suivante remonte dans la
+// précédente et la recouvre.
+const FS_TRAME = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uTaille; uniform float uK, uLimite, uFront, uEtendue, uPas;   // limite des sections et front, en px CSS
+uniform vec3 uA, uB;                                        // couleur de la section qui part, de celle qui arrive
+void main(){
+  vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
+  float d = P.y - uLimite, f = (P.y - uFront) / uEtendue;   // distances à la limite réelle, et au front
+  float x = 1.0 - pow(1.0 - clamp(abs(f), 0.0, 1.0), 1.35);
+  vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * vec2(P.x - uTaille.x * 0.5, d) * 6.28318 / uPas;
+  float c = 0.5 + 0.25 * (cos(g.x) + cos(g.y)), w = 3.14159 / (uPas * uK);
+  float t = 0.5 + 0.5 * sign(f) * x;
+  float s = smoothstep(-w, w, c - (1.0 - t));
+  s = mix(s, step(0.5, t), smoothstep(0.16, 0.0, 0.5 - abs(t - 0.5)));   // les dernières rangées s'effacent
+  // chaque section garde son propre fond ; il rejoint la couleur unie de la trame en approchant de la limite
+  float fonte = 1.0 - smoothstep(0.0, uTaille.y * 0.2, abs(d));
+  float a = 1.0 - s, b = s;
+  if (abs(d) > 1.6) { if (d < 0.0) a *= fonte; else b *= fonte; }        // opaque sur la limite : aucune couture
+  o = vec4(uA, 1.0) * a + vec4(uB, 1.0) * b;
+}`;
+export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
+  const cv = document.createElement('canvas'), c2 = cv.getContext('2d');
+  const m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uLimite', 'uFront', 'uEtendue', 'uPas', 'uA', 'uB']);
+  if (!m) return null;
+  cv.className = 'trame'; cv.setAttribute('aria-hidden', 'true');
+  apres.prepend(cv); apres.classList.add('sous-trame');
+  const { gl, u } = m, rvb = (c) => c.match(/\w\w/g).map((n) => parseInt(n, 16) / 255), A = rvb(de), C = rvb(vers);
+  let w = 0, h = 0, k = 1, B = 0, L = 0, fait = 1e9;
+  return {
+    mesurer(v) {
+      B = 0; for (let e = apres; e && e !== document.body; e = e.offsetParent) B += e.offsetTop;
+      w = cv.clientWidth; h = cv.clientHeight; L = -cv.offsetTop;
+      k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); fait = 1e9;
+    },
+    lacher() {},
+    maj(y, v) {
+      const b = B - y;
+      if (b < -(h - L) || b > v + L) return;
+      // le front part sous la limite, puis la dépasse et monte dans la section précédente
+      const avance = Math.round((depart - 0.72 * borne(1 - b / v, 0, 0.72)) * v * 2) / 2;
+      if (avance === fait) return;
+      fait = avance;
+      m.debut(cv.width, cv.height);
+      gl.uniform2f(u.uTaille, cv.width / k, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uLimite, L);
+      gl.uniform1f(u.uFront, L + avance); gl.uniform1f(u.uEtendue, 0.21 * v); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
+      gl.uniform3fv(u.uA, A); gl.uniform3fv(u.uB, C);
+      m.fin(c2, cv.width, cv.height);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ le fond des projets : la peinture liquide */
+// Une peinture bleue, mouillée : elle coule lentement, glisse un peu avec le scroll, et accroche la lumière sur ses
+// veines (le relief vient de sa propre luminosité). En haut et en bas, elle sort du noir en suivant ses veines,
+// pas selon un dégradé droit.
+const FS_FLUIDE = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uImg;
+uniform vec2 uTaille, uImage, uLampe;   // px de rendu, taille de l'image, position de la lumière (-1..1)
+uniform float uT, uDefil, uVu;          // temps, défilement (0 → 1 pendant que la section traverse la page), apparition
+float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec2 coule(vec2 u){
+  float t = uT * 0.10;
+  // le long des veines (elles descendent vers la droite), avec des remous plus fins par-dessus
+  vec2 w = vec2(sin(u.y * 4.2 + t * 1.7 + sin(u.x * 2.3 - t)), cos(u.x * 3.6 - t * 1.4 + cos(u.y * 2.7 + t * 0.8)));
+  u += w * 0.022;
+  u += 0.009 * vec2(sin(u.y * 11.0 - t * 2.6 + u.x * 5.0), cos(u.x * 10.0 + t * 2.2 - u.y * 6.0));
+  u += 0.0035 * vec2(sin(u.y * 27.0 + t * 3.4), cos(u.x * 25.0 - t * 3.0));
+  return u;
+}
+float lum(vec2 u, float l){ return dot(textureLod(uImg, u, l).rgb, vec3(0.30, 0.55, 0.15)); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / uTaille; uv.y = 1.0 - uv.y;
+  float sa = uTaille.x / uTaille.y, ia = uImage.x / uImage.y;
+  vec2 s = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);
+  vec2 u = (uv - 0.5) * s * 0.80 + 0.5;
+  u += vec2(-0.035, -0.075) * (uDefil - 0.5);                  // elle glisse moins vite que la page
+  u = coule(u);
+  vec3 col = texture(uImg, u).rgb;
+  // relief : la pente de la luminosité, à deux échelles, donne une surface de peinture encore fraîche
+  vec2 e = vec2(0.0024, 0.0024 * ia), f = e * 4.0;
+  vec2 g = vec2(lum(u + vec2(e.x, 0.0), 1.0) - lum(u - vec2(e.x, 0.0), 1.0), lum(u + vec2(0.0, e.y), 1.0) - lum(u - vec2(0.0, e.y), 1.0)) * 1.4
+         + vec2(lum(u + vec2(f.x, 0.0), 3.0) - lum(u - vec2(f.x, 0.0), 3.0), lum(u + vec2(0.0, f.y), 3.0) - lum(u - vec2(0.0, f.y), 3.0)) * 1.7;
+  vec3 n = normalize(vec3(-g * 2.6, 1.0));
+  vec3 L = normalize(vec3(uLampe - (uv * 2.0 - 1.0) * vec2(1.0, 0.8), 0.85)), H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float dif = max(dot(n, L), 0.0), spe = pow(max(dot(n, H), 0.0), 70.0), large = pow(max(dot(n, H), 0.0), 14.0);
+  float l = dot(col, vec3(0.30, 0.55, 0.15));
+  col = pow(col, vec3(1.12)) * (0.62 + 0.85 * dif);
+  col += vec3(0.72, 0.86, 1.0) * (spe * 0.42 + large * 0.07) * smoothstep(0.03, 0.30, l);
+  col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.16);
+  // sortie du noir en haut et en bas, le long des veines
+  float veine = lum(u, 2.0) * 0.9 + 0.10 * sin(u.x * 9.0 + 1.0);
+  float haut = smoothstep(0.0, 0.16, uv.y * 0.95 - 0.13 + veine * 0.34 * smoothstep(0.0, 0.10, uv.y));
+  float bas = smoothstep(0.0, 0.20, (1.0 - uv.y) * 1.0 - 0.06 + veine * 0.20 * smoothstep(0.0, 0.10, 1.0 - uv.y));
+  // plus sombre derrière le titre, en bas à gauche
+  float ombre = 1.0 - 0.62 * smoothstep(0.95, 0.15, length((uv - vec2(0.18, 0.86)) * vec2(1.0, 1.25)));
+  float a = haut * bas * uVu;
+  col = col * ombre + (h12(gl_FragCoord.xy + floor(uT * 24.0) * 7.3) - 0.5) * 0.022;
+  o = vec4(max(col, 0.0) * a, a);
+}`;
+export function creerFluide({ section, tete, image, gl: contexte, reduit = false }) {
+  const m = moteur(contexte, FS_FLUIDE, ['uImg', 'uTaille', 'uImage', 'uLampe', 'uT', 'uDefil', 'uVu']);
+  if (!m) return null;
+  const { gl, u } = m, cv = document.createElement('canvas'), c2 = cv.getContext('2d'), tex = gl.createTexture(), img = new Image();
+  cv.className = 'fluide'; cv.setAttribute('aria-hidden', 'true'); section.prepend(cv); section.classList.add('a-fluide');
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 11, 14, 255]));
+  let pret = false, vu = 0, H = 0, haut = 0, trace = false;
+  img.onload = () => {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+    pret = true;
+  };
+  img.src = image;
+  const vise = [0.35, -0.45], lampe = [0.35, -0.45];
+  if (!reduit) addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); vise[0] = ((e.clientX - b.left) / b.width) * 2 - 1; vise[1] = borne(((e.clientY - b.top) / b.height) * 2 - 1, -1.6, 1.6); }, { passive: true });
+  return {
+    mesurer() {
+      H = tete.offsetHeight; haut = section.offsetTop; cv.style.height = `${H}px`;
+      const w = cv.clientWidth, k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(18e5 / Math.max(1, w * H)));
+      cv.width = Math.round(w * k); cv.height = Math.round(H * k); trace = false;
+    },
+    lacher() {},
+    maj(y, v, t, dt) {
+      if (!pret || y < haut - v || y > haut + H || (reduit && trace)) return;
+      vu = reduit ? 1 : Math.min(1, vu + dt / 0.9); trace = true;
+      lampe.forEach((x, i) => (lampe[i] += (vise[i] - x) * Math.min(1, dt * 2.2)));      // la lumière suit la souris, sans hâte
+      m.debut(cv.width, cv.height);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uImg, 0);
+      gl.uniform2f(u.uTaille, cv.width, cv.height); gl.uniform2f(u.uImage, img.naturalWidth, img.naturalHeight); gl.uniform2f(u.uLampe, lampe[0], lampe[1]);
+      gl.uniform1f(u.uT, t % 3600 + 20); gl.uniform1f(u.uDefil, (y - haut + v) / (H + v)); gl.uniform1f(u.uVu, doux(vu));
+      m.fin(c2, cv.width, cv.height);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ Petits projets → Compétences : le dossier */
+export function creerOnglet({ avant, apres }) {
+  const el = document.createElement('div'), voile = voiler(avant), idx = apres.querySelector('.idx'), nom = apres.querySelector('.eyebrow');
+  el.className = 'onglet'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 0H100V60H0Z"/></svg><svg viewBox="0 0 90 60" preserveAspectRatio="none"><path d="M0 0C44 0 36 60 90 60H0Z"/></svg><p class="mono"><b>${idx.textContent}</b>${nom.textContent}</p></div>`;
+  apres.before(el); apres.classList.add('sur-dossier');
+  return {
+    el,
+    mesurer() {},
+    lacher() { avant.style.translate = ''; },
+    maj(y, v) {
+      const b = apres.getBoundingClientRect().top, ici = b > 0 && b < v;
+      pose(avant, 'translate', ici ? `0 ${(0.5 * (v - b)).toFixed(1)}px` : '');
+      voile(ici ? 0.32 * (1 - b / v) : 0);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ le texte de Présentation */
+export function creerPresentation({ gsap, section, texte, fin, suivante }) {
+  const piles = [...section.querySelectorAll('.pillar')], tete = section.querySelectorAll('.idx, .eyebrow');
+  section.classList.add('concept--scroll');
+  const anim = piles.map((p) => gsap.timeline({ paused: true })
+    .fromTo(p, { '--trait': 0 }, { '--trait': 1, duration: 0.7, ease: 'power2.inOut' }, 0)
+    .fromTo(p.children, { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.14 }, 0.12));
+  const entete = gsap.timeline({ paused: true }).fromTo(tete, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.3, ease: 'power2.out' });
+  let E = 0, pos = [], pin = [];
+  return {
+    mesurer(v) {
+      E = section.offsetTop;
+      pos = piles.map((p) => { let y = 0, e = p; while (e && e !== section) { y += e.offsetTop; e = e.offsetParent; } return y; });
+      pin = piles.map((p, i) => pos[i] + p.offsetHeight * 0.6 < v);    // visible pendant que la page est tenue ?
+    },
+    lacher() { section.style.transform = suivante.style.transform = ''; },
+    maj(y, v) {
+      const R = REGLAGES, F = fin(), W = R.douceur * v, tx = relachement(y, E, W);
+      pose(section, 'transform', tr3(tx));
+      if (y < E + 2 * v) pose(suivante, 'transform', y > E - W ? tr3(tx) : '');   // au-delà, la traversée s'en occupe
+      if (y > E + 1.6 * v) return;
+      const monte = borne((y - E - tx) / v, 0, 9), n = (y - F) / v;
+      entete.progress(borne((n - R.texteDebut + 0.1) / 0.35));
+      texte.scrub(Math.min(borne((n - R.texteDebut) / (R.texteFin - R.texteDebut)), 1 - borne((monte - R.sortieDebut) / (R.sortieFin - R.sortieDebut))));
+      const P = borne((n - R.pilesDebut) / (R.pilesFin - R.pilesDebut));
+      anim.forEach((a, i) => a.progress(pin[i] ? borne(P * 1.5 - i * 0.25) : borne((1 - pos[i] / v + monte) / 0.38)));
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ la boucle */
+export function demarrer({ gsap, ScrollTrigger, pieces, hauteur }) {
+  pieces = pieces.filter(Boolean);
+  let v = innerHeight, t = 0;
+  const maj = (dt) => { const y = scrollY; for (const p of pieces) p.maj(y, v, t, dt); };
+  const mesurer = () => { v = hauteur() || innerHeight; for (const p of pieces) p.mesurer(v); maj(0); };
+  ScrollTrigger.addEventListener('refreshInit', () => pieces.forEach((p) => p.lacher()));
+  ScrollTrigger.addEventListener('refresh', mesurer);
+  gsap.ticker.add((_, ms) => { const dt = Math.min(ms, 50) / 1000; t += dt; maj(dt); });
+  mesurer();
+  return { hauteur: () => v };
+}
