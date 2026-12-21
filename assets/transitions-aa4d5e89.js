@@ -14,7 +14,7 @@ export const REGLAGES = {
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Fond des projets
   pixels: 6, pixelsMobile: 4.5,           // taille d'un pixel de l'écran LED, en px CSS
-  murDepasse: 0.26,                      // de combien la peinture dépasse sous la vidéo
+  murDepasse: 0.36,                      // de combien la peinture dépasse sous la vidéo
   murAdapte: true,                       // baisse un peu la finesse si la machine rame (jamais sous 1 pixel pour 1)
 };
 
@@ -182,7 +182,9 @@ void main(){
   col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.16) * uVu; halo *= uVu;
   // plus sombre derrière le titre
   // la peinture s'assombrit vers le titre et les onglets
-  float omb = 0.90 * smoothstep(0.44, 0.24, dv / uV) * step(0.0, dv); col *= 1.0 - omb; halo *= 1.0 - omb;
+  float omb = 0.90 * smoothstep(0.44, 0.24, dv / uV) * step(0.0, dv);
+  if (C.y > uCache.y) omb = 1.0 - smoothstep(0.0, 0.13, (C.y - uCache.y) / uV);      // elle sort du noir, juste sous la vidéo
+  col *= 1.0 - omb; halo *= 1.0 - omb;
   col *= 1.0 + 0.05 * (r2 - 0.5);
   float ouvre = smoothstep(0.0, 0.9, q), coin = 0.09;
   float cote = max(0.02, mix(0.33, 0.43, smoothstep(0.02, 0.45, dot(col, Y))) * ouvre); coin = min(coin, cote);
