@@ -45,22 +45,25 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .sur-dossier .sec__head .title { margin-top: 0; }
 
 /* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
-.mur { --padB: 34svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
-.mur__stage { height: 78svh; min-height: 540px; }
-.mur__hud { inset: 40px 0 44px; }
+.mur { --padB: 46svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
+.mur__stage { height: 88svh; min-height: 560px; }
+.mur__hud { inset: 84px 0 72px; }
 
-/* un seul mur de LED : le titre est posé dessus, son dernier mot dans la vidéo */
-.mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
-.a-mur { --titre: clamp(46px, 7.6vw, 140px); overflow: visible; overflow-x: clip; }
-.a-mur .mur__head {
-  display: flex; align-items: flex-end; position: relative; z-index: 3; pointer-events: none;
-  min-height: 92svh; padding-top: 20svh; padding-bottom: 0; margin-bottom: calc(var(--titre) * -1.12);
-}
-.a-mur .mur__head .sec__head { flex: 1; margin-bottom: 0; }
-.a-mur .mur__head, .a-mur .mur__tc { --mi: #eef0f4; --mm: #eef0f4b3; color: var(--mi); }
-#projets.a-mur .mur__head .title { font-size: var(--titre); margin-bottom: 0; }
-#projets.a-mur .mur__head .sec__lede { color: #dbe3ec; align-self: start; }
-.a-mur .mur__screen { z-index: 1; }
+/* le mur de LED couvre le haut de la vidéo ; le titre géant y est découpé, puis tout se retire au scroll */
+.mur { overflow: visible; overflow-x: clip; padding-top: 30svh; }
+.mur__screen { z-index: 1; }
+.mur__led { position: absolute; left: 0; width: 100%; z-index: 2; pointer-events: none; }
+.mur .mur__head { --mi: #eef0f4; color: var(--mi); position: absolute; left: 0; right: 0; top: 33svh; z-index: 3; padding-top: 0; padding-bottom: 0; pointer-events: none; }
+.mur .mur__head .sec__head { display: block; position: relative; container-type: inline-size; }
+.mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { position: absolute; bottom: calc(100% + 26px); margin: 0; }
+.mur .mur__head .idx { left: 0; }
+.mur .mur__head .eyebrow { left: 8.4%; }
+#projets .mur__head .sec__lede { right: 0; max-width: 46ch; color: #eef3f8; text-shadow: 0 1px 10px #000a; }
+/* chaque mot prend toute la largeur : la taille suit celle de la colonne */
+#projets .mur__head .title { margin: 0; font-size: 12.55cqw; font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; }
+#projets .mur__head .title .red { display: block; font-size: 1.245em; line-height: 0.84; margin-top: 0.02em; }
+.mur__head .title br { display: none; }
+.a-mur .mur__head .title, .a-mur .mur__head .title .red { color: transparent; }
 
 /* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
 .mur { --ml: #eef0f459; }
@@ -73,9 +76,10 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur__chip b { height: 2px; }
 
 @media (width<=760px) {
-  .a-mur .mur__head { margin-bottom: -20px; }
-  .a-mur .mur__head .sec__head { padding-bottom: 0; }
-  .mur__hud { inset: 32px 0 36px; }
+  .mur .mur__head .idx, .mur .mur__head .eyebrow { bottom: calc(100% + 112px); }
+  .mur .mur__head .eyebrow { left: 32px; }
+  #projets .mur__head .sec__lede { left: 0; right: 0; bottom: calc(100% + 18px); }
   .mur__chip { font-size: 11px; }
+  .mur__hud { inset: 76px 0 72px; }
   .mur__sub { font-size: 15px; }
 }
