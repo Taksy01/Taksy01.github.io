@@ -46,18 +46,18 @@ main { position: relative; z-index: 0; isolation: isolate; }
 
 /* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
 .mur { --padB: 46svh; background: radial-gradient(45% 380px at 100% 0, #60749629, transparent 72%), linear-gradient(var(--ink), #030304 60%); }
-.mur__stage { height: 74svh; min-height: 520px; }
+.mur__stage { height: 67svh; min-height: 480px; }
 .mur__hud { inset: 40px 0 44px; }
 
-/* le titre, posé comme une enseigne sur le bord du bandeau vidéo ; il se lève de derrière lui au scroll */
+/* le titre, au-dessus du bandeau vidéo, avec de l'air ; il se lève de derrière lui au scroll */
 .mur { --accent: #62e874; overflow: visible; overflow-x: clip; }
 .mur__led { position: absolute; left: 0; width: 100%; z-index: 0; pointer-events: none; }
 .mur .mur__head { --mi: #eef0f4; --mm: #eef0f4d9; color: var(--mi); position: relative; z-index: 1; min-height: 62svh; padding-top: 0; padding-bottom: 0; display: flex; align-items: flex-end; }
-.mur .mur__head .sec__head { flex: 1; display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 26px; align-items: end; margin: 0; container-type: inline-size; }
+.mur .mur__head .sec__head { flex: 1; display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 3.2svh; align-items: end; margin: 0; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { grid-column: auto; grid-row: 1; margin: 0; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
 #projets .mur__head .sec__lede { grid-column: 3; max-width: 44ch; color: #eef3f8; }
-#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 -0.135em; font-size: 6.9cqw; font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
-#projets .mur__head .title .red { color: var(--accent); text-shadow: 0 0 0.5em color-mix(in srgb, var(--accent) 45%, transparent); transition: color 0.7s, text-shadow 0.7s; }
+#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 6svh; font-size: 6.9cqw; font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; will-change: transform; }
+#projets .mur__head .title .red { color: var(--accent); text-shadow: 0 0 0.6em color-mix(in srgb, var(--accent) 22%, transparent); transition: color 0.7s, text-shadow 0.7s; }
 .mur__head .title br { display: none; }
 .mur__screen { z-index: 2; }
 .mur__stage { box-shadow: 0 -1px 0 color-mix(in srgb, var(--accent) 70%, transparent), 0 1px 0 color-mix(in srgb, var(--accent) 70%, transparent); transition: box-shadow 0.7s; }
@@ -76,7 +76,7 @@ main { position: relative; z-index: 0; isolation: isolate; }
 @media (width<=760px) {
   .mur .mur__head .sec__head { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 16px; }
   #projets .mur__head .sec__lede { grid-column: 1 / -1; grid-row: 2; }
-  #projets .mur__head .title { grid-row: 3; font-size: 12.4cqw; line-height: 0.88; margin-bottom: -0.1em; }
+  #projets .mur__head .title { grid-row: 3; font-size: 12.4cqw; line-height: 0.88; margin-bottom: 4svh; }
   #projets .mur__head .title .red { display: block; font-size: 1.245em; }
   .mur__chip { font-size: 11px; }
   .mur__hud { inset: 32px 0 36px; }

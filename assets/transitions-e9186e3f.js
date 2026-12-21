@@ -128,7 +128,7 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 
 /* ------------------------------------------------------------------ le mur des projets */
 // Un mur de LED à pixels carrés, avec une peinture bleue qui coule, derrière toute la section. Ses pixels grossissent en
-// montant et recouvrent la chronologie. Devant, le bandeau vidéo ; le titre se lève de derrière son bord, puis y reste posé.
+// montant et recouvrent la chronologie. Devant, le bandeau vidéo ; le titre se lève de derrière son bord, puis s'en détache.
 // Le bandeau éclaire le mur et le titre de la couleur du projet affiché.
 const FS_MUR = `#version 300 es
 precision highp float;
@@ -183,10 +183,10 @@ void main(){
   col += vec3(0.72, 0.86, 1.0) * (spe * 0.42 + large * 0.07) * smoothstep(0.03, 0.30, l);
   col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.16) * uVu; halo *= uVu;
   // il s'assombrit doucement vers le titre, et prend la lumière de l'écran le long de ses bords
-  float bord = C.y < uCache.x ? dv / uV : (C.y - uCache.y) / uV, calme = C.y < uCache.x ? 0.62 * smoothstep(0.62, 0.10, bord) : 0.0;
+  float bord = C.y < uCache.x ? dv / uV : (C.y - uCache.y) / uV, calme = C.y < uCache.x ? 0.74 * smoothstep(0.60, 0.16, bord) : 0.0;
   col *= 1.0 - calme; halo *= 1.0 - calme;
-  float lum2 = exp(-max(bord, 0.0) * 8.5) * uVu * (0.75 + 0.5 * r2); vec3 eclat = uAccent * uAccent * lum2;
-  col += eclat * (0.30 + 1.1 * l); halo += eclat * 0.5;
+  float lum2 = exp(-max(bord, 0.0) * 17.0) * uVu * (0.75 + 0.5 * r2); vec3 eclat = uAccent * uAccent * lum2;
+  col += eclat * (0.10 + 0.9 * l); halo += eclat * 0.25;
   col *= 1.0 + 0.05 * (r2 - 0.5);
   float ouvre = smoothstep(0.0, 0.9, q), coin = 0.09;
   float cote = max(0.02, mix(0.33, 0.43, smoothstep(0.02, 0.45, dot(col, Y))) * ouvre); coin = min(coin, cote);
@@ -212,7 +212,7 @@ export function creerMur({ section, bandeau, titre, onglets, image, gl: contexte
   const tex = texture();
   const rvb = (c) => c.match(/\w\w/g).map((n) => parseInt(n, 16) / 255), couleurs = REGLAGES.accents.map(rvb), teinte = [...couleurs[0]];
   let projet = -1;
-  let pret = false, demande = false, vu = 0, V = 1, A = 0, H = 0, B = 0, D = 0, L = 1, haut = 0, k = 1, vieux = null, iw = 1, ih = 1;
+  let pret = false, demande = false, vu = 0, V = 1, A = 0, H = 0, B = 0, D = 0, air = 0, L = 1, haut = 0, k = 1, vieux = null, iw = 1, ih = 1;
   let finesse = 1, lent = 0, vus = 0;                       // 1 = la vraie résolution de l'écran, jusqu'à la 4K
   const charger = async () => {                              // après le reste de la page, et décodée hors du fil principal
     demande = true;
@@ -231,6 +231,7 @@ export function creerMur({ section, bandeau, titre, onglets, image, gl: contexte
       V = v; haut = section.offsetTop; H = 0;
       for (let e = bandeau; e && e !== section; e = e.offsetParent) H += e.offsetTop;
       A = Math.round((reduit ? 0.12 : 0.62) * v);
+      air = parseFloat(getComputedStyle(titre).marginBottom);      // l'espace entre le titre et le bandeau
       L = cv.clientWidth || innerWidth;
       B = bandeau.offsetHeight; D = Math.round(REGLAGES.murDepasse * v);      // la vidéo, puis ce qui dépasse dessous
       const max = Math.min(devicePixelRatio || 1, 2, Math.sqrt((3840 * 2160) / (L * v)), Math.sqrt(16e6 / (L * (A + H + B + D))));
@@ -251,7 +252,7 @@ export function creerMur({ section, bandeau, titre, onglets, image, gl: contexte
       const s = (haut - y) / v;
       // le titre se lève de derrière le bandeau, pendant que celui-ci monte de 96 % à 58 % de l'écran
       const leve = reduit ? 1 : borne((0.96 - (haut + H - y) / v) / 0.38), reste = (1 - leve) ** 2;
-      pose(titre, 'transform', reste > 0.0005 ? `translate3d(0, ${(reste * 108).toFixed(2)}%, 0)` : '');
+      pose(titre, 'transform', reste > 0.0005 ? `translate3d(0, calc(${(reste * 104).toFixed(2)}% + ${(reste * air).toFixed(1)}px), 0)` : '');
       const yr = y - haut;
       const y0 = Math.max(0, Math.floor((yr + A - 0.12 * v) * k)), y1 = Math.min(cv.height, Math.ceil((yr + A + 1.12 * v) * k)), h = y1 - y0;
       if (h < 2) return;
