@@ -12,12 +12,17 @@ main { position: relative; z-index: 0; isolation: isolate; }
 #competences { z-index: 14; }
 #passions { z-index: 16; }
 #contact { z-index: 18; }
-.dissolve { display: none !important; }
 .voile { position: absolute; inset: 0; z-index: 20; background: #030304; opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* ---- présentation : le trait des colonnes suit le scroll */
 .concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
 .hero--door + .concept--scroll { min-height: 100svh; }
+
+/* ---- Présentation → Parcours : la trame, qui monte de la section sombre dans la claire */
+.trame { position: absolute; left: 0; top: -60svh; width: 100%; height: 100svh; z-index: -1; pointer-events: none; }
+.concept--scroll { padding-bottom: 24svh; }
+#parcours.sous-trame { padding-top: 18svh; overflow: visible; overflow-x: clip; }
+.sous-trame .dissolve { display: none; }
 
 /* ---- de la place sous la chronologie pour le fondu au noir */
 @media (prefers-reduced-motion: no-preference) { #parcours { padding-bottom: 30svh; } }

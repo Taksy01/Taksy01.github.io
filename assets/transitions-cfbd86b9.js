@@ -1,5 +1,5 @@
 // Passages entre les sections, pilotés par le scroll. Volontairement peu nombreux et simples :
-//   Présentation → Parcours        simple scroll
+//   Présentation → Parcours        la section sombre monte dans la claire, précédée d'une trame de points
 //   Parcours → Projets             fondu au noir, le mur s'éclaire, l'écran s'allume
 //   Projets → Petits projets       simple scroll
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
@@ -143,6 +143,59 @@ export function creerMur({ section, stage, avant, ambiance, tube, gl: contexte, 
       gl.uniform4f(u.uEcran, e.left + e.width / 2, e.top + e.height / 2 - cy, e.width * 0.488, e.height * 0.485);
       gl.uniform1f(u.uCoin, 60); const f = 0.4 + 0.6 * (tube?.on ?? 1);
       gl.uniform3fv(u.uHaut, lum.t.map((x) => x * f)); gl.uniform3fv(u.uBas, lum.b.map((x) => x * f));
+      m.fin(c2, cv.width, cv.height);
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ Présentation → Parcours : la trame */
+// Un dégradé tramé, comme à l'impression : des points sombres qui grossissent sur le clair, un damier, puis des points
+// clairs qui rétrécissent sur le sombre. Il avance plus vite que le scroll : d'abord le clair descend un peu dans la
+// section sombre, puis le sombre remonte dans la claire et la recouvre.
+const FS_TRAME = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uTaille; uniform float uK, uLimite, uFront, uEtendue, uPas;   // limite des sections et front, en px CSS
+void main(){
+  vec2 P = vec2(gl_FragCoord.x, uTaille.y * uK - gl_FragCoord.y) / uK;
+  float d = P.y - uLimite, f = P.y - uFront;                // distances à la limite réelle, et au front
+  float x = clamp(abs(f) / uEtendue, 0.0, 1.0);
+  float t = 0.5 + 0.5 * sign(f) * (1.0 - pow(1.0 - x, 1.35)); // part de sombre
+  vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * vec2(P.x - uTaille.x * 0.5, d) * 6.28318 / uPas;
+  float c = 0.5 + 0.25 * (cos(g.x) + cos(g.y)), w = 3.14159 / (uPas * uK);
+  float s = smoothstep(-w, w, c - (1.0 - t));
+  s = mix(s, step(0.5, t), smoothstep(0.16, 0.0, 0.5 - abs(t - 0.5)));   // les dernières rangées s'effacent
+  vec3 noir = vec3(0.039, 0.043, 0.055), clair = vec3(0.855, 0.882, 0.914);
+  // chaque section garde son propre fond ; il rejoint la couleur unie de la trame en approchant de la limite
+  float fonte = 1.0 - smoothstep(0.0, uTaille.y * 0.2, abs(d));
+  o = d < 0.0 ? vec4(noir, 1.0) * s + vec4(clair, 1.0) * (1.0 - s) * fonte
+              : vec4(clair, 1.0) * (1.0 - s) + vec4(noir, 1.0) * s * fonte;
+  if (abs(d) < 1.6) o = vec4(mix(clair, noir, s), 1.0);     // opaque sur la limite : aucune couture
+}`;
+export function creerTrame({ apres, gl: contexte }) {
+  const cv = document.createElement('canvas'), c2 = cv.getContext('2d'), m = moteur(contexte, FS_TRAME, ['uTaille', 'uK', 'uLimite', 'uFront', 'uEtendue', 'uPas']);
+  if (!m) return null;
+  cv.className = 'trame'; cv.setAttribute('aria-hidden', 'true');
+  apres.prepend(cv); apres.classList.add('sous-trame');
+  const { gl, u } = m;
+  let w = 0, h = 0, k = 1, B = 0, L = 0, fait = 1e9;
+  return {
+    mesurer(v) {
+      B = apres.offsetTop; w = cv.clientWidth; h = cv.clientHeight; L = -cv.offsetTop;
+      k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(26e5 / Math.max(1, w * h)));
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k); fait = 1e9;
+    },
+    lacher() {},
+    maj(y, v) {
+      const b = B - y;
+      if (b < -(h - L) || b > v + L) return;
+      // le front part sous la limite, puis la dépasse et monte dans la section claire
+      const avance = Math.round((0.17 - 0.72 * borne(1 - b / v, 0, 0.72)) * v * 2) / 2;
+      if (avance === fait) return;
+      fait = avance;
+      m.debut(cv.width, cv.height);
+      gl.uniform2f(u.uTaille, cv.width / k, cv.height / k); gl.uniform1f(u.uK, k); gl.uniform1f(u.uLimite, L);
+      gl.uniform1f(u.uFront, L + avance); gl.uniform1f(u.uEtendue, 0.21 * v); gl.uniform1f(u.uPas, innerWidth < 760 ? 12 : 15);
       m.fin(c2, cv.width, cv.height);
     },
   };
