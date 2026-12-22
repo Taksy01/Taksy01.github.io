@@ -1,7 +1,7 @@
 // Passages entre les sections, pilotés par le scroll.
 //   entre clair et sombre : la partie suivante monte dans la précédente, annoncée par une trame de points
 //     Présentation → Parcours, Projets → Petits projets, Compétences → Passions
-//   Parcours → Projets             simple scroll ; le titre sort de derrière le bandeau
+//   Parcours → Projets             simple scroll ; le titre s'élargit lettre par lettre
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
 //   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
@@ -12,6 +12,8 @@ export const REGLAGES = {
   pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
   sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
+  // Titre des projets : hauteur du haut du bandeau dans l'écran (1 = en bas, 0 = en haut) au début et à la fin
+  titreDebut: 1.04, titreFin: 0.46, titreVague: 0.9,       // vague : décalage entre la première et la dernière lettre
   // Rétroéclairage du bandeau vidéo
   lueurForce: 1.3, lueurCouleur: 1.75, lueurTemps: 0.16,   // puissance, saturation, temps de réaction en secondes
 };
@@ -124,17 +126,36 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 }
 
 /* ------------------------------------------------------------------ le titre des projets */
-// Il se lève de derrière le bandeau vidéo, au scroll. 
+// Il arrive fin et serré ; au scroll, ses lettres s'élargissent et s'épaississent l'une après l'autre, jusqu'à prendre
+// toute la largeur. La police a les deux réglages (graisse 100-900, largeur 62-125) : aucune image, aucun masque.
 export function creerTitre({ bandeau, titre, reduit = false }) {
-  let haut = 0, air = 0;
+  if (reduit) return null;
+  titre.setAttribute('aria-label', titre.textContent.replace(/\s+/g, ' ').trim());
+  const lettres = [], decouper = (n) => {
+    for (const e of [...n.childNodes]) {
+      if (e.nodeType === 1) { decouper(e); continue; }
+      const f = document.createDocumentFragment();
+      for (const c of e.textContent) {
+        if (!c.trim()) { f.append(c); continue; }
+        const s = document.createElement('span'); s.className = 'lettre'; s.setAttribute('aria-hidden', 'true'); s.textContent = c; f.append(s); lettres.push(s);
+      }
+      e.replaceWith(f);
+    }
+  };
+  decouper(titre); titre.classList.add('titre--etire');
+  const N = lettres.length, etat = new Array(N).fill(-1); let haut = 0;
   return {
-    mesurer() { haut = 0; for (let e = bandeau; e && e !== document.body; e = e.offsetParent) haut += e.offsetTop; air = parseFloat(getComputedStyle(titre).marginBottom); },
-    lacher() { titre.style.transform = ''; },
+    mesurer() { haut = 0; for (let e = bandeau; e && e !== document.body; e = e.offsetParent) haut += e.offsetTop; },
+    lacher() {},
     maj(y, v) {
-      if (reduit || y < haut - 1.8 * v || y > haut + v) return;
-      // pendant que le haut du bandeau monte de 96 % à 58 % de l'écran
-      const reste = (1 - borne((0.96 - (haut - y) / v) / 0.38)) ** 2;
-      pose(titre, 'transform', reste > 0.0005 ? `translate3d(0, calc(${(reste * 104).toFixed(2)}% + ${(reste * air).toFixed(1)}px), 0)` : '');
+      // du moment où le titre entre par le bas, jusqu'au milieu de l'écran
+      const R = REGLAGES, p = borne((R.titreDebut - (haut - y) / v) / (R.titreDebut - R.titreFin));
+      for (let i = 0; i < N; i++) {
+        const q = Math.round(doux(p * (1 + R.titreVague) - (i / (N - 1)) * R.titreVague) * 200) / 200;
+        if (q === etat[i]) continue;
+        etat[i] = q;
+        lettres[i].style.fontVariationSettings = `"wght" ${(100 + 800 * q).toFixed(0)}, "wdth" ${(62 + 63 * q).toFixed(1)}`;
+      }
     },
   };
 }
