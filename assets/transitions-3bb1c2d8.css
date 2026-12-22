@@ -1,0 +1,136 @@
+/* Complète la feuille principale : durée de la plongée, présentation au scroll, mur des projets, passages. */
+main { position: relative; z-index: 0; isolation: isolate; }
+
+/* ---- la plongée : deux fois plus de scroll (340 → 680, 280 → 560 sur téléphone) */
+.hero--door { --flight: 680svh; --hold: 165svh; }
+@media (width<=760px) { .hero--door { --flight: 560svh; } }
+
+/* ---- ordre d'empilement */
+#parcours { z-index: 5; }
+#projets { z-index: 10; }
+#dossiers { z-index: 12; }
+#competences { z-index: 14; }
+#passions { z-index: 16; }
+#contact { z-index: 18; }
+.voile { position: absolute; inset: 0; z-index: 20; background: #030304; opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ---- présentation : le trait des colonnes suit le scroll */
+.concept--scroll .pillar:before { width: 100%; transform: scaleX(var(--trait, 0)); transform-origin: 0 0; transition: none; }
+.hero--door + .concept--scroll { min-height: 100svh; }
+
+/* ---- la trame de points : elle monte de la section suivante dans la précédente, sous le texte */
+.trame { position: absolute; left: 0; top: -60svh; width: 100%; height: 100svh; z-index: -1; pointer-events: none; }
+.sous-trame { overflow: visible; overflow-x: clip; }
+.sous-trame .dissolve { display: none; }
+.concept--scroll { padding-bottom: 24svh; }
+#parcours.sous-trame { padding-top: 18svh; }
+#dossiers.sous-trame { padding-top: 19svh; }
+#competences:has(+ .sous-trame) { padding-bottom: 26svh; }
+#passions.sous-trame > .ecrans__pin { background: none; }
+
+/* ---- le dossier à onglet : Petits projets → Compétences, et en noir Parcours → Projets */
+:is(#dossiers, #parcours):has(+ .onglet) { padding-bottom: 26svh; }
+.onglet { position: relative; z-index: 14; height: 0; --f: #f4f6f9; --h: clamp(44px, 4.2vw, 62px); }
+.onglet > div { position: absolute; left: 0; bottom: -1px; display: flex; height: var(--h); filter: drop-shadow(0 -8px 14px #1c243026); }
+.onglet svg { display: block; height: 100%; width: clamp(230px, 31vw, 520px); fill: var(--f); margin-right: -1px; }
+.onglet svg + svg { width: calc(var(--h) * 1.5); }
+.onglet p { position: absolute; left: calc(var(--rail) + var(--margin) + 16px); top: 50%; margin: 0; translate: 0 -40%; color: var(--ink); text-transform: uppercase; letter-spacing: 0.14em; white-space: nowrap; }
+.onglet p b { color: var(--red); font-weight: inherit; margin-right: 2em; }
+.onglet .arete { display: none; }
+/* en noir : c'est l'arête, éclairée par le haut, qui détache le dossier du fond sombre */
+.onglet--noir { z-index: 11; --f: #060608; --bord: #ffffff38; }
+.onglet--noir > div { filter: none; }
+.onglet--noir svg { overflow: visible; }
+.onglet--noir .arete { display: block; fill: none; stroke: var(--bord); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.onglet--noir p { color: #f4f6f8; }
+#projets.sur-dossier {
+  border-radius: 0 32px 0 0; overflow: clip;
+  box-shadow: 0 -30px 80px -10px #000000d9, inset 0 1px 0 #ffffff38;
+  background: linear-gradient(#060608, #06060800 60vh), var(--speck-d, none) 0 0 / 256px 256px, #030304;
+}
+#competences.sur-dossier {
+  border-radius: 0 32px 0 0;
+  box-shadow: 0 -26px 60px -22px #1c243073, inset 0 1px 0 #fff;
+  background: linear-gradient(#f4f6f9, #f4f6f900 60vh), var(--ht-l2, none) left -160px bottom -120px / 1600px auto no-repeat, var(--speck-l, none) 0 0 / 256px 256px, var(--frost);
+}
+.sur-dossier .sec__head .idx, .sur-dossier .sec__head .eyebrow { visibility: hidden; height: 0; }
+.sur-dossier .sec__head .title { margin-top: 0; }
+
+/* ---- projets : le titre, puis la bande-annonce en grand bandeau, bord à bord */
+.mur { --padB: 40svh; background: var(--speck-d, none) 0 0 / 256px 256px, linear-gradient(var(--ink), #030304 40%); }
+/* la lumière bleue de la chronologie s'éteint avant la fin de la section : aucune coupure avec le noir des projets */
+#parcours { background: radial-gradient(55% 45% at 6% 22%, #e2382a2b, transparent 70%), radial-gradient(45% 36% at 100% 60%, #60749629, transparent 72%), var(--speck-d, none) 0 0 / 256px 256px, var(--ink) !important; }
+.mur__hud { inset: 40px 0 44px; }
+
+/* le titre, au-dessus du bandeau, avec de l'air ; ses lettres montent une à une au scroll */
+/* --ecran : la largeur du titre ; la vidéo, elle, prend toute la page */
+.mur { --ecran: calc(100vw - 196px); overflow: visible; overflow-x: clip; }
+/* le rétroéclairage : les couleurs de la vidéo sur le fond noir, au-dessus et en dessous du bandeau */
+.lueur { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.lueur--haut { bottom: 100%; height: 72svh; }
+.lueur--bas { top: 100%; height: 50svh; }
+.mur .mur__head { --mi: #eef0f4; --mm: #eef0f4d9; color: var(--mi); position: relative; z-index: 1; min-height: 62svh; padding-top: 0; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: center; }
+/* mêmes marges que toutes les sections (.wrap) : le titre s'aligne avec les autres */
+.mur .mur__head .sec__head { flex: none; width: 100%; display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 3.2svh; align-items: end; margin: 0; container-type: inline-size; }
+.mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { grid-column: auto; grid-row: 1; margin: 0; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }
+#projets .mur__head .sec__lede { grid-column: 3; max-width: 44ch; color: #eef3f8; }
+#projets .mur__head .title { grid-column: 1 / -1; grid-row: 2; margin: 0 0 3.6svh; font-size: var(--titre); font-weight: 900; font-stretch: 125%; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; font-kerning: none; }
+#projets .mur__head .title .red { color: var(--red); }
+.mur__head .title br { display: none; }
+.titre--lettres .lettre { display: inline-block; clip-path: inset(-0.1em -0.12em 0 -0.12em); }
+.titre--lettres .lettre i { display: inline-block; font-style: normal; will-change: transform; transform: translateY(112%); }
+.mur__screen { z-index: 0; }
+.mur__stage {
+  width: 100%; height: 86svh; min-height: 0; margin: 0;
+  background: #0c0d11;
+}
+.mur__stage .mur__name { font-size: clamp(30px, 3.3vw, 60px); margin: 6px 0; }
+.mur__stage .mur__sub { font-size: 14px; margin: 0 0 8px; max-width: 46ch; }
+.mur__stage .mur__cap { grid-area: 3 / 1; margin: 0; max-width: none; }
+.mur__stage .mur__chips { grid-area: 3 / 2; align-self: end; width: clamp(470px, 35vw, 620px); margin: 0; padding: 0; }
+.mur__stage .mur__chip { white-space: nowrap; }
+.mur__stage .mur__top { grid-column: 1 / -1; }
+.mur__stage .mur__hud { grid-template-columns: 1fr auto; column-gap: 40px; inset: 34px 0 44px; width: auto; max-width: none; margin: 0; padding: 0 max(6.8vw, 64px) 0 max(6.8vw, 124px); }
+
+/* sur deux lignes, comme « Du bac à Valeo. » ; la phrase se pose à droite, au pied du titre */
+@media (width>760px) {
+  #projets .mur__head .sec__head { grid-template-columns: auto 1fr; }
+  #projets .mur__head .title { grid-column: 1; grid-row: 2; }
+  #projets .mur__head .title br { display: inline; }
+  #projets .mur__head .sec__lede { grid-column: 2; grid-row: 2; justify-self: end; max-width: 32ch; margin-bottom: 5svh; }
+}
+@media (760px<width<=1000px) {
+  #projets .mur__head .title { grid-column: 1 / -1; }
+  #projets .mur__head .sec__lede { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-bottom: 0; }
+}
+
+/* « Du bac / à Valeo. » : toujours sur deux lignes, même sur grand écran */
+@media (width>760px) { #parcours .sec__head .title { white-space: nowrap; } }
+
+/* textes sur le bandeau : même dessin, plus de contraste (le fond est adouci sous eux, dans l'image) */
+.mur { --ml: #eef0f459; }
+.mur[data-env="white"] { --ml: #0b0d1259; }
+.mur__hud:before { display: none; }
+.mur__ci, .mur__open, .mur__tc { opacity: 1; font-weight: 600; font-size: 12px; }
+.mur__sub { opacity: 0.94; font-size: 16px; font-weight: 500; }
+.mur__chip { opacity: 0.78; font-weight: 600; font-size: 13px; }
+.mur__chip i { opacity: 0.8; }
+.mur__chip b { height: 2px; }
+
+@media (width<=1000px) {
+  .mur__stage .mur__hud { grid-template-columns: 1fr; padding: 0 56px 0 116px; }
+  .mur__stage .mur__chips { grid-area: 4 / 1; width: 100%; max-width: 520px; margin-top: 20px; }
+}
+@media (width<=760px) {
+  .mur { --ecran: calc(100vw - 28px); }
+  .mur__stage { height: 82svh; }
+  .mur__stage .mur__hud { grid-template-columns: 1fr; inset: 26px 0 104px; padding: 0 26px; }
+  .mur__stage .mur__chips { grid-area: 4 / 1; width: 100%; margin-top: 16px; }
+  .mur__stage .mur__name { font-size: 27px; }
+  .mur .mur__head .sec__head { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 16px; }
+  #projets .mur__head .sec__lede { grid-column: 1 / -1; grid-row: 2; }
+  #projets .mur__head .title { grid-row: 3; margin-bottom: 4svh; }
+  #projets .mur__head .title .red { display: block; }
+  .mur__chip { font-size: 11px; }
+  .mur__sub { font-size: 15px; }
+}
