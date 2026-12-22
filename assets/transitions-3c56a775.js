@@ -1,7 +1,7 @@
 // Passages entre les sections, pilotés par le scroll.
 //   entre clair et sombre : la partie suivante monte dans la précédente, annoncée par une trame de points
 //     Présentation → Parcours, Projets → Petits projets, Compétences → Passions
-//   Parcours → Projets             simple scroll ; le titre s'élargit lettre par lettre
+//   Parcours → Projets             simple scroll ; les lettres du titre montent une à une
 //   Petits projets → Compétences   un dossier à onglet glisse par-dessus
 //   Passions → Contact             simple scroll
 // Unités : tout est exprimé en « v » = hauteur de l'écran.
@@ -13,7 +13,7 @@ export const REGLAGES = {
   sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Titre des projets : hauteur du haut du bandeau dans l'écran (1 = en bas, 0 = en haut) au début et à la fin
-  titreDebut: 1.04, titreFin: 0.46, titreVague: 0.9,       // vague : décalage entre la première et la dernière lettre
+  titreDebut: 0.94, titreFin: 0.44, titreVague: 0.9,       // vague : décalage entre la première et la dernière lettre
   // Rétroéclairage du bandeau vidéo
   lueurForce: 1.3, lueurCouleur: 1.75, lueurTemps: 0.16,   // puissance, saturation, temps de réaction en secondes
 };
@@ -126,8 +126,7 @@ export function creerTrame({ apres, gl: contexte, de, vers, depart = 0.17 }) {
 }
 
 /* ------------------------------------------------------------------ le titre des projets */
-// Il arrive fin et serré ; au scroll, ses lettres s'élargissent et s'épaississent l'une après l'autre, jusqu'à prendre
-// toute la largeur. La police a les deux réglages (graisse 100-900, largeur 62-125) : aucune image, aucun masque.
+// Au scroll, ses lettres montent à leur place l'une après l'autre, derrière une ligne invisible.
 export function creerTitre({ bandeau, titre, reduit = false }) {
   if (reduit) return null;
   titre.setAttribute('aria-label', titre.textContent.replace(/\s+/g, ' ').trim());
@@ -137,12 +136,12 @@ export function creerTitre({ bandeau, titre, reduit = false }) {
       const f = document.createDocumentFragment();
       for (const c of e.textContent) {
         if (!c.trim()) { f.append(c); continue; }
-        const s = document.createElement('span'); s.className = 'lettre'; s.setAttribute('aria-hidden', 'true'); s.textContent = c; f.append(s); lettres.push(s);
+        const s = document.createElement('span'); s.className = 'lettre'; s.setAttribute('aria-hidden', 'true'); const l = document.createElement('i'); l.textContent = c; s.append(l); f.append(s); lettres.push(l);
       }
       e.replaceWith(f);
     }
   };
-  decouper(titre); titre.classList.add('titre--etire');
+  decouper(titre); titre.classList.add('titre--lettres');
   const N = lettres.length, etat = new Array(N).fill(-1); let haut = 0;
   return {
     mesurer() { haut = 0; for (let e = bandeau; e && e !== document.body; e = e.offsetParent) haut += e.offsetTop; },
@@ -151,10 +150,10 @@ export function creerTitre({ bandeau, titre, reduit = false }) {
       // du moment où le titre entre par le bas, jusqu'au milieu de l'écran
       const R = REGLAGES, p = borne((R.titreDebut - (haut - y) / v) / (R.titreDebut - R.titreFin));
       for (let i = 0; i < N; i++) {
-        const q = Math.round(doux(p * (1 + R.titreVague) - (i / (N - 1)) * R.titreVague) * 200) / 200;
+        const x = 1 - borne(p * (1 + R.titreVague) - (i / (N - 1)) * R.titreVague), q = Math.round(x * x * x * 2000) / 2000;
         if (q === etat[i]) continue;
         etat[i] = q;
-        lettres[i].style.fontVariationSettings = `"wght" ${(100 + 800 * q).toFixed(0)}, "wdth" ${(62 + 63 * q).toFixed(1)}`;
+        lettres[i].style.transform = q ? `translate3d(0, ${(q * 112).toFixed(2)}%, 0)` : 'none';
       }
     },
   };
