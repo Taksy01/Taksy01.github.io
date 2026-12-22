@@ -21,9 +21,10 @@
        animations ne touchent que transform / opacity (fil du compositeur : elles restent fluides même pendant
        que le fil principal compile les shaders) -->
   <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot) .grain{display:none}.boot{z-index:300;color:#f4f6f8;contain:strict;background:#050506;position:fixed;inset:0;overflow:hidden}.boot__leds{background:#a9b5c416;position:absolute;inset:0;-webkit-mask:radial-gradient(circle,#000 1.55px,#0000 2.35px) 0 0/11px 11px,radial-gradient(circle,#000 1.55px,#0000 2.35px) 5.5px 5.5px/11px 11px;mask:radial-gradient(circle,#000 1.55px,#0000 2.35px) 0 0/11px 11px,radial-gradient(circle,#000 1.55px,#0000 2.35px) 5.5px 5.5px/11px 11px}.boot__leds>i{pointer-events:none;will-change:transform, opacity;display:block;position:absolute}.boot__glow{background:radial-gradient(closest-side,#fff4f0 0%,#ff6a4e 9%,#e2382a 24%,#8e17129e 46%,#3a465847 70%,#0000 100%);border-radius:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;transition:transform 1.2s cubic-bezier(.16,1,.3,1);animation:2.8s ease-in-out infinite boot-breathe;top:50%;left:50%;transform:scale(.08)}.boot__ring{opacity:0;background:radial-gradient(closest-side,#0000 84%,#ff6a4e8c 92%,#dfe5ec80 95%,#0000 100%);border-radius:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;animation:3.2s cubic-bezier(.2,.6,.3,1) infinite boot-ring;top:50%;left:50%}.boot__ring+.boot__ring{animation-delay:-1.6s}.boot__scan{background:linear-gradient(#0000,#dfe5ec29 46%,#f4f6f86b 50%,#dfe5ec29 54%,#0000);height:38vh;animation:3.4s linear infinite boot-scan;top:0;left:0;right:0}.boot__vig{background:radial-gradient(#0000 30%,#0505068c 70%,#050506 100%);position:absolute;inset:0}.boot__line{will-change:transform;background:#ff6a4e8c;height:1px;animation:3.4s linear -1.1s infinite boot-scan;position:absolute;top:0;left:0;right:0;box-shadow:0 0 12px 1px #e2382a99}.boot__core{text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-54%)}.boot__num{opacity:0;letter-spacing:-.045em;font-variant-numeric:tabular-nums;padding:.04em .1em 0;font:900 125% clamp(110px,21vw,360px)/.82 Archivo Variable,Archivo,Arial Black,sans-serif;transition:opacity .6s;display:block;position:relative;overflow:hidden}.boot.is-type .boot__num{opacity:1}.boot__n{will-change:transform;display:block}.boot__n--r,.boot__n--b{position:absolute;top:.04em;left:.1em}.boot__n--r{color:#e2382a;animation:2.3s step-end infinite boot-fr-r}.boot__n--b{color:#8fa6c4;animation:2.3s step-end infinite boot-fr-b}.boot__n--w{color:#f4f6f8;position:relative}.boot__unit{letter-spacing:.04em;color:#e2382a;font:500 12px/1 Geist Mono Variable,Geist Mono,monospace;position:absolute;top:.55em;right:-.2em}.boot__hud{letter-spacing:.04em;color:#a9b5c4;text-transform:uppercase;font:450 12px/1.4 Geist Mono Variable,Geist Mono,ui-monospace,monospace;position:absolute;inset:0}.boot__hud>*{position:absolute}.boot__tl{top:28px;left:32px}.boot__tr{text-align:right;top:28px;right:32px}.boot__tr b,.boot__tl b,.boot__bl b{color:#f4f6f8;font-weight:450}.boot__bl{bottom:44px;left:32px}.boot__br{font-variant-numeric:tabular-nums;bottom:44px;right:32px}.boot__dot{vertical-align:1px;background:#e2382a;border-radius:50%;width:6px;height:6px;margin-right:8px;animation:1s step-end infinite boot-blink;display:inline-block;box-shadow:0 0 8px #e2382a}.boot__bar{background:#a9b5c424;height:2px;position:absolute;bottom:28px;left:32px;right:32px;overflow:hidden}.boot__bar i{will-change:transform;background:linear-gradient(90deg,#8e1712,#e2382a 70%,#ff6a4e);transition:transform .9s cubic-bezier(.16,1,.3,1);display:block;position:absolute;inset:0;transform:translate(-100%)}.boot__bar i:after{content:"";background:radial-gradient(closest-side,#fff4f0,#ff6a4e99,#0000);width:40px;height:8px;position:absolute;top:-3px;right:0}.boot__grain{opacity:.07;pointer-events:none;will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:.8s steps(6,end) infinite boot-grain;position:absolute;inset:-120px}@keyframes boot-breathe{50%{opacity:.78}}@keyframes boot-ring{0%{opacity:0;transform:scale(.06)}12%{opacity:.9}to{opacity:0;transform:scale(1)}}@keyframes boot-scan{0%{transform:translateY(-40vh)}to{transform:translateY(105vh)}}@keyframes boot-blink{50%{opacity:.2}}@keyframes boot-grain{0%{transform:translate(0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-30px,-40px)}80%{transform:translate(70px,30px)}}@keyframes boot-fr-r{0%{transform:translate(-.022em)}31%{transform:translate(-.05em,.01em)}34%{transform:translate(-.02em)}63%{transform:translate(.03em,-.012em)}65%{transform:translate(-.024em)}88%{transform:translate(-.07em)}90%{transform:translate(-.022em)}}@keyframes boot-fr-b{0%{transform:translate(.022em)}31%{transform:translate(.05em,-.01em)}34%{transform:translate(.02em)}63%{transform:translate(-.03em,.012em)}65%{transform:translate(.024em)}88%{transform:translate(.07em)}90%{transform:translate(.022em)}}@media (width<=760px){.boot__tl,.boot__bl{left:18px}.boot__tr,.boot__br{right:18px}.boot__bar{left:18px;right:18px}.boot__leds{-webkit-mask-position:0 0,4.5px 4.5px;mask-position:0 0,4.5px 4.5px;-webkit-mask-size:9px 9px;mask-size:9px 9px}}@media (prefers-reduced-motion:reduce){.boot *,.boot :after{animation:none!important}}.boot__iris{z-index:301;pointer-events:none;width:100%;height:100%;position:fixed;inset:0}</style>
-  <script type="module" crossorigin src="./assets/index-6469b2f7.js"></script>
+  <script type="module" crossorigin src="./assets/index-edda8daf.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-D30Px46D.css">
   <link rel="stylesheet" crossorigin href="./assets/transitions-f7bb1ab3.css">
+  <link rel="stylesheet" crossorigin href="./assets/competences-15674687.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -319,39 +320,90 @@
         <header class="sec__head">
           <span class="idx mono">05</span>
           <span class="eyebrow mono">Compétences</span>
-          <h2 class="title">Ce que je sais<br /><span class="red">faire.</span></h2>
-          <p class="sec__lede">Les langages, les bases de données et les outils de tous les jours, rangés par domaine.</p>
+          <h2 class="title">Ce que je sais <br /><span class="red">faire.</span></h2>
+          <p class="sec__lede">Clique sur un domaine pour l'ouvrir, puis sur une techno pour voir le projet où je m'en suis servi.</p>
         </header>
-        <div class="mat-grid skills">
-          <figure class="mat mat--marble">
-            <canvas class="mat__canvas" data-marble="braise" data-scale="2.4"></canvas>
-            <figcaption><span class="mono">C-01</span><b>Langages</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/java.svg" alt="" width="20" height="20" />Java</span><span class="chip chip--logo"><img class="logo" src="./icons/csharp.svg" alt="" width="20" height="20" />C#</span><span class="chip chip--logo"><img class="logo" src="./icons/vbnet.svg" alt="" width="20" height="20" />VB.NET</span><span class="chip chip--logo"><img class="logo" src="./icons/javascript.svg" alt="" width="20" height="20" />JavaScript</span><span class="chip chip--logo"><img class="logo" src="./icons/kotlin.svg" alt="" width="20" height="20" />Kotlin</span><span class="chip chip--logo"><img class="logo" src="./icons/sql.svg" alt="" width="20" height="20" />SQL</span></span></figcaption>
-          </figure>
-          <figure class="mat mat--glass">
-            <canvas class="mat__canvas" data-marble="nuit" data-scale="1.6"></canvas>
-            <div class="mat__pane"><span class="mono">Oracle · Access</span><span class="mat__pane-k">requêtes · modèles · reprises</span></div>
-            <figcaption><span class="mono">C-02</span><b>Bases de données</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/oracle.svg" alt="" width="20" height="20" /></span><span class="chip chip--logo"><img class="logo" src="./icons/access.svg" alt="" width="20" height="20" />Access</span><span class="chip chip--logo"><img class="logo" src="./icons/sql.svg" alt="" width="20" height="20" />SQL</span><span class="chip chip--logo"><img class="logo" src="./icons/mysql.svg" alt="" width="20" height="20" /><span class="ph">[MySQL]</span></span></span></figcaption>
-          </figure>
-          <figure class="mat mat--halftone" data-halftone>
-            <canvas class="mat__canvas"></canvas>
-            <figcaption><span class="mono">C-03</span><b>Applications</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/winforms.svg" alt="" width="20" height="20" />WinForms</span><span class="chip chip--logo"><img class="logo" src="./icons/dotnet.svg" alt="" width="20" height="20" />.NET</span><span class="chip chip--logo"><img class="logo" src="./icons/android.svg" alt="" width="20" height="20" />Android</span><span class="chip chip--logo"><img class="logo" src="./icons/kotlin.svg" alt="" width="20" height="20" />Kotlin</span></span></figcaption>
-          </figure>
-          <figure class="mat mat--grain">
-            <canvas class="mat__canvas" data-prism></canvas>
-            <figcaption><span class="mono">C-04</span><b>Développement web</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/html.svg" alt="" width="20" height="20" />HTML</span><span class="chip chip--logo"><img class="logo" src="./icons/css.svg" alt="" width="20" height="20" />CSS</span><span class="chip chip--logo"><img class="logo" src="./icons/javascript.svg" alt="" width="20" height="20" />JavaScript</span><span class="chip chip--logo"><img class="logo" src="./icons/threejs.svg" alt="" width="20" height="20" />three.js</span><span class="chip chip--logo"><img class="logo" src="./icons/firebase.svg" alt="" width="20" height="20" />Firebase</span></span></figcaption>
-          </figure>
-          <figure class="mat mat--relief">
-            <div class="relief">
-              <span class="key key--dark"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-              <span class="key key--glass"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
-              <span class="key key--red"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
-            </div>
-            <figcaption><span class="mono">C-05</span><b>Outils</b><span class="mat__chips"><span class="chip chip--logo"><img class="logo" src="./icons/git.svg" alt="" width="20" height="20" />Git</span><span class="chip chip--logo"><img class="logo" src="./icons/github.svg" alt="" width="20" height="20" />GitHub</span><span class="chip chip--logo"><img class="logo" src="./icons/visualstudio.svg" alt="" width="20" height="20" />Visual Studio</span><span class="chip chip--logo"><img class="logo" src="./icons/vscode.svg" alt="" width="20" height="20" />VS Code</span><span class="chip chip--logo"><img class="logo" src="./icons/android.svg" alt="" width="20" height="20" />Android Studio</span></span></figcaption>
-          </figure>
-          <figure class="mat mat--hatch">
-            <div class="hatch-demo"><span>En cours</span><b class="mono">2</b><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
-            <figcaption><span class="mono">C-06</span><b>Gestion de projet</b><span class="mat__chips"><span class="chip chip--logo">Du besoin à la mise en service</span><span class="chip chip--logo"><span class="ph">[Méthode agile]</span></span><span class="chip chip--logo"><span class="ph">[Cahier des charges]</span></span></span></figcaption>
-          </figure>
+      </div>
+      <div class="cx" data-cx>
+        <div class="cx__scene">
+          <canvas class="cx__marbre" aria-hidden="true"></canvas>
+          <div class="wrap cx__cadre">
+            <ol class="cx__liste">
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">01</span>
+                <h3 class="cx__nom"><button type="button">Langages</button></h3>
+                <p class="cx__phrase">Java à l'IUT, C# et VB.NET chez Valeo, JavaScript et Kotlin pour mes jeux.</p>
+                <ul class="cx__sk">
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/java.svg" alt="" /></span><span class="cx__txt"><b>Java</b><em>BUT Informatique</em></span></div></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/csharp.svg" alt="" /></span><span class="cx__txt"><b>C#</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/vbnet.svg" alt="" /></span><span class="cx__txt"><b>VB.NET</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="deepvale" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/javascript.svg" alt="" /></span><span class="cx__txt"><b>JavaScript</b><em>Deepvale<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/kotlin.svg" alt="" /></span><span class="cx__txt"><b>Kotlin</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">02</span>
+                <h3 class="cx__nom"><button type="button">Bases de données</button></h3>
+                <p class="cx__phrase">Les données des applications internes de Valeo, utilisées tous les jours.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/oracle.svg" alt="" /></span><span class="cx__txt"><b>Oracle</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/access.svg" alt="" /></span><span class="cx__txt"><b>Access</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/sql.svg" alt="" /></span><span class="cx__txt"><b>SQL</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">03</span>
+                <h3 class="cx__nom"><button type="button">Applications</button></h3>
+                <p class="cx__phrase">Des outils métier sous Windows chez Valeo, un jeu sur Android.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/winforms.svg" alt="" /></span><span class="cx__txt"><b>WinForms</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/dotnet.svg" alt="" /></span><span class="cx__txt"><b>.NET</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/android.svg" alt="" /></span><span class="cx__txt"><b>Android</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">04</span>
+                <h3 class="cx__nom"><button type="button">Web</button></h3>
+                <p class="cx__phrase">Deux jeux en 3D qui tournent dans le navigateur, et ce site.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="portfolio" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/html.svg" alt="" /></span><span class="cx__txt"><b>HTML</b><em>Ce portfolio<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="portfolio" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/css.svg" alt="" /></span><span class="cx__txt"><b>CSS</b><em>Ce portfolio<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="polyrush" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/javascript.svg" alt="" /></span><span class="cx__txt"><b>JavaScript</b><em>Poly Rush<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="deepvale" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/threejs.svg" alt="" /></span><span class="cx__txt"><b>three.js</b><em>Deepvale<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="polyrush" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/firebase-flamme.svg" alt="" /></span><span class="cx__txt"><b>Firebase</b><em>Poly Rush<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">05</span>
+                <h3 class="cx__nom"><button type="button">Outils</button></h3>
+                <p class="cx__phrase">Ce que j'ouvre tous les jours pour écrire, suivre et publier mon code.</p>
+                <ul class="cx__sk">
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/git.svg" alt="" /></span><span class="cx__txt"><b>Git</b><em>Versions</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/github.svg" alt="" /></span><span class="cx__txt"><b>GitHub</b><em>Dépôts</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/visualstudio.svg" alt="" /></span><span class="cx__txt"><b>Visual Studio</b><em>C#, VB.NET</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/vscode.svg" alt="" /></span><span class="cx__txt"><b>VS Code</b><em>Web</em></span></div></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/android.svg" alt="" /></span><span class="cx__txt"><b>Android Studio</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">06</span>
+                <h3 class="cx__nom"><button type="button">Gestion de projet</button></h3>
+                <p class="cx__phrase">Seul développeur d'une équipe de trois : je mène une application du besoin à la mise en service.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg></span><span class="cx__txt"><b>Besoin</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg></span><span class="cx__txt"><b>Conception</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.700 21h10.600a2.200 2.200 0 0 0 1.900-3.400L14 9V3"/><path d="M7.500 15h9"/></svg></span><span class="cx__txt"><b>Test en atelier</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.500 7a8 8 0 1 0 11 0"/></svg></span><span class="cx__txt"><b>Mise en service</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
