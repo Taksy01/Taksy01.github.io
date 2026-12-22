@@ -55,8 +55,8 @@ main { position: relative; z-index: 0; isolation: isolate; }
 .mur { --ecran: calc(100vw - 196px); overflow: visible; overflow-x: clip; }
 /* le rétroéclairage : les couleurs de la vidéo sur le fond noir, au-dessus et en dessous du bandeau */
 .lueur { position: absolute; left: 0; width: 100%; pointer-events: none; }
-.lueur--haut { bottom: 100%; height: 56svh; }
-.lueur--bas { top: 100%; height: 38svh; }
+.lueur--haut { bottom: 100%; height: 72svh; }
+.lueur--bas { top: 100%; height: 50svh; }
 .mur .mur__head { --mi: #eef0f4; --mm: #eef0f4d9; color: var(--mi); position: relative; z-index: 1; min-height: 62svh; padding-top: 0; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: center; max-width: none; padding-left: 0; padding-right: 0; }
 .mur .mur__head .sec__head { flex: none; width: var(--ecran); display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; row-gap: 3.2svh; align-items: end; margin: 0; container-type: inline-size; }
 .mur .mur__head .idx, .mur .mur__head .eyebrow, #projets .mur__head .sec__lede { grid-column: auto; grid-row: 1; margin: 0; text-shadow: 0 0 5px #000a, 0 1px 14px #000c; }

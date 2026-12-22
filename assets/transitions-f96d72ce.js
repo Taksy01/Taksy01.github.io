@@ -163,7 +163,7 @@ export function creerTitre({ bandeau, titre, reduit = false }) {
 // Comme derrière une télé : on lit les couleurs de la vidéo, colonne par colonne, et on les projette sur le fond noir,
 // au-dessus et en dessous. Tout est calculé sur de toutes petites images, le navigateur les agrandit en douceur.
 export function creerLumiere({ bandeau, source, reduit = false }) {
-  const R = REGLAGES, N = 24, LV = 8, W = 64, H = 32;              // colonnes et lignes lues, taille des images de lumière
+  const R = REGLAGES, N = 24, LV = 14, W = 64, H = 32;              // colonnes et lignes lues, taille des images de lumière
   const petit = document.createElement('canvas'); petit.width = N; petit.height = LV;
   const lu = petit.getContext('2d', { willReadFrequently: true });
   const faire = (nom) => {
@@ -177,7 +177,7 @@ export function creerLumiere({ bandeau, source, reduit = false }) {
   const etale = new Float32Array(H * W * N), force = new Float32Array(H);
   for (let y = 0; y < H; y++) {
     const d = (y + 0.5) / H, s = 0.045 + 0.17 * d;
-    force[y] = Math.exp(-3.1 * d) * (1 - d) ** 1.4;
+    force[y] = Math.exp(-2.7 * d) * (1 - d) ** 1.3;
     for (let x = 0; x < W; x++) {
       let somme = 0; const o = (y * W + x) * N;
       for (let i = 0; i < N; i++) somme += etale[o + i] = Math.exp(-(((x + 0.5) / W - (i + 0.5) / N) ** 2) / (2 * s * s));
@@ -193,8 +193,8 @@ export function creerLumiere({ bandeau, source, reduit = false }) {
     const p = lu.getImageData(0, 0, N, LV).data;
     for (const c of cotes) for (let i = 0; i < N; i++) {
       let r = 0, g = 0, bl = 0, n = 0;
-      for (let j = 0; j < LV; j++) {                              // surtout le bord ; les pixels colorés comptent bien plus que les gris
-        const k = ((c.bas ? LV - 1 - j : j) * N + i) * 4, poids = 1 / (1 + 0.35 * j), fort = Math.max(p[k], p[k + 1], p[k + 2]);
+      for (let j = 0; j < LV; j++) {                              // le bord de l'image, presque rien du centre ; les pixels colorés comptent plus que les gris
+        const k = ((c.bas ? LV - 1 - j : j) * N + i) * 4, poids = Math.exp(-0.75 * j), fort = Math.max(p[k], p[k + 1], p[k + 2]);
         const l = 0.03 + 0.12 * fort / 255 + 2.2 * (fort - Math.min(p[k], p[k + 1], p[k + 2])) / 255;
         r += p[k] * poids * l; g += p[k + 1] * poids * l; bl += p[k + 2] * poids * l; n += poids * l;
       }
