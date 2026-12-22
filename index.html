@@ -22,12 +22,13 @@
   <link rel="preload" as="script" href="./assets/chargement-6997df79.js" />
   <link rel="preload" as="image" type="image/webp" href="./tex/hero-fluide.webp" />
   <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;animation:.3s ease-out 1.2s forwards boot-vient;position:absolute;right:var(--m)}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);height:12px;top:calc(50% - 6px);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}.boot__barre i{transform-origin:0 50%;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
-  <script type="module" crossorigin src="./assets/index-a6062788.js"></script>
+  <script type="module" crossorigin src="./assets/index-bc6d01ad.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-D30Px46D.css">
   <link rel="stylesheet" crossorigin href="./assets/transitions-84fc451d.css">
   <link rel="stylesheet" crossorigin href="./assets/competences-6415e793.css">
   <link rel="stylesheet" crossorigin href="./assets/passions-3d72b909.css">
-  <link rel="stylesheet" crossorigin href="./assets/titres-a3f71807.css">
+  <link rel="stylesheet" crossorigin href="./assets/titres-c68baa71.css">
+  <link rel="stylesheet" crossorigin href="./assets/contact-8bc99abe.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -439,46 +440,56 @@
 
     <!-- ============ 07 — CONTACT ============ -->
     <section id="contact" class="sec contact" data-theme="dark">
-      <canvas class="contact__bg fx-bg" data-flare-bg aria-hidden="true"></canvas>
+      <canvas class="contact__scene" data-contact-scene aria-hidden="true"></canvas>
       <div class="wrap contact__wrap">
         <header class="sec__head">
           <span class="idx mono">07</span>
-          <span class="eyebrow mono">Contact</span>
         </header>
-        <h2 class="contact__big">Une alternance,<br />un stage, un projet&nbsp;?<br /><span class="red">On en parle.</span></h2>
+        <div class="contact__tete">
+          <h2 class="contact__big">Contact<span class="red">.</span></h2>
+          <p class="contact__lede">Une alternance, un stage, une question&nbsp;: laisse-moi un mot ici, ou écris-moi directement.</p>
+        </div>
         <div class="reach">
           <div class="reach__info">
-            <button class="mail glass-dark" data-copy="alexandre.tricot@exemple.fr">
-              <span class="mono muted">E-mail</span>
+            <button class="mail" type="button" data-copy="alexandre.tricot@exemple.fr">
+              <span class="mail__titre">E-mail</span>
               <span class="mail__addr">alexandre.tricot@exemple.fr</span>
-              <span class="mail__state mono" data-copy-state>Copier</span>
+              <span class="mail__state" data-copy-state aria-live="polite">Copier</span>
             </button>
-            <dl class="reach__meta mono">
-              <div><dt>Où</dt><dd>Laval, Mayenne</dd></div>
-              <div><dt>Dispo</dt><dd><span class="ph">[Ce que je cherche, à partir de quand]</span></dd></div>
-            </dl>
-            <nav class="links mono">
-              <a class="lg lg--clear" href="https://github.com/Taksy01" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-              <a class="lg lg--clear" href="#contact" title="[lien LinkedIn à compléter]">LinkedIn <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-              <a class="lg lg--red" href="#contact" title="[fichier du CV à compléter]">CV — PDF <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <!-- LinkedIn et CV : remplacer href="#contact" par la vraie adresse, « à venir » disparaît tout seul -->
+            <nav class="links" aria-label="Mes liens">
+              <a href="https://github.com/Taksy01" target="_blank" rel="noopener">GitHub <small>Taksy01</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="#contact">LinkedIn <small data-vide>à venir</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="#contact">CV <small data-vide>à venir</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             </nav>
           </div>
-          <form class="cform glass-dark" data-form>
-            <label class="cfield"><span class="mono">Nom</span><input name="nom" type="text" autocomplete="name" required placeholder="Ton nom" /></label>
-            <label class="cfield"><span class="mono">E-mail</span><input name="email" type="email" autocomplete="email" required placeholder="nom@domaine.fr" /></label>
-            <label class="cfield"><span class="mono">Message</span><textarea name="message" rows="5" required placeholder="Une alternance, un stage, une question…"></textarea></label>
+          <form class="cform" data-form>
+            <h3 class="cform__titre">Envoie-moi un message</h3>
+            <fieldset class="cfield cfield--large sujet">
+              <legend>Sujet</legend>
+              <div class="sujet__choix">
+                <label><input type="radio" name="sujet" value="Alternance" checked /><span>Alternance</span></label>
+                <label><input type="radio" name="sujet" value="Stage" /><span>Stage</span></label>
+                <label><input type="radio" name="sujet" value="Projet" /><span>Projet</span></label>
+                <label><input type="radio" name="sujet" value="Question" /><span>Question</span></label>
+              </div>
+            </fieldset>
+            <label class="cfield"><span>Nom</span><input name="nom" type="text" autocomplete="name" required placeholder="Ton nom" /></label>
+            <label class="cfield"><span>E-mail</span><input name="email" type="email" autocomplete="email" required placeholder="nom@domaine.fr" /></label>
+            <label class="cfield cfield--large"><span>Message</span><textarea name="message" rows="4" required placeholder="Dis-moi tout…"></textarea></label>
             <div class="cform__foot">
-              <button class="btn btn--red lg lg--red magnetic" type="submit"><span>Envoyer</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>
-              <span class="mono muted">Ouvre ta messagerie, rien n'est stocké.</span>
+              <button class="btn btn--red" type="submit"><span>Envoyer le message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>
+              <span class="cform__note" data-note aria-live="polite">Ouvre ta messagerie, rien n'est stocké.</span>
             </div>
           </form>
         </div>
       </div>
+      <!-- le ballon quand il passe devant la page, et la zone où on l'attrape -->
+      <canvas class="contact__devant" data-contact-devant aria-hidden="true"></canvas>
+      <div class="contact__ballon" data-ballon data-cursor="Attrape-le" aria-hidden="true"></div>
       <footer class="foot">
-        <canvas class="foot__led" data-foot-led></canvas>
         <div class="foot__bar mono">
           <span>© 2026 Alexandre Tricot</span>
-          <span class="muted">Laval · fait main, Vite + WebGL</span>
           <a href="#hero" data-top>Haut de page ↑</a>
         </div>
       </footer>
