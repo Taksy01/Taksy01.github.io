@@ -22,14 +22,14 @@
   <link rel="preload" as="script" href="./assets/chargement-6997df79.js" />
   <link rel="preload" as="image" type="image/webp" href="./tex/hero-fluide.webp" />
   <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;animation:.3s ease-out 1.2s forwards boot-vient;position:absolute;right:var(--m)}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);height:12px;top:calc(50% - 6px);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}.boot__barre i{transform-origin:0 50%;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
-  <script type="module" crossorigin src="./assets/index-1193b039.js"></script>
+  <script type="module" crossorigin src="./assets/index-b6d64017.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-D30Px46D.css">
   <link rel="stylesheet" crossorigin href="./assets/transitions-84fc451d.css">
   <link rel="stylesheet" crossorigin href="./assets/competences-6415e793.css">
   <link rel="stylesheet" crossorigin href="./assets/passions-3d72b909.css">
   <link rel="stylesheet" crossorigin href="./assets/titres-c68baa71.css">
   <link rel="stylesheet" crossorigin href="./assets/contact-8bc99abe.css">
-  <link rel="stylesheet" crossorigin href="./assets/fiches-dc6c44c8.css">
+  <link rel="stylesheet" crossorigin href="./assets/fiches-db603286.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -535,12 +535,12 @@
   <div class="fp" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="fp-titre">
     <div class="fp__avant" data-fp-avant></div>
     <i class="fp__voile" data-fp-voile></i>
-    <div class="fp__defile" data-fp-defile>
+    <div class="fp__defile" data-fp-defile data-lenis-prevent tabindex="-1">
       <div class="fp__scene" data-fp-scene>
         <canvas data-fp-fond aria-hidden="true"></canvas>
         <h2 class="fp__titre" id="fp-titre" data-fp-titre></h2>
         <div class="fp__legendes" data-fp-legendes aria-hidden="true"></div>
-        <div class="wrap fp__bas" data-fp-bas><p class="mono fp__n" data-fp-n></p><p class="fp__pitch" data-fp-pitch></p></div>
+        <div class="wrap fp__bas" data-fp-bas><p class="mono fp__n" data-fp-n></p><p class="fp__pitch" data-fp-pitch></p><button type="button" class="mono fp__hint" data-fp-suite>Défiler<svg viewBox="0 0 12 16" width="12" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5"/></svg></button></div>
       </div>
     </div>
     <button class="pv__close mono" data-fp-close aria-label="Fermer la fiche"><span>Fermer</span><kbd>Échap</kbd><i></i></button>
