@@ -250,6 +250,26 @@
   }
 }
 
+/* Fenêtre basse (petit portable, panneau ouvert à côté) : tout se réglait sur la hauteur, donc l'image devenait une bande et les
+   trois traits se collaient dessous. L'image garde ici un vrai format, sans jamais dépasser l'écran, et les traits leur place. */
+@media (width>760px) and (height<=860px) {
+  .passions .ecrans__pin {
+    --image: max(58svh, min(31vw, 100svh - 154px));
+    --vue: calc(var(--image) + 2 * max(7svh, 56px));
+  }
+  .passions .shot {
+    height: var(--image);
+  }
+  .passions .pnav__pas {
+    bottom: 12px;
+  }
+}
+@media (width<=760px) {
+  .passions .ecrans__pin {
+    --vue: max(74svh, 53.5svh + 136px);
+  }
+}
+
 /* ---- passions : l'atmosphère autour des images, et le même repère que dans Parcours, à droite du titre */
 .passions .ambiance {
   position: absolute;
