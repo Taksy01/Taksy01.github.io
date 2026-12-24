@@ -18,19 +18,13 @@
     })();
   </script>
   <!-- l'écran de chargement est stylé ici : le fond est posé dès la première peinture. La barre est
-       dessinée dans un worker (assets/chargement-*.js), donc elle continue d'avancer pendant que la page se prépare -->
-  <link rel="preload" as="script" href="./assets/chargement-6997df79.js" />
+       dessinée dans un worker (public/chargement.js), donc elle continue d'avancer pendant que la page se prépare -->
+  <link rel="preload" as="script" href="./chargement.js?v=2954d997" />
   <link rel="preload" as="image" type="image/webp" href="./tex/hero-fluide.webp" />
-  <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;animation:.3s ease-out 1.2s forwards boot-vient;position:absolute;right:var(--m)}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);height:12px;top:calc(50% - 6px);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}.boot__barre i{transform-origin:0 50%;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
-  <script type="module" crossorigin src="./assets/index-6390ed32.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-0f552942.css">
-  <link rel="stylesheet" crossorigin href="./assets/transitions-da6c9057.css">
-  <link rel="stylesheet" crossorigin href="./assets/competences-6415e793.css">
-  <link rel="stylesheet" crossorigin href="./assets/passions-3d72b909.css">
-  <link rel="stylesheet" crossorigin href="./assets/titres-c68baa71.css">
-  <link rel="stylesheet" crossorigin href="./assets/contact-7bcb24da.css">
-  <link rel="stylesheet" crossorigin href="./assets/fiches-db603286.css">
-  <link rel="stylesheet" crossorigin href="./assets/navigation-a1acfeb6.css">
+  <link rel="preload" as="font" type="font/woff2" crossorigin data-police-titre href="./assets/archivo-latin-DY7AcnAa.woff2" />
+  <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;right:var(--m);animation:.3s ease-out 1.2s forwards boot-vient;position:absolute}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;height:12px;top:calc(50% - 6px);overflow:hidden}.boot__barre i{transform-origin:0;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
+  <script type="module" crossorigin src="./assets/index-CTJfQygr.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DI-3Mg5Y.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -72,7 +66,7 @@
     <b class="boot__num">0,00%</b>
     <div class="boot__barre"><i></i></div>
   </div>
-  <script src="./assets/chargement-6997df79.js"></script>
+  <script src="./chargement.js?v=2954d997"></script>
 
   <div class="grain" aria-hidden="true"></div>
   <div class="grid-overlay" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -109,7 +103,7 @@
   <main>
     <!-- ============ 00 — HERO ============ -->
     <section id="hero" class="hero" data-theme="dark">
-      <!-- la scène reste à l'écran pendant toute la plongée à travers le nom (voir src/fx/hero-led.js) -->
+      <!-- la scène reste à l'écran pendant toute la plongée à travers le nom (voir src/hero/scene.js) -->
       <div class="hero__stage">
         <div class="hero__canvas"></div>
         <noscript><div class="hero__fallback"></div></noscript>
