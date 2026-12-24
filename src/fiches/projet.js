@@ -1,0 +1,1084 @@
+// La fiche d'un projet, d'un petit projet ou d'une étape du parcours, et ses quatre ouvertures :
+//   pixels   Projets : on plonge dans un pixel de la vidéo
+//   folder   Petits projets : le dossier se décolle, s'ouvre, et sa feuille devient la page
+//   image    Parcours : la peinture de la vignette s'agrandit jusqu'au bandeau
+//   title    depuis Compétences ou un lien direct : on plonge dans une lettre du titre
+import { $, $$, deuxChiffres } from '../coeur/outils.js';
+import { VIDEO, couvrir, gsap, lenis, reduit, tex } from '../coeur/page.js';
+import { brouiller, couperLettres } from '../effets/texte.js';
+import { FICHES } from './contenu.js';
+import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
+import { creerZoom } from './zoom.js';
+import { dessinerFiche } from './dessin.js';
+
+// images : le moteur des peintures ; fichePassion : la fiche des passions, qui a sa propre mise en scène
+export function creerFiches({ images, fichePassion }) {
+  const racine = $('[data-pv]');
+  if (!racine) {
+    return { ouvrirDepuisAdresse() {}, source() {} };
+  }
+  const fond = $('.pv__bg', racine);
+  const defile = $('.pv__scroll', racine);
+  const media = $('[data-pv-media]', racine);
+  const boutonFermer = $('[data-pv-close]', racine);
+  const toileZoom = $('.pv__zoom', racine);
+  const champ = (e) => $(`[data-pv-${e}]`, racine);
+  const zoom = creerZoom(toileZoom);
+  const medias = {};
+  const sources = {};
+  const surSource = {};
+  let fiche = null;
+  let mode = 'title';
+  let origine = null;
+  let point = null;
+  let occupe = false;
+  let avantFocus = null;
+  let empile = false;
+  let nbZoom = 0;
+  const dessinerZoom = () => zoom.dessiner();
+  const montrerZoom = (t) => {
+    nbZoom += t ? 1 : -1;
+    if (t && nbZoom === 1) {
+      toileZoom.style.display = 'block';
+      toileZoom.style.opacity = 1;
+      zoom.dessiner();
+      gsap.ticker.add(dessinerZoom);
+    }
+    if (!t && nbZoom <= 0) {
+      nbZoom = 0;
+      gsap.ticker.remove(dessinerZoom);
+      toileZoom.style.display = 'none';
+    }
+  };
+  // une fois la fiche posée, la page dessous est entièrement cachée : ses scènes s'arrêtent (voir coeur/boucle.js)
+  gsap.ticker.add(() => couvrir('fiche', !!fiche && !occupe));
+  const montrerMedia = (e) => {
+    if (!medias[e.id]) {
+      const t = document.createElement('div');
+      t.className = 'pv__m';
+      if (e.video) {
+        const n = document.createElement('video');
+        n.muted = true;
+        n.loop = true;
+        n.playsInline = true;
+        n.preload = 'auto';
+        n.setAttribute('muted', '');
+        n.setAttribute('playsinline', '');
+        n.src = `${VIDEO}${e.video}.mp4`;
+        n.poster = `${VIDEO}${e.video}.jpg`;
+        const r = new Image();
+        r.src = n.poster;
+        t.appendChild(n);
+        t.classList.add('pv__m--video');
+        medias[e.id] = { wrap: t, video: n, poster: r };
+      } else {
+        const i = document.createElement('canvas');
+        t.appendChild(i);
+        medias[e.id] = { wrap: t, it: images.ajouter(i, tex(e.tex), { cachee: false, hote: t, pas: 9 }) };
+      }
+      media.appendChild(t);
+    }
+    const t = medias[e.id];
+    Object.values(medias).forEach((e) => {
+      e.wrap.classList.toggle('on', e === t);
+      if (e.video && e !== t) {
+        e.video.pause();
+      }
+    });
+    if (t.video) {
+      t.video.currentTime = 0;
+      t.video.play().catch(() => {});
+    }
+    return t;
+  };
+  const groupeDe = (e) => FICHES.filter((t) => t.group === e.group);
+  const etiquette = (e) => {
+    const t = groupeDe(e);
+    return `${deuxChiffres(t.indexOf(e) + 1)} / ${deuxChiffres(t.length)} · ${e.kind}`;
+  };
+  const SUIVANT = { projets: 'Projet suivant', dossiers: 'Projet suivant', parcours: 'Étape suivante' };
+  const remplir = (e) => {
+    const t = groupeDe(e);
+    const n = t.indexOf(e);
+    racine.dataset.group = e.group;
+    champ('n').__final = null;
+    champ('n').textContent = `${deuxChiffres(n + 1)} / ${deuxChiffres(t.length)}`;
+    champ('kind').innerHTML = baliser(e.kind);
+    champ('title').innerHTML = `<span class="line-mask"><span>${baliser(e.title)}</span></span>`;
+    champ('title').style.fontSize = '';
+    tenirTitre(champ('title'));
+    couperLettres($('.line-mask > span', champ('title')));
+    couperLignes(champ('title'));
+    champ('pitch').innerHTML = baliser(e.pitch);
+    champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${baliser(t)}</dd></div>`).join('');
+    champ('intro').innerHTML = baliser(e.intro);
+    champ('body').innerHTML = e.body.map((e) => `<p>${baliser(e)}</p>`).join('');
+    champ('points').innerHTML = e.points.map((e) => `<li>${baliser(e)}</li>`).join('');
+    champ('flow').innerHTML = e.figure
+      .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
+      .join('');
+    champ('figcap').innerHTML = baliser(e.figCap);
+    champ('extra').innerHTML = '';
+    const r = t[(n + 1) % t.length];
+    $('.pv__next .mono', racine).textContent = SUIVANT[e.group] || 'Suivant';
+    champ('next-title').innerHTML = baliser(r.title);
+    champ('next').dataset.next = r.id;
+    defile.scrollTop = 0;
+  };
+  const elementsTete = () => $$('.pv__title .ch, .pv__kicker, .pv__pitch, .pv__meta > div', racine);
+  const cacherTout = () => {
+    gsap.set($$('.pv__title, .pv__meta', racine), { clearProps: 'opacity,transform' });
+    gsap.set([...elementsTete(), ...$$('.pv__body > *, .pv__next, .pv__media', racine)], { opacity: 0 });
+  };
+  const entrer = (t, n, { head = true } = {}) => {
+    const i = medias[fiche.id];
+    if (head) {
+      t.set(media, { opacity: 1 }, n)
+        .fromTo(
+          $$('.pv__title .ch', racine),
+          { yPercent: 115, opacity: 1 },
+          { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.022 },
+          n,
+        )
+        .fromTo(
+          $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 },
+          n + 0.1,
+        )
+        .fromTo(
+          media,
+          { clipPath: 'inset(12% 6% 12% 6% round 22px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.3, ease: 'expo.inOut' },
+          n + 0.05,
+        );
+    }
+    if (i.it) {
+      t.add(() => {
+        i.it.reveal = 0;
+        i.it.quandPrete(() => gsap.to(i.it, { reveal: 1, duration: 1, ease: 'power2.out' }));
+      }, n + 0.15);
+    }
+    t.fromTo(
+      $$('.pv__body > *, .pv__next', racine),
+      { y: 40, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.07 },
+      n + (head ? 0.3 : 0.05),
+    )
+      .fromTo($$('.pv__node', racine), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, n + 0.5)
+      .fromTo($$('.pv__arrow', racine), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'power2.inOut', stagger: 0.1 }, n + 0.6)
+      .fromTo(boutonFermer, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }, n)
+      .add(() => brouiller(champ('n'), { duration: 0.6 }), n);
+  };
+  const toutMontrer = () => {
+    gsap.set([...elementsTete(), media], { opacity: 1, y: 0, yPercent: 0 });
+    gsap.set(media, { clipPath: 'inset(0% 0% 0% 0% round 0px)' });
+  };
+  const sortirTextes = (e, t = 0) =>
+    e
+      .to(
+        $$('.pv__head > *, .pv__body > *, .pv__next', racine),
+        { y: -20, opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.02, overwrite: 'auto' },
+        t,
+      )
+      .to(media, { opacity: 0, duration: 0.4, ease: 'power2.in' }, t);
+  const imageDe = (e) => {
+    const t = medias[e.id];
+    if (t) {
+      if (t.video) {
+        if (t.video.readyState >= 2) {
+          return t.video;
+        } else {
+          return t.poster;
+        }
+      } else {
+        return t.wrap.querySelector('canvas');
+      }
+    } else {
+      return null;
+    }
+  };
+  const plongerTitre = (e, t, { fromCovered = false } = {}) => {
+    const r = zoom.etat;
+    const i = { v: 0 };
+    e.add(() => {
+      Object.assign(r, { z: 1, reveal: +!!fromCovered, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 });
+      i.v = 0;
+    }, t);
+    if (!fromCovered) {
+      e.to(r, { reveal: 1, duration: 0.55, ease: 'power2.inOut' }, t);
+    }
+    const a = t + (fromCovered ? 0 : 0.3);
+    e.add(() => fond.style.setProperty('--p', '1'), a + 0.3)
+      .to(r, { title: 1, duration: 0.5, ease: 'steps(14)' }, a)
+      .to(i, { v: 1, duration: 1.45, ease: 'power3.inOut', onUpdate: () => (r.z = Math.exp(Math.log(r.zMax) * i.v)) }, a + 0.6)
+      .to(r, { keyframes: { bulge: [0, 0.16, 0], ca: [0, 26, 0] }, duration: 1.45, ease: 'none' }, a + 0.6)
+      .to(r, { off: 1.2, duration: 0.75, ease: 'power1.in' }, a + 2.1);
+    return a + 2.2;
+  };
+  const ouvrirTitre = (e) => {
+    zoom.preparerTitre(fiche, etiquette(fiche));
+    montrerZoom(true);
+    const t = plongerTitre(e, 0);
+    entrer(e, t);
+    e.add(() => {
+      montrerZoom(false);
+      occupe = false;
+    }, t + 0.6);
+  };
+  const fermerTitre = (e) => {
+    const t = zoom.etat;
+    const n = { v: 1 };
+    e.add(() => {
+      zoom.preparerTitre(fiche, etiquette(fiche));
+      Object.assign(t, { z: t.zMax, reveal: 1, title: 1, off: 1.2, bulge: 0, ca: 0, dive: 0 });
+      montrerZoom(true);
+    }, 0.3)
+      .to(t, { off: 0, duration: 0.45, ease: 'power2.out' }, 0.32)
+      .add(() => fond.style.setProperty('--p', '0'), 0.5)
+      .to(n, { v: 0, duration: 1.1, ease: 'power3.inOut', onUpdate: () => (t.z = Math.exp(Math.log(t.zMax) * n.v)) }, 0.7)
+      .to(t, { keyframes: { bulge: [0, 0.12, 0], ca: [0, 18, 0] }, duration: 1.1, ease: 'none' }, 0.7)
+      .to(t, { title: 0, duration: 0.35, ease: 'steps(10)' }, 1.85)
+      .to(t, { reveal: 0, duration: 0.5, ease: 'power2.inOut' }, 2.1);
+  };
+  const preparerZoom = (e, t, n = false) => {
+    zoom.preparerImages(e, t, { point, mur: origine?.getBoundingClientRect?.() });
+    Object.assign(zoom.etat, { z: n ? zoom.etat.zMax : 1, reveal: 1, title: 1, off: 0, bulge: 0, ca: 0, dive: 1 });
+    montrerZoom(true);
+  };
+  let cam = null;
+  const camOn = () => {
+    camOff();
+    const e = $('main');
+    const t = e.getBoundingClientRect();
+    const n = zoom.etat;
+    const r = n.T[0] / n.densite;
+    const i = n.T[1] / n.densite;
+    const a = n.wall.map((e) => e / n.densite); // au-delà, le mur dépasse de la fenêtre de tous les côtés : inutile de continuer à grossir la page
+    const o = (e, t) => (t <= 0 ? 1 : t / Math.max(e, 0.5));
+    const s = Math.min(60, Math.max(o(r - a[0], r), o(i - a[1], i), o(a[2] - r, innerWidth - r), o(a[3] - i, innerHeight - i)) * 1.1);
+    const c = [...document.body.children].filter(
+      (e) =>
+        e !== document.querySelector('[data-pv]') &&
+        !e.matches('main,.grain,.cursor,.boot,.grid-overlay,.pv-fly') &&
+        getComputedStyle(e).position === 'fixed',
+    );
+    const l = c.flatMap((e) => (e.matches('.topbar') ? [...e.children] : [e]));
+    // la barre du haut garde son flou pendant le fondu : une opacité sur son parent le couperait d'un coup
+    if (!$('#cam-css')) {
+      document.head.insertAdjacentHTML(
+        'beforeend',
+        '<style id="cam-css">.topbar.cam:before{opacity:var(--cam,1)!important;transition:none!important}</style>',
+      );
+    }
+    cam = { m: e, max: s, bar: $('.topbar'), ui: l.map((e) => [e, e.getAttribute('style')]), css: e.getAttribute('style') };
+    l.forEach((e) => (e.style.transition = 'none'));
+    cam.bar?.classList.add('cam');
+    e.style.transformOrigin = `${r - t.left}px ${i - t.top}px`;
+    e.style.willChange = 'transform';
+    camZ(n.z);
+  };
+  const camZ = (e) => {
+    if (cam) {
+      cam.m.style.transform = `scale(${Math.min(e, cam.max)})`;
+    }
+  };
+  const camUi = (e) => {
+    if (cam) {
+      cam.ui.forEach(([t]) => (t.style.opacity = e));
+      cam.bar?.style.setProperty('--cam', e);
+    }
+  };
+  const camOff = () => {
+    if (cam) {
+      [[cam.m, cam.css], ...cam.ui].forEach(([e, t]) => (t === null ? e.removeAttribute('style') : e.setAttribute('style', t)));
+      cam.bar?.classList.remove('cam');
+      cam.bar?.style.removeProperty('--cam');
+      cam = null;
+    }
+  };
+  const zoomer = (e, t, { dur = 2.3, back = false } = {}) => {
+    const i = zoom.etat;
+    const a = { v: +back };
+    e.to(
+      a,
+      {
+        v: +!back,
+        duration: dur,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          i.z = Math.exp(Math.log(i.zMax) * a.v);
+          camZ(i.z);
+        },
+      },
+      t,
+    ).to(
+      i,
+      {
+        keyframes: back ? { bulge: [0, 0.12, 0, 0], ca: [0, 24, 4, 0] } : { bulge: [0, 0, 0.12, 0], ca: [0, 4, 24, 0] },
+        duration: dur,
+        ease: 'none',
+      },
+      t,
+    );
+    return t + dur;
+  };
+  const retenirVideo = (e) => {
+    const t = medias[e.id];
+    const n = t?.video;
+    if (!n) {
+      return () => {};
+    }
+    n.pause();
+    let r = true;
+    const i = () => r && fiche === e && zoom.reglerPage((t) => dessinerFiche(t, racine, imageDe(e)));
+    if (n.readyState < 2) {
+      if (!t.poster.complete || !t.poster.naturalWidth) {
+        t.poster.addEventListener('load', i, { once: true });
+      }
+      n.addEventListener('loadeddata', i, { once: true });
+    }
+    return () => {
+      r = false;
+      if (fiche === e) {
+        n.play().catch(() => {});
+      }
+    };
+  };
+  const peindreSource = (e, t) => (n) => {
+    if (!e) {
+      return;
+    }
+    const r = t || { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    n.drawImage(e, r.left, r.top, r.width, r.height);
+  };
+  const ouvrirPixels = (e) => {
+    const t = sources[fiche.group]?.();
+    const n = origine?.getBoundingClientRect?.();
+    toutMontrer();
+    defile.style.opacity = '0';
+    fond.style.transition = 'none';
+    preparerZoom(peindreSource(t, n), (e) => dessinerFiche(e, racine, imageDe(fiche)));
+    toileZoom.style.opacity = 0;
+    camOn();
+    const a = { v: 1 };
+    const i = retenirVideo(fiche);
+    const r = zoomer(e, 0.02);
+    e.fromTo(toileZoom, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none' }, 0)
+      .to(a, { v: 0, duration: 0.3, ease: 'none', onUpdate: () => camUi(a.v) }, 0)
+      .add(() => {
+        camOff();
+        fond.style.setProperty('--p', '1');
+        defile.style.opacity = '';
+      }, r - 0.12)
+      .add(i, r)
+      .to(toileZoom, { opacity: 0, duration: 0.3, ease: 'power1.inOut' }, r)
+      .add(() => {
+        montrerZoom(false);
+        occupe = false;
+      }, r + 0.3);
+    entrer(e, r - 0.25, { head: false });
+  };
+  const fermerPixels = (t) => {
+    // on repart de là où on en est dans la fiche : pas de remontée
+    medias[fiche.id]?.video?.pause();
+    const n = sources[fiche.group]?.();
+    const r = origine?.getBoundingClientRect?.();
+    preparerZoom(peindreSource(n, r), (e) => dessinerFiche(e, racine, imageDe(fiche), true), true);
+    toileZoom.style.opacity = 0;
+    camOn();
+    camUi(0);
+    t.to(boutonFermer, { opacity: 0, duration: 0.2 }, 0)
+      .fromTo(toileZoom, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0)
+      .add(() => {
+        fond.style.transition = 'none';
+        fond.style.setProperty('--p', '0');
+        defile.style.opacity = '0';
+      }, 0.22);
+    const i = zoomer(t, 0.2, { dur: 1.9, back: true });
+    const a = { v: 0 };
+    t.to(toileZoom, { opacity: 0, duration: 0.35, ease: 'none' }, i).to(a, { v: 1, duration: 0.35, ease: 'none', onUpdate: () => camUi(a.v) }, i);
+  };
+  // Parcours : la peinture de la vignette s'agrandit jusqu'à devenir le bandeau de la fiche, et y retourne à la fermeture.
+  // On anime l'image entière (échelle, position, cadre) : elle part exactement de la vignette et finit exactement sur le bandeau.
+  let imgTl = null;
+  const imgVol = document.createElement('div');
+  const imgPeint = new Image();
+  const imgLigne = (e) => $(`#parcours [data-open="${e.id}"]`);
+  const imgPrend = (e) => {
+    origine ||= imgLigne(e);
+    imgPeint.src = tex(e.tex);
+  };
+  const imgTrajet = () => {
+    const e = origine && $('.tl__thumb', origine);
+    const n = media.getBoundingClientRect();
+    if (!e?.offsetWidth || !imgPeint.naturalWidth || n.bottom < 0 || n.top > innerHeight) {
+      return null;
+    }
+    const r = getComputedStyle(e).transform;
+    const i = new DOMMatrixReadOnly(r === 'none' ? undefined : r);
+    const a = Math.hypot(i.a, i.b);
+    const o = e.getBoundingClientRect();
+    const [s, c] = [imgPeint.naturalWidth, imgPeint.naturalHeight];
+    const u = Math.max(n.width / s, n.height / c);
+    const d = s * u;
+    const f = c * u;
+    const p = (Math.max(e.offsetWidth / s, e.offsetHeight / c) * a) / u;
+    const m = n.left + n.width / 2;
+    const g = n.top + n.height / 2;
+    const _ = (e, t, n) => `inset(${(f - t) / 2}px ${(d - e) / 2}px ${(f - t) / 2}px ${(d - e) / 2}px round ${n}px)`;
+    Object.assign(imgVol.style, { width: `${d}px`, height: `${f}px`, left: `${m - d / 2}px`, top: `${g - f / 2}px` });
+    return {
+      vignette: e,
+      petit: {
+        x: o.left + o.width / 2 - m,
+        y: o.top + o.height / 2 - g,
+        rotation: (Math.atan2(i.b, i.a) * 180) / Math.PI,
+        scale: p,
+        clipPath: _((e.offsetWidth * a) / p, (e.offsetHeight * a) / p, (a * 16) / p),
+      },
+      grand: { x: 0, y: 0, rotation: 0, scale: 1, clipPath: _(n.width, n.height, 0) },
+      haut: g - f / 2,
+      echelle: p,
+      defile: imgDefile(),
+    };
+  };
+  // si on défile pendant le mouvement, l'arrivée défile avec : l'image se pose là où est vraiment le bandeau
+  const imgDefile = () => defile.scrollTop;
+  const imgSuit = (t) => {
+    if (!t) {
+      return;
+    }
+    const n = t.echelle === 1 ? 1 : (gsap.getProperty(imgVol, 'scaleX') - t.echelle) / (1 - t.echelle);
+    imgVol.style.top = `${t.haut + (t.defile - imgDefile()) * Math.min(1, Math.max(0, n))}px`;
+  };
+  const imgRange = () => {
+    imgVol.style.display = 'none';
+    fond.style.opacity = '';
+    media.style.visibility = '';
+    $$('.tl__thumb').forEach((e) => (e.style.visibility = ''));
+    imgTl = null;
+  };
+  const imgOuvre = (t) => {
+    imgTl = t;
+    t.pause(0);
+    Promise.race([imgPeint.decode().catch(() => {}), new Promise((e) => setTimeout(e, 400))]).then(() => {
+      if (imgTl === t) {
+        imgMonte(t);
+        t.play();
+      }
+    });
+  };
+  const imgMonte = (t) => {
+    const r = medias[fiche.id].it;
+    const a = imgTrajet();
+    const i = a ? 0 : 0.1;
+    if (a) {
+      t.eventCallback('onUpdate', () => imgSuit(a));
+    }
+    gsap.killTweensOf(r);
+    r.reveal = 1;
+    if (r.pret) {
+      images.dessiner(r);
+    }
+    r.quandPrete(() => (r.reveal = 1));
+    fond.style.transition = 'none';
+    fond.style.setProperty('--p', '1');
+    gsap.set(media, { opacity: 1, clipPath: 'none' });
+    t.fromTo(fond, { opacity: 0 }, { opacity: 1, duration: 0.42, ease: 'power1.out' }, 0);
+    if (a) {
+      media.style.visibility = 'hidden';
+      imgVol.style.display = 'block';
+      t.fromTo(imgVol, a.petit, { ...a.grand, duration: 0.8, ease: 'power3.inOut' }, 0)
+        .fromTo(imgVol, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'none' }, 0)
+        .set(a.vignette, { visibility: 'hidden' }, 0.09)
+        // la peinture ne s'efface que lorsque le vrai bandeau est dessiné dessous
+        .add(() => {
+          if (!t.reversed()) {
+            r.quandPrete(() => {
+              if (fiche && medias[fiche.id].it === r && imgTl === t && !t.reversed()) {
+                images.dessiner(r);
+                media.style.visibility = '';
+                imgVol.style.display = 'none';
+              }
+            });
+          }
+        }, 0.82);
+    } else {
+      t.fromTo(media, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.12);
+    }
+    t.fromTo(
+      $$('.pv__title .ch', racine),
+      { yPercent: 115, opacity: 1 },
+      { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.014 },
+      0.34 + i,
+    )
+      .fromTo(
+        $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: 'expo.out', stagger: 0.035 },
+        0.42 + i,
+      )
+      .fromTo(
+        $$('.pv__body > *, .pv__next', racine),
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 },
+        0.5 + i,
+      )
+      .fromTo(boutonFermer, { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power1.out' }, 0.44 + i)
+      .add(() => {
+        if (!t.reversed()) {
+          occupe = false;
+          r.quandPrete(() => {
+            if (imgTl === t && !t.reversed()) {
+              imgRange();
+            }
+          });
+        }
+      });
+  };
+  const imgFerme = (n) => {
+    // la fiche cache la page : si l'étape n'est plus à l'écran (étape suivante, lien direct), on s'y place d'abord
+    const r = origine?.getBoundingClientRect();
+    if (r && (r.bottom < 90 || r.top > innerHeight - 90)) {
+      lenis.scrollTo(origine, { immediate: true, force: true, offset: -(innerHeight - r.height) / 2 });
+    }
+    const i = imgTrajet();
+    if (i) {
+      n.eventCallback('onUpdate', () => imgSuit(i));
+    }
+    fond.style.transition = 'none';
+    n.to($$('.pv__head > *, .pv__body, .pv__next', racine).concat(boutonFermer), { opacity: 0, duration: 0.18, ease: 'none' }, 0);
+    if (i) {
+      media.style.visibility = 'hidden';
+      i.vignette.style.visibility = 'hidden';
+      imgVol.style.display = 'block';
+      gsap.set(imgVol, { opacity: 1 });
+      n.fromTo(imgVol, i.grand, { ...i.petit, duration: 0.64, ease: 'power3.inOut' }, 0)
+        .set(i.vignette, { visibility: 'visible' }, 0.6)
+        .to(imgVol, { opacity: 0, duration: 0.08, ease: 'none' }, 0.64);
+    } else {
+      n.to(media, { opacity: 0, duration: 0.25, ease: 'none' }, 0);
+    }
+    n.fromTo(fond, { opacity: 1 }, { opacity: 0, duration: 0.38, ease: 'power1.inOut' }, i ? 0.2 : 0.08).add(() => {
+      gsap.set($$('.pv__head > *, .pv__body', racine), { clearProps: 'opacity' });
+      fond.style.setProperty('--p', '0');
+      imgRange();
+    });
+  };
+  let dossier = null;
+  const calqueVol = document.createElement('div');
+  imgVol.className = 'pv-vol';
+  imgVol.setAttribute('aria-hidden', 'true');
+  imgPeint.alt = '';
+  imgVol.appendChild(imgPeint);
+  racine.appendChild(imgVol);
+  calqueVol.className = 'pv-fly';
+  document.body.appendChild(calqueVol);
+  const SORTIE_PAPIER = -0.6;
+  const enDegres = (e) => (e * 180) / Math.PI;
+  const lireTransform = (e) => {
+    const t = getComputedStyle(e).transform;
+    const n = new DOMMatrixReadOnly(t === 'none' ? undefined : t);
+    return { x: n.m41, y: n.m42, rotation: enDegres(Math.atan2(n.m12, n.m11)), rotationX: enDegres(Math.atan2(n.m23, n.m22)), scale: 1 };
+  };
+  const morceaux = (e) => ({
+    inner: $('.folder__in', e),
+    front: $('.folder__front', e),
+    edge: $('.folder__edge', e),
+    paper: $('.folder__paper', e),
+    tex: $('.folder__tex', e),
+  });
+  const arriveeDossier = (e) => {
+    const t = Math.min((innerWidth * 0.46) / e.width, (innerHeight * 0.58) / e.height);
+    return { k: t, dx: innerWidth / 2 - (e.left + e.width / 2), dy: innerHeight / 2 - (e.top + e.height / 2) + e.height * t * 0.08 };
+  };
+  const decoupe = { p: 1, r: null, rad: 0 };
+  const decouper = () => {
+    const { r: e, rad: t } = decoupe;
+    if (!e) {
+      return;
+    }
+    const n = 1 - decoupe.p;
+    racine.style.clipPath = `inset(${(e.top * n).toFixed(2)}px ${((innerWidth - e.right) * n).toFixed(2)}px ${((innerHeight - e.bottom) * n).toFixed(2)}px ${(e.left * n).toFixed(2)}px round ${(t * n).toFixed(2)}px)`;
+  };
+  const clonerPapier = (e) => {
+    const t = document.createElement('div');
+    t.className = 'pv-paper';
+    t.setAttribute('aria-hidden', 'true');
+    const n = e.cloneNode(true);
+    n.className = 'folder__paper pv-paper__card';
+    n.removeAttribute('style');
+    t.append(n);
+    return {
+      wrap: t,
+      card: n,
+      fit() {
+        const r = e.getBoundingClientRect();
+        const i = r.width / e.offsetWidth;
+        Object.assign(n.style, {
+          width: `${e.offsetWidth}px`,
+          height: `${e.offsetHeight}px`,
+          transform: `translate(${r.left}px, ${r.top}px) scale(${i})`,
+        });
+        decoupe.r = r;
+        decoupe.rad = i * 12;
+        document.body.appendChild(t);
+      },
+    };
+  };
+  const decoller = (t) => {
+    const n = t.getBoundingClientRect();
+    const { inner: r, front: i, edge: a, paper: o, tex: s } = morceaux(t);
+    const c = [r, i, a, o, s];
+    const l = c.map(lireTransform);
+    const u = document.createElement('div');
+    u.className = 'folder-holder';
+    u.style.height = `${n.height}px`;
+    dossier = {
+      f: t,
+      holder: u,
+      r: n,
+      css: t.getAttribute('style') || '',
+      tilt: parseFloat(getComputedStyle(t).getPropertyValue('--tilt')) || 0,
+      G: clonerPapier(o),
+    };
+    t.classList.add('is-flying');
+    c.forEach((t, n) => gsap.set(t, l[n]));
+    t.parentNode.insertBefore(u, t);
+    calqueVol.appendChild(t);
+    Object.assign(t.style, { position: 'fixed', left: `${n.left}px`, top: `${n.top}px`, width: `${n.width}px`, height: `${n.height}px`, margin: 0 });
+    gsap.set(t, { x: 0, y: 0, scale: 1, rotationX: 0, opacity: 1, transformPerspective: 1400, transformOrigin: '50% 50%' });
+    return dossier;
+  };
+  const reposer = () => {
+    if (!dossier) {
+      return;
+    }
+    const { f: t, holder: n, css: r } = dossier;
+    const { inner: i, front: a, edge: o, paper: s, tex: c } = morceaux(t);
+    n.replaceWith(t);
+    t.classList.remove('is-flying');
+    gsap.set([i, a, o, s, c], { clearProps: 'transform,visibility' });
+    gsap.set(t, { clearProps: 'all' });
+    t.setAttribute('style', r);
+    dossier.G.wrap.remove();
+    dossier = null;
+  };
+  const ouvrirDossier = (t) => {
+    const { f: n, r, G: i } = decoller(origine);
+    const { inner: a, front: c, edge: l, paper: u, tex: d } = morceaux(n);
+    calqueVol.classList.add('on');
+    const { k: f, dx: p, dy: m } = arriveeDossier(r);
+    const h = u.offsetHeight;
+    t.to(calqueVol, { '--dim': 1, duration: 0.45, ease: 'power2.out' }, 0)
+      .to(n, { x: p, y: m, scale: f, duration: 0.62, ease: 'expo.inOut' }, 0)
+      .to(n, { rotationX: 8, duration: 0.32, ease: 'power2.out' }, 0)
+      .to(n, { rotationX: 0, duration: 0.45, ease: 'power2.inOut' }, 0.32)
+      .to(a, { rotation: 0, y: 0, duration: 0.62, ease: 'expo.inOut' }, 0)
+      .to([c, l], { rotationX: -72, duration: 0.5, ease: 'power3.inOut' }, 0.3)
+      .to(d, { y: -14, rotation: 0, duration: 0.45, ease: 'power3.out' }, 0.34)
+      .to(u, { y: h * SORTIE_PAPIER, duration: 0.42, ease: 'power3.out' }, 0.48)
+      .add(() => {
+        i.fit();
+        fond.style.setProperty('--p', '1');
+        decoupe.p = 0;
+        decouper();
+        racine.style.zIndex = '146';
+      }, 0.9)
+      .set(u, { visibility: 'hidden' }, 0.9)
+      .to(i.card, { opacity: 0, duration: 0.22, ease: 'power1.out' }, 0.93)
+      .to(decoupe, { p: 1, duration: 0.7, ease: 'expo.inOut', onUpdate: decouper }, 0.92)
+      .to(n, { y: m + innerHeight * 0.25, opacity: 0, duration: 0.45, ease: 'power3.in' }, 0.95)
+      .add(() => {
+        racine.style.clipPath = '';
+        racine.style.zIndex = '';
+        i.wrap.remove();
+        calqueVol.classList.remove('on');
+        gsap.set(calqueVol, { '--dim': 0 });
+      }, 1.62);
+    entrer(t, 0.98);
+    t.add(() => {
+      occupe = false;
+    }, 1.7);
+  };
+  const fermerDossier = (t) => {
+    if (!dossier) {
+      return;
+    }
+    const { f: n, holder: r, r: i, G: a, tilt: s } = dossier;
+    const { inner: c, front: l, edge: d, paper: f, tex: p } = morceaux(n);
+    t.add(() => {
+      const { k: t, dx: r, dy: s } = arriveeDossier(i);
+      calqueVol.classList.add('on');
+      gsap.set(calqueVol, { '--dim': 1 });
+      gsap.set(n, { x: r, y: s, scale: t, rotationX: 0, opacity: 1 });
+      gsap.set(c, { rotation: 0, y: 0 });
+      gsap.set([l, d], { rotationX: -72 });
+      gsap.set(p, { y: -14, rotation: 0 });
+      gsap.set(f, { y: f.offsetHeight * SORTIE_PAPIER, visibility: 'hidden' });
+      gsap.set(a.card, { opacity: 0 });
+      a.fit();
+      racine.style.zIndex = '146';
+      decoupe.p = 1;
+      decouper();
+    }, 0)
+      .to(decoupe, { p: 0, duration: 0.6, ease: 'expo.inOut', onUpdate: decouper }, 0.02)
+      .to($$('.pv__head > *, .pv__body > *, .pv__next, .pv__media', racine), { opacity: 0, duration: 0.3, ease: 'power2.in', overwrite: 'auto' }, 0.1)
+      .to(boutonFermer, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0)
+      .to(a.card, { opacity: 1, duration: 0.18, ease: 'power1.in' }, 0.46)
+      .add(() => {
+        racine.style.clipPath = 'inset(50%)';
+      }, 0.64)
+      .set(f, { visibility: 'visible' }, 0.64)
+      .add(() => a.wrap.remove(), 0.66)
+      .to(f, { y: () => f.offsetHeight * 0.18, duration: 0.4, ease: 'power3.inOut' }, 0.66)
+      .to(p, { y: 0, duration: 0.4, ease: 'power3.inOut' }, 0.7)
+      .to([l, d], { rotationX: 0, duration: 0.42, ease: 'power3.inOut' }, 0.78)
+      .to(
+        n,
+        {
+          x: () => r.getBoundingClientRect().left - i.left,
+          y: () => r.getBoundingClientRect().top - i.top,
+          scale: 1,
+          duration: 0.62,
+          ease: 'expo.inOut',
+        },
+        1,
+      )
+      .to(n, { rotationX: 6, duration: 0.3, ease: 'power2.out' }, 1)
+      .to(n, { rotationX: 0, duration: 0.32, ease: 'power2.inOut' }, 1.3)
+      .to(c, { rotation: s, duration: 0.62, ease: 'expo.inOut' }, 1)
+      .to(calqueVol, { '--dim': 0, duration: 0.5, ease: 'power2.inOut' }, 1.05)
+      .add(() => {
+        reposer();
+        calqueVol.classList.remove('on');
+      }, 1.62);
+  };
+  const changerDossier = (e) => {
+    reposer();
+    const t = $(`[data-folder][data-open="${e.id}"]`);
+    if (t) {
+      decoller(t);
+    } else {
+      mode = 'title';
+    }
+  };
+  const ouvrir = (n, r = true, i = {}) => {
+    const a = FICHES.find((e) => e.id === n);
+    if (!a || occupe || !zoom) {
+      return;
+    }
+    if (a.group === 'passions' && fichePassion) {
+      fichePassion.ouvrir(n, r, !!i.instant);
+      return;
+    }
+    occupe = true;
+    fiche = a;
+    origine = i.el || null;
+    point = i.at || null;
+    mode = reduit ? 'reduced' : i.mode || MODES[a.group] || 'title';
+    if (i.instant && mode !== 'reduced') {
+      const e = mode === 'folder' && $(`[data-folder][data-open="${a.id}"]`);
+      if (e) {
+        lenis.scrollTo(e, { immediate: true, force: true, offset: -(innerHeight - e.offsetHeight) / 2 });
+        origine = e;
+      } else if (mode !== 'image') {
+        mode = 'title';
+      }
+    }
+    if (mode === 'folder' && !origine) {
+      mode = 'title';
+    }
+    if (mode === 'pixels' && !sources[a.group]) {
+      mode = 'title';
+    }
+    avantFocus = document.activeElement;
+    empile = r;
+    if (r) {
+      history.pushState({ pv: n }, '', `#${n}`);
+    }
+    if (mode === 'image') {
+      imgPrend(a);
+    }
+    lenis.stop();
+    surSource[a.group]?.open?.();
+    remplir(a);
+    montrerMedia(a);
+    cacherTout();
+    gsap.set(boutonFermer, { opacity: 0 });
+    fond.style.setProperty('--p', '0');
+    racine.classList.add('is-open');
+    racine.dataset.mode = mode;
+    racine.setAttribute('aria-hidden', 'false');
+    if (i.instant) {
+      if (mode === 'folder') {
+        decoller(origine);
+      }
+      fond.style.setProperty('--p', '1');
+      const t = gsap.timeline({ paused: true });
+      entrer(t, 0);
+      t.progress(1).kill();
+      occupe = false;
+      boutonFermer.focus({ preventScroll: true });
+      return;
+    }
+    const c = gsap.timeline({ onComplete: () => boutonFermer.focus({ preventScroll: true }) });
+    if (mode === 'reduced') {
+      c.add(() => fond.style.setProperty('--p', '1'));
+      entrer(c, 0);
+      c.add(() => {
+        occupe = false;
+      }, 0.1);
+    } else if (mode === 'pixels') {
+      ouvrirPixels(c);
+    } else if (mode === 'image') {
+      imgOuvre(c);
+    } else if (mode === 'folder') {
+      ouvrirDossier(c);
+    } else {
+      ouvrirTitre(c);
+    }
+  };
+  const fini = () => {
+    camOff();
+    montrerZoom(false);
+    racine.classList.remove('is-open');
+    racine.style.clipPath = '';
+    racine.style.zIndex = '';
+    defile.style.opacity = '';
+    fond.style.transition = '';
+    Object.values(medias).forEach((e) => {
+      e.wrap.classList.remove('on');
+      e.video?.pause();
+    });
+    racine.setAttribute('aria-hidden', 'true');
+    if (location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    surSource[fiche.group]?.close?.();
+    fiche = null;
+    occupe = false;
+    lenis.start();
+    avantFocus?.focus?.({ preventScroll: true });
+  };
+  const fermer = (t = true) => {
+    if (!fiche || (occupe && (!imgTl || !!imgTl.reversed()))) {
+      return;
+    }
+    occupe = true;
+    if (t && empile && history.state?.pv) {
+      empile = false;
+      history.back();
+      occupe = false;
+      return;
+    }
+    if (imgTl) {
+      imgTl
+        .eventCallback('onReverseComplete', () => {
+          imgRange();
+          fond.style.setProperty('--p', '0');
+          fini();
+        })
+        .timeScale(1.3)
+        .reverse();
+      return;
+    }
+    const n = gsap.timeline({ onComplete: fini });
+    if (mode !== 'pixels' && mode !== 'folder' && mode !== 'image') {
+      sortirTextes(n).to(boutonFermer, { opacity: 0, duration: 0.3 }, 0);
+    }
+    if (mode === 'reduced') {
+      n.add(() => fond.style.setProperty('--p', '0'));
+    } else if (mode === 'pixels') {
+      fermerPixels(n);
+    } else if (mode === 'image') {
+      imgFerme(n);
+    } else if (mode === 'folder') {
+      fermerDossier(n);
+    } else {
+      fermerTitre(n);
+    }
+  };
+  const glyphes = (e) => {
+    const t = [];
+    const n = document.createRange();
+    const r = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let e = r.nextNode(); e; e = r.nextNode()) {
+      [...e.textContent].reduce((r, i) => {
+        if (i.trim()) {
+          n.setStart(e, r);
+          n.setEnd(e, r + i.length);
+          t.push({ c: i, r: n.getBoundingClientRect() });
+        }
+        return r + i.length;
+      }, 0);
+    }
+    return t;
+  };
+  const volerTitre = (t) => {
+    const n = champ('next-title');
+    const r = getComputedStyle(n);
+    const i = document.createElement('div');
+    i.setAttribute('aria-hidden', 'true');
+    i.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1';
+    const a = glyphes(n).map(({ c, r: r_ }) => {
+      const n = document.createElement('span');
+      n.textContent = c;
+      n.style.cssText = `position:absolute;white-space:pre;transform-origin:0 0;will-change:transform;left:${r_.left}px;top:${r_.top}px;line-height:${r_.height}px;font-family:${r.fontFamily};font-size:${r.fontSize};font-weight:${r.fontWeight};font-stretch:${r.fontStretch};text-transform:${r.textTransform};color:${r.color}`;
+      i.appendChild(n);
+      return { s: n, r: r_ };
+    });
+    racine.appendChild(i);
+    n.style.visibility = 'hidden';
+    const s = gsap.timeline();
+    s.to(defile, { opacity: 0, duration: 0.35, ease: 'power2.out' }, 0)
+      .to(
+        a.map((e) => e.s),
+        { color: '#f4f6f8', duration: 0.35 },
+        0,
+      )
+      .add(() => {
+        fiche = t;
+        champ('title').style.visibility = 'hidden';
+        remplir(t);
+        montrerMedia(t);
+        cacherTout();
+        n.style.visibility = '';
+        defile.style.opacity = '';
+        surSource[t.group]?.swap?.(t);
+        const r = medias[t.id];
+        if (r.it) {
+          r.it.reveal = 1;
+        }
+        const s = champ('title');
+        const u = glyphes(s);
+        const d = $$('.ch', s);
+        const p = gsap.timeline();
+        const m = Math.min(0.022, 0.3 / a.length);
+        a.forEach(({ s, r: r_ }, n) => {
+          const r = u[n]?.r;
+          if (!r) {
+            p.to(s, { opacity: 0, duration: 0.3 }, 0);
+            return;
+          }
+          p.to(s, { x: r.left - r_.left, duration: 1, ease: 'expo.inOut' }, n * m).to(
+            s,
+            { y: r.top - r_.top, scale: r.height / r_.height, duration: 1, ease: 'power4.inOut' },
+            n * m,
+          );
+        });
+        const g = 1 + m * a.length;
+        gsap.set(d, { opacity: 1 });
+        p.add(() => {
+          s.style.visibility = '';
+        }, g)
+          .to(i, { opacity: 0, duration: 0.2 }, g)
+          .add(() => i.remove(), g + 0.2)
+          .fromTo(
+            media,
+            { opacity: 1, clipPath: 'inset(100% 0% 0% 0% round 0px)' },
+            { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.1, ease: 'expo.inOut' },
+            0.35,
+          )
+          .fromTo(
+            $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 },
+            0.8,
+          )
+          .add(() => brouiller(champ('n'), { duration: 0.6 }), 0.8)
+          .fromTo(
+            $$('.pv__body > *, .pv__next', racine),
+            { y: 40, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 },
+            1,
+          )
+          .add(() => {
+            occupe = false;
+          }, g + 0.2);
+      }, 0.36);
+  };
+  const bloquer = (e) => {
+    if (occupe && fiche) {
+      if (!imgTl) {
+        e.preventDefault();
+      }
+    }
+  };
+  const suivante = (t) => {
+    const n = FICHES.find((e) => e.id === t);
+    if (!n || occupe) {
+      return;
+    }
+    occupe = true;
+    history.replaceState({ pv: t }, '', `#${t}`);
+    if (mode === 'pixels' || mode === 'image') {
+      volerTitre(n);
+      if (mode === 'image') {
+        origine = null;
+        imgPrend(n);
+      }
+      return;
+    }
+    const r = gsap.timeline({
+      onComplete: () => {
+        fiche = n;
+        if (mode === 'folder') {
+          changerDossier(n);
+        }
+        remplir(n);
+        montrerMedia(n);
+        cacherTout();
+        zoom.preparerTitre(n, etiquette(n));
+        montrerZoom(true);
+        const t = gsap.timeline();
+        const r = plongerTitre(t, 0, { fromCovered: true });
+        entrer(t, r);
+        t.add(() => {
+          montrerZoom(false);
+          occupe = false;
+        }, r + 0.6);
+        surSource[n.group]?.swap?.(n);
+      },
+    });
+    sortirTextes(r);
+  };
+  ['wheel', 'touchmove'].forEach((e) => racine.addEventListener(e, bloquer, { passive: false }));
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-open]');
+    if (t && !racine.contains(t)) {
+      e.preventDefault();
+      ouvrir(t.dataset.open, true, { el: t });
+    }
+  });
+  champ('next').addEventListener('click', () => suivante(champ('next').dataset.next));
+  boutonFermer.addEventListener('click', () => fermer());
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fiche) {
+      fermer();
+    }
+  });
+  addEventListener('popstate', () => {
+    const e = location.hash.slice(1);
+    if (fiche && !FICHES.some((t) => t.id === e)) {
+      fermer(false);
+    } else if (!fiche && FICHES.some((t) => t.id === e)) {
+      ouvrir(e, false);
+    }
+  });
+  return {
+    ouvrir,
+    source(e, t, n = {}) {
+      sources[e] = t;
+      surSource[e] = n;
+    },
+    ouvrirDepuisAdresse() {
+      const e = location.hash.slice(1);
+      if (FICHES.some((t) => t.id === e)) {
+        history.replaceState({ pv: e }, '', `#${e}`);
+        ouvrir(e, false, { instant: true });
+      }
+    },
+  };
+}

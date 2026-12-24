@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alexandre Tricot — Développeur en alternance</title>
+  <meta name="description" content="Alexandre Tricot, développeur en alternance chez Valeo à Laval et étudiant en BUT Informatique à l'IUT de Laval : parcours, projets, compétences." />
+  <meta name="theme-color" content="#0a0b0e" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e2382a'/%3E%3C/svg%3E" />
+  <script>
+    // un rechargement repart toujours du tout début : le navigateur ne restaure ni la position, ni l'ancre
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    (function () {
+      var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (n && n.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      addEventListener('pagehide', function () { window.scrollTo(0, 0); });
+    })();
+  </script>
+  <!-- l'écran de chargement est stylé ici : le fond est posé dès la première peinture. La barre est
+       dessinée dans un worker (public/chargement.js), donc elle continue d'avancer pendant que la page se prépare -->
+  <link rel="preload" as="script" href="./chargement.js" />
+  <link rel="preload" as="image" type="image/webp" href="./tex/hero-fluide.webp" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin data-police-titre href="/src/polices/archivo-latin.woff2" />
+  <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;animation:.3s ease-out 1.2s forwards boot-vient;position:absolute;right:var(--m)}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);height:12px;top:calc(50% - 6px);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}.boot__barre i{transform-origin:0 50%;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="round-rim" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.250" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="round-rim-m" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.225" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="round-rim-l" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0.33 0.33 0 0" result="ng"/>
+      <feComposite in="ng" in2="d" operator="arithmetic" k1="0" k2="0.08" k3="1" k4="-0.04" result="dn0"/>
+      <feComponentTransfer in="dn0" result="dn"><feFuncR type="linear" slope="2" intercept="-1"/><feFuncG type="linear" slope="2" intercept="-1"/><feFuncB type="linear" slope="2" intercept="-1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="dn" operator="arithmetic" k1="0" k2="1" k3="0.275" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+  </svg>
+  <!-- ============ PRÉCHARGEMENT ============ -->
+  <div class="boot" aria-hidden="true">
+    <canvas class="boot__cv"></canvas>
+    <b class="boot__num">0,00%</b>
+    <div class="boot__barre"><i></i></div>
+  </div>
+  <script src="./chargement.js"></script>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__label mono"></span></div>
+
+  <!-- ============ RAIL DE NAVIGATION ============ -->
+  <nav class="rail glass" aria-label="Sections">
+    <div class="rail__corps"><div class="rail__liste" id="rail-liste">
+      <a class="rail__i" href="#hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.2h4.4V20"/></svg><span>Accueil</span></a>
+      <a class="rail__i" href="#concept"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.5-4 3.4-6.2 7.2-6.2s6.700 2.200 7.200 6.200"/></svg><span>Présentation</span></a>
+      <a class="rail__i" href="#parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="5.500" r="2.200"/><path d="M8.200 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.800"/></svg><span>Parcours</span></a>
+      <a class="rail__i" href="#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="13" rx="3"/><path d="M8.500 21h7"/><path class="plein" d="M10.300 8.300v5.400l4.500-2.700z"/></svg><span>Projets</span></a>
+      <a class="rail__i" href="#dossiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4.200l2 2.200H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Petits projets</span></a>
+      <a class="rail__i" href="#competences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.800 7.500-4.800 4.500 4.800 4.500M16.200 7.500l4.800 4.500-4.800 4.500M13.700 5l-3.400 14"/></svg><span>Compétences</span></a>
+      <a class="rail__i" href="#passions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.900c0 5.400-7.500 10-7.500 10z"/></svg><span>Passions</span></a>
+      <a class="rail__i" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Contact</span></a>
+    </div></div>
+    <button class="rail__menu" type="button" aria-expanded="false" aria-controls="rail-liste"><span class="rail__ici">Sections</span><span class="rail__fermer">Fermer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14.500 6-6 6 6"/></svg></button>
+  </nav>
+
+  <!-- ============ BARRE DU HAUT ============ -->
+  <header class="topbar">
+    <div class="topbar__id">
+      <span class="muted">Alexandre</span> <b>Tricot</b>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 11 5-3v8l-5-3"/></svg>
+    </div>
+    <div class="topbar__right mono">
+      <span class="topbar__clock"><i class="live"></i><span data-clock>Laval — 00:00:00</span></span>
+      <a class="chip chip--ghost" href="#contact">Me contacter</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 00 — HERO ============ -->
+    <section id="hero" class="hero" data-theme="dark">
+      <!-- la scène reste à l'écran pendant toute la plongée à travers le nom (voir src/hero/scene.js) -->
+      <div class="hero__stage">
+        <div class="hero__canvas"></div>
+        <noscript><div class="hero__fallback"></div></noscript>
+
+        <h1 class="hero__title" aria-label="Alexandre Tricot"><span class="hero__l" aria-hidden="true">ALEXANDRE</span><span class="hero__l hero__l--2" aria-hidden="true">TRICOT</span></h1>
+
+        <!-- le hero ne montre que lui : la lumière, le nom, et l'invitation à entrer -->
+        <div class="hero__corners mono">
+          <a href="#concept" class="scroll-cue"><span class="scroll-cue__track"><i></i></span>Entrer</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ 01 — PRÉSENTATION ============ -->
+    <section id="concept" class="sec concept" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">01</span>
+          <span class="eyebrow mono">Présentation</span>
+        </header>
+        <p class="manifesto" data-flip>Alexandre Tricot. Développeur en alternance chez Valeo, à Laval, et étudiant en troisième année de BUT Informatique à l'IUT de Laval.</p>
+        <div class="concept__pillars">
+          <article class="pillar">
+            <span class="mono pillar__n">Valeo · Laval</span>
+            <h3>Développeur en alternance</h3>
+            <p>Seul développeur d'une équipe de trois. Je reprends des applications métier qui tournent tous les jours et je conçois les nouvelles, du besoin à la mise en service.</p>
+          </article>
+          <article class="pillar">
+            <span class="mono pillar__n">2024 — 2027</span>
+            <h3>BUT Informatique</h3>
+            <p>Troisième année à l'IUT de Laval, en alternance. <span class="ph">[Parcours ou spécialité à compléter.]</span></p>
+          </article>
+          <article class="pillar">
+            <span class="mono pillar__n">Projet perso</span>
+            <h3>Deepvale</h3>
+            <p>Un monde sombre traversé de rais de lumière. <span class="ph">[Ce que c’est, avec quoi il est fait, où il en est.]</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 — PARCOURS ============ -->
+    <section id="parcours" class="sec parcours" data-theme="dark">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">02</span>
+          <h2 class="title">Mon<br /><span class="red">parcours</span></h2>
+        </header>
+        <ol class="tl" data-tl>
+          <li class="tl__rail" aria-hidden="true"><i class="tl__fill"></i><b class="tl__dot"></b></li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="valeo">
+              <span class="tl__date mono">2025 — 2027</span>
+              <span class="tl__main">
+                <span class="tl__title"><span class="tl__mv">Développeur chez Valeo</span></span>
+                <span class="tl__desc">En alternance, à Laval. Valeo est un équipementier automobile français&nbsp;: phares, capteurs, moteurs électriques.</span>
+              </span>
+              <span class="tl__cadre"><span class="tl__thumb glass-dark"><canvas data-tex="valeo-a0da78d9"></canvas></span></span>
+            </button>
+          </li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="but">
+              <span class="tl__date mono">2024 — 2027</span>
+              <span class="tl__main">
+                <span class="tl__title"><span class="tl__mv">BUT Informatique</span></span>
+                <span class="tl__desc">À l'IUT de Laval, en troisième année, en alternance.</span>
+              </span>
+              <span class="tl__cadre"><span class="tl__thumb glass-dark"><canvas data-tex="iut-a89ef942"></canvas></span></span>
+            </button>
+          </li>
+          <li class="tl__item">
+            <button class="tl__row" data-open="bac">
+              <span class="tl__date mono">2023</span>
+              <span class="tl__main">
+                <span class="tl__title"><span class="tl__mv">Baccalauréat</span></span>
+                <span class="tl__desc">Au lycée Réaumur, à Laval.</span>
+              </span>
+              <span class="tl__cadre"><span class="tl__thumb glass-dark"><canvas data-tex="reaumur-af154bdc"></canvas></span></span>
+            </button>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 03 — PROJETS : la bande-annonce sur le mur de gommettes ============ -->
+    <section id="projets" class="mur" data-theme="dark" data-env="dark" aria-label="Mes trois plus gros projets">
+      <div class="wrap mur__head">
+        <header class="sec__head">
+          <span class="idx mono">03</span>
+          <span class="eyebrow mono">Projets</span>
+          <h2 class="title">Trois gros <br /><span class="red">projets.</span></h2>
+          <p class="sec__lede">Trois jeux, montrés comme une bande-annonce. Choisis-en un, ou clique sur l'image pour ouvrir sa fiche.</p>
+        </header>
+      </div>
+      <div class="mur__screen">
+      <div class="mur__stage">
+        <canvas class="mur__cv" data-mur aria-hidden="true"></canvas>
+        <button class="mur__hit" type="button" data-mur-open aria-label="Ouvrir la fiche du projet affiché"></button>
+        <div class="mur__hud wrap">
+          <div class="mur__top">
+            <span class="mur__tc mono" aria-hidden="true"><em></em>REC <b data-mur-tc>00:00</b> / <span data-mur-len>00:36</span></span>
+          </div>
+          <div class="mur__cap" aria-live="polite">
+            <span class="mur__ci mono" data-mur-ci>01 — Jeu mobile · Android</span>
+            <p class="mur__name" data-mur-name>Shape Madness</p>
+            <p class="mur__sub" data-mur-sub></p>
+            <span class="mur__open mono" aria-hidden="true"><i></i>Cliquer pour entrer</span>
+          </div>
+          <div class="mur__chips" role="tablist" aria-label="Aller à un projet" data-mur-chips></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 — PETITS PROJETS ============ -->
+    <section id="dossiers" class="sec dossiers" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">04</span>
+          <span class="eyebrow mono">Petits projets</span>
+          <h2 class="title">Petits<br />projets.</h2>
+          <p class="sec__lede">L'alternance, l'IUT, ce site&nbsp;: des projets plus courts, rangés dans leurs dossiers. Au survol, la fiche dépasse&nbsp;; clique pour ouvrir le dossier.</p>
+        </header>
+        <div class="folders">
+          <article class="folder" data-folder data-open="agv" data-palette="braise" style="--tilt:-2deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-04</span><b>Appel d'AGV</b><span>Appeler un chariot autonome depuis son poste.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Appel d'AGV<em class="mono">Valeo · 2026</em></span>
+              <span class="key key--dark folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder" data-folder data-open="reprises" data-palette="ardoise" style="--tilt:1.5deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-05</span><b>Reprise d'applis</b><span>Reprendre des outils métier sans casser ce qui marche.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Reprises<em class="mono">Valeo · 2025</em></span>
+              <span class="key key--glass folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder folder--dark" data-folder data-open="portfolio" data-palette="nuit" style="--tilt:-1deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-06</span><b>Ce portfolio</b><span>Un mur de gommettes et des pixels qu’on traverse.</span></div>
+            <div class="folder__front">
+              <span class="folder__label">Ce portfolio<em class="mono">Perso · 2026</em></span>
+              <span class="key key--red folder__key"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+          <article class="folder" data-folder data-open="iut" data-palette="sang" style="--tilt:2deg">
+            <div class="folder__back"></div>
+            <canvas class="folder__tex"></canvas>
+            <div class="folder__paper"><span class="mono">P-07</span><b><span class="ph">[Projet universitaire]</span></b><span><span class="ph">[Une phrase qui résume le projet.]</span></span></div>
+            <div class="folder__front">
+              <span class="folder__label"><span class="ph">[Projet IUT]</span><em class="mono">IUT · <span class="ph">[Année]</span></em></span>
+              <span class="key key--dark folder__key"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            </div>
+            <svg class="folder__edge" aria-hidden="true"><path /></svg>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 — COMPÉTENCES ============ -->
+    <section id="competences" class="sec icones competences" data-theme="light">
+      <div class="wrap">
+        <header class="sec__head">
+          <span class="idx mono">05</span>
+          <span class="eyebrow mono">Compétences</span>
+          <h2 class="title">Ce que je sais <br /><span class="red">faire.</span></h2>
+          <p class="sec__lede">Clique sur un domaine pour l'ouvrir, puis sur une techno pour voir le projet où je m'en suis servi.</p>
+        </header>
+      </div>
+      <div class="cx" data-cx>
+        <div class="cx__scene">
+          <canvas class="cx__marbre" aria-hidden="true"></canvas>
+          <div class="wrap cx__cadre">
+            <ol class="cx__liste">
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">01</span>
+                <h3 class="cx__nom"><button type="button">Langages</button></h3>
+                <p class="cx__phrase">Java à l'IUT, C# et VB.NET chez Valeo, JavaScript et Kotlin pour mes jeux.</p>
+                <ul class="cx__sk">
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/java.svg" alt="" /></span><span class="cx__txt"><b>Java</b><em>BUT Informatique</em></span></div></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/csharp.svg" alt="" /></span><span class="cx__txt"><b>C#</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/vbnet.svg" alt="" /></span><span class="cx__txt"><b>VB.NET</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="deepvale" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/javascript.svg" alt="" /></span><span class="cx__txt"><b>JavaScript</b><em>Deepvale<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/kotlin.svg" alt="" /></span><span class="cx__txt"><b>Kotlin</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">02</span>
+                <h3 class="cx__nom"><button type="button">Bases de données</button></h3>
+                <p class="cx__phrase">Les données des applications internes de Valeo, utilisées tous les jours.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/oracle.svg" alt="" /></span><span class="cx__txt"><b>Oracle</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/access.svg" alt="" /></span><span class="cx__txt"><b>Access</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/sql.svg" alt="" /></span><span class="cx__txt"><b>SQL</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">03</span>
+                <h3 class="cx__nom"><button type="button">Applications</button></h3>
+                <p class="cx__phrase">Des outils métier sous Windows chez Valeo, un jeu sur Android.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="reprises" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/winforms.svg" alt="" /></span><span class="cx__txt"><b>WinForms</b><em>Reprise d'applis<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/dotnet.svg" alt="" /></span><span class="cx__txt"><b>.NET</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/android.svg" alt="" /></span><span class="cx__txt"><b>Android</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">04</span>
+                <h3 class="cx__nom"><button type="button">Web</button></h3>
+                <p class="cx__phrase">Deux jeux en 3D qui tournent dans le navigateur, et ce site.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="portfolio" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/html.svg" alt="" /></span><span class="cx__txt"><b>HTML</b><em>Ce portfolio<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="portfolio" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/css.svg" alt="" /></span><span class="cx__txt"><b>CSS</b><em>Ce portfolio<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="polyrush" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/javascript.svg" alt="" /></span><span class="cx__txt"><b>JavaScript</b><em>Poly Rush<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="deepvale" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/threejs.svg" alt="" /></span><span class="cx__txt"><b>three.js</b><em>Deepvale<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="polyrush" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/firebase-flamme.svg" alt="" /></span><span class="cx__txt"><b>Firebase</b><em>Poly Rush<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">05</span>
+                <h3 class="cx__nom"><button type="button">Outils</button></h3>
+                <p class="cx__phrase">Ce que j'ouvre tous les jours pour écrire, suivre et publier mon code.</p>
+                <ul class="cx__sk">
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/git.svg" alt="" /></span><span class="cx__txt"><b>Git</b><em>Versions</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/github.svg" alt="" /></span><span class="cx__txt"><b>GitHub</b><em>Dépôts</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/visualstudio.svg" alt="" /></span><span class="cx__txt"><b>Visual Studio</b><em>C#, VB.NET</em></span></div></li>
+                  <li><div class="cx__tech"><span class="cx__touche" aria-hidden="true"><img src="./icons/vscode.svg" alt="" /></span><span class="cx__txt"><b>VS Code</b><em>Web</em></span></div></li>
+                  <li><button type="button" class="cx__tech" data-projet="shape-madness" tabindex="-1"><span class="cx__touche" aria-hidden="true"><img src="./icons/android.svg" alt="" /></span><span class="cx__txt"><b>Android Studio</b><em>Shape Madness<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+              <li class="cx__ligne">
+                <span class="cx__n mono" aria-hidden="true">06</span>
+                <h3 class="cx__nom"><button type="button">Gestion de projet</button></h3>
+                <p class="cx__phrase">Seul développeur d'une équipe de trois : je mène une application du besoin à la mise en service.</p>
+                <ul class="cx__sk">
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg></span><span class="cx__txt"><b>Besoin</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg></span><span class="cx__txt"><b>Conception</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 8.6A2.2 2.2 0 0 0 6.700 21h10.600a2.200 2.200 0 0 0 1.900-3.400L14 9V3"/><path d="M7.500 15h9"/></svg></span><span class="cx__txt"><b>Test en atelier</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                  <li><button type="button" class="cx__tech" data-projet="agv" tabindex="-1"><span class="cx__touche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.500 7a8 8 0 1 0 11 0"/></svg></span><span class="cx__txt"><b>Mise en service</b><em>Appel d'AGV<i aria-hidden="true">↗</i></em></span></button></li>
+                </ul>
+                <span class="cx__plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 — PASSIONS : le carrousel ============ -->
+    <section id="passions" class="ecrans passions" data-theme="dark">
+      <div class="ecrans__pin">
+        <div class="wrap ecrans__head">
+          <span class="idx mono">06</span>
+          <span class="eyebrow mono">Passions</span>
+          <h2 class="ecrans__title">À côté <br /><span class="red">du code.</span></h2>
+          <div class="ecrans__cote">
+            <p class="ecrans__lede">Trois passions. Glisse pour passer de l'une à l'autre, clique sur l'image pour l'ouvrir.</p>
+            <div class="parcours__now" aria-hidden="true"><b data-pas-n>01</b><span class="mono">/ 03</span><em class="mono" data-pas-nom>Musique</em></div>
+          </div>
+        </div>
+        <div class="ecrans__stage" data-drag>
+          <div class="reel" data-reel>
+            <figure class="shot" data-shot data-open="musique" data-name="Musique">
+              <div class="shot__img"><canvas data-passion="music"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">01 — Ce qui tourne en codant</span><b>Musique</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+            <figure class="shot" data-shot data-open="jeux" data-name="Jeux vidéo">
+              <div class="shot__img"><canvas data-passion="games"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">02 — Y jouer, en faire</span><b>Jeux vidéo</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+            <figure class="shot" data-shot data-open="japon" data-name="Japon">
+              <div class="shot__img"><canvas data-passion="japan"></canvas></div>
+              <figcaption class="shot__cap"><span class="mono">03 — Ailleurs</span><b>Japon</b><span class="mono shot__go">Ouvrir <i>↗</i></span></figcaption>
+            </figure>
+          </div>
+        </div>
+        <nav class="pnav" aria-label="Passions" data-n="0">
+          <button type="button" class="pnav__f pnav__f--p" data-car="-1" disabled><span class="pnav__rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6.5 5.5 12l5.5 5.5"/></svg></span><span class="pnav__nom"></span></button>
+          <div class="pnav__pas"><button type="button" data-aller aria-label="Musique"><i></i></button><button type="button" data-aller aria-label="Jeux vidéo"><i></i></button><button type="button" data-aller aria-label="Japon"><i></i></button></div>
+          <button type="button" class="pnav__f pnav__f--s" data-car="1"><span class="pnav__rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span><span class="pnav__nom">Jeux vidéo</span></button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ 07 — CONTACT ============ -->
+    <section id="contact" class="sec contact" data-theme="dark">
+      <canvas class="contact__scene" data-contact-scene aria-hidden="true"></canvas>
+      <div class="wrap contact__wrap">
+        <header class="sec__head">
+          <span class="idx mono">07</span>
+        </header>
+        <div class="contact__tete">
+          <h2 class="contact__big">Contact<span class="red">.</span></h2>
+          <p class="contact__lede">Une alternance, un stage, une question&nbsp;: laisse-moi un mot ici, ou écris-moi directement.</p>
+        </div>
+        <div class="reach">
+          <div class="reach__info">
+            <button class="mail" type="button" data-copy="alexandre.tricot@exemple.fr">
+              <span class="mail__titre">E-mail</span>
+              <span class="mail__addr">alexandre.tricot@exemple.fr</span>
+              <span class="mail__state" data-copy-state aria-live="polite">Copier</span>
+            </button>
+            <!-- LinkedIn et CV : remplacer href="#contact" par la vraie adresse, « à venir » disparaît tout seul -->
+            <nav class="links" aria-label="Mes liens">
+              <a href="https://github.com/Taksy01" target="_blank" rel="noopener">GitHub <small>Taksy01</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="#contact">LinkedIn <small data-vide>à venir</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="#contact">CV <small data-vide>à venir</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </nav>
+          </div>
+          <form class="cform" data-form>
+            <h3 class="cform__titre">Envoie-moi un message</h3>
+            <fieldset class="cfield cfield--large sujet">
+              <legend>Sujet</legend>
+              <div class="sujet__choix">
+                <label><input type="radio" name="sujet" value="Alternance" checked /><span>Alternance</span></label>
+                <label><input type="radio" name="sujet" value="Stage" /><span>Stage</span></label>
+                <label><input type="radio" name="sujet" value="Projet" /><span>Projet</span></label>
+                <label><input type="radio" name="sujet" value="Question" /><span>Question</span></label>
+              </div>
+            </fieldset>
+            <label class="cfield"><span>Nom</span><input name="nom" type="text" autocomplete="name" required placeholder="Ton nom" /></label>
+            <label class="cfield"><span>E-mail</span><input name="email" type="email" autocomplete="email" required placeholder="nom@domaine.fr" /></label>
+            <label class="cfield cfield--large"><span>Message</span><textarea name="message" rows="4" required placeholder="Dis-moi tout…"></textarea></label>
+            <div class="cform__foot">
+              <button class="btn btn--red" type="submit"><span>Envoyer le message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button>
+              <span class="cform__note" data-note aria-live="polite">Ouvre ta messagerie, rien n'est stocké.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- le ballon quand il passe devant la page, et la zone où on l'attrape -->
+      <canvas class="contact__devant" data-contact-devant aria-hidden="true"></canvas>
+      <div class="contact__ballon" data-ballon data-cursor="Attrape-le" aria-hidden="true"></div>
+      <footer class="foot">
+        <div class="foot__bar mono">
+          <span>© 2026 Alexandre Tricot</span>
+          <a href="#hero" data-top>Haut de page ↑</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+
+  <!-- ============ FICHE PROJET (s'ouvre par-dessus la page) ============ -->
+  <div class="pv" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pv-title" data-pv>
+    <div class="pv__bg"></div>
+    <canvas class="pv__zoom" aria-hidden="true"></canvas>
+    <div class="pv__scroll" data-lenis-prevent>
+      <header class="pv__head wrap">
+        <p class="pv__kicker mono"><span data-pv-n>01 / 04</span> · <span data-pv-kind></span></p>
+        <h2 class="pv__title" id="pv-title" data-pv-title></h2>
+        <p class="pv__pitch" data-pv-pitch></p>
+        <dl class="pv__meta" data-pv-meta></dl>
+      </header>
+      <div class="pv__media" data-pv-media></div>
+      <div class="pv__body wrap">
+        <p class="pv__intro" data-pv-intro></p>
+        <div class="pv__cols">
+          <div class="pv__text" data-pv-body></div>
+          <ul class="pv__points" data-pv-points></ul>
+        </div>
+        <figure class="pv__fig">
+          <div class="pv__flow" data-pv-flow></div>
+          <figcaption class="mono" data-pv-figcap></figcaption>
+        </figure>
+        <p class="pv__extra" data-pv-extra></p>
+      </div>
+      <button class="pv__next" data-pv-next>
+        <span class="mono">Projet suivant</span>
+        <b data-pv-next-title></b>
+        <canvas class="pv__next-led" aria-hidden="true"></canvas>
+      </button>
+    </div>
+    <button class="pv__close mono" data-pv-close aria-label="Fermer la fiche projet"><span>Fermer</span><kbd>Échap</kbd><i></i></button>
+  </div>
+
+  <!-- ============ FICHE D'UNE PASSION ============ -->
+  <div class="fp" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="fp-titre">
+    <div class="fp__avant" data-fp-avant></div>
+    <i class="fp__voile" data-fp-voile></i>
+    <div class="fp__defile" data-fp-defile data-lenis-prevent tabindex="-1">
+      <div class="fp__scene" data-fp-scene>
+        <canvas data-fp-fond aria-hidden="true"></canvas>
+        <h2 class="fp__titre" id="fp-titre" data-fp-titre></h2>
+        <div class="fp__legendes" data-fp-legendes aria-hidden="true"></div>
+        <div class="wrap fp__bas" data-fp-bas><p class="mono fp__n" data-fp-n></p><p class="fp__pitch" data-fp-pitch></p><button type="button" class="mono fp__hint" data-fp-suite>Défiler<svg viewBox="0 0 12 16" width="12" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5"/></svg></button></div>
+      </div>
+    </div>
+    <button class="pv__close mono" data-fp-close aria-label="Fermer la fiche"><span>Fermer</span><kbd>Échap</kbd><i></i></button>
+  </div>
+
+
+</body>
+</html>
