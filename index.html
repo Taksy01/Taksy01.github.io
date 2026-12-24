@@ -22,14 +22,15 @@
   <link rel="preload" as="script" href="./assets/chargement-6997df79.js" />
   <link rel="preload" as="image" type="image/webp" href="./tex/hero-fluide.webp" />
   <style>:is(html:has(.boot),body:has(.boot)){overflow:hidden}body:has(.boot:not(.is-ouvert)) .grain{display:none}.boot{--m:max(20px,7%);z-index:300;color:#e6e9ed;contain:strict;background:#040405;position:fixed;inset:0;overflow:hidden}.boot.is-ouvert{background:0 0}.boot__cv{width:100%;height:100%;display:block;position:absolute;inset:0}.boot__num,.boot__barre{opacity:0;animation:.3s ease-out 1.2s forwards boot-vient;position:absolute;right:var(--m)}.boot.is-pixels :is(.boot__num,.boot__barre){display:none}.boot__num{letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:Archivo Variable,Archivo,Arial Black,sans-serif;font-size:clamp(20px,2.1vw,30px);font-weight:900;font-stretch:125%;line-height:1;bottom:calc(50% + 20px)}.boot__barre{left:var(--m);height:12px;top:calc(50% - 6px);background:radial-gradient(circle,#4a4a4d 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}.boot__barre i{transform-origin:0 50%;background:#e6e9ed;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:block;position:absolute;inset:0;transform:scaleX(0)}.boot.is-simple :is(.boot__num,.boot__barre){opacity:1;animation:none}.boot.is-simple .boot__cv{display:none}@keyframes boot-vient{to{opacity:1}}</style>
-  <script type="module" crossorigin src="./assets/index-02479c64.js"></script>
+  <script type="module" crossorigin src="./assets/index-1967e825.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-D30Px46D.css">
-  <link rel="stylesheet" crossorigin href="./assets/transitions-84fc451d.css">
+  <link rel="stylesheet" crossorigin href="./assets/transitions-7fbcabfa.css">
   <link rel="stylesheet" crossorigin href="./assets/competences-6415e793.css">
   <link rel="stylesheet" crossorigin href="./assets/passions-3d72b909.css">
   <link rel="stylesheet" crossorigin href="./assets/titres-c68baa71.css">
   <link rel="stylesheet" crossorigin href="./assets/contact-8bc99abe.css">
   <link rel="stylesheet" crossorigin href="./assets/fiches-db603286.css">
+  <link rel="stylesheet" crossorigin href="./assets/navigation-a1acfeb6.css">
 </head>
 <body>
   <!-- arête bombée, métal mat : coins nets, seule l'arête côté lumière s'éclaircit (aucune ombre) -->
@@ -79,17 +80,17 @@
 
   <!-- ============ RAIL DE NAVIGATION ============ -->
   <nav class="rail glass" aria-label="Sections">
-    <a href="#hero" class="rail__home" aria-label="Accueil">
-      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5M7.5 13h3M7.5 16.2h6"/></svg>
-    </a>
-    <span class="rail__ind"></span>
-    <a href="#concept" data-tip="Présentation"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.4"/><path d="M12 8.6v5.6l-3 6M12 14.2l3 6M8 11.5l4-1.5 4 1.5"/></svg></a>
-    <a href="#parcours" data-tip="Parcours"><svg viewBox="0 0 24 24"><path d="M3 19C9 19 9 5 21 5"/><circle cx="21" cy="5" r="1.6"/></svg></a>
-    <a href="#projets" data-tip="Projets"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="3.5"/><path d="M8 21h8M12 18v3"/></svg></a>
-    <a href="#dossiers" data-tip="Petits projets"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
-    <a href="#competences" data-tip="Compétences"><svg viewBox="0 0 24 24"><g class="dots"><circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/></g></svg></a>
-    <a href="#passions" data-tip="Passions"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg></a>
-    <a href="#contact" data-tip="Contact"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+    <div class="rail__corps"><div class="rail__liste" id="rail-liste">
+      <a class="rail__i" href="#hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.2h4.4V20"/></svg><span>Accueil</span></a>
+      <a class="rail__i" href="#concept"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.5-4 3.4-6.2 7.2-6.2s6.700 2.200 7.200 6.200"/></svg><span>Présentation</span></a>
+      <a class="rail__i" href="#parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="5.500" r="2.200"/><path d="M8.200 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.800"/></svg><span>Parcours</span></a>
+      <a class="rail__i" href="#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="13" rx="3"/><path d="M8.500 21h7"/><path class="plein" d="M10.300 8.300v5.400l4.500-2.700z"/></svg><span>Projets</span></a>
+      <a class="rail__i" href="#dossiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4.200l2 2.200H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Petits projets</span></a>
+      <a class="rail__i" href="#competences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.800 7.500-4.800 4.500 4.800 4.500M16.200 7.500l4.800 4.500-4.800 4.500M13.700 5l-3.400 14"/></svg><span>Compétences</span></a>
+      <a class="rail__i" href="#passions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.900c0 5.400-7.500 10-7.500 10z"/></svg><span>Passions</span></a>
+      <a class="rail__i" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Contact</span></a>
+    </div></div>
+    <button class="rail__menu" type="button" aria-expanded="false" aria-controls="rail-liste"><span class="rail__ici">Sections</span><span class="rail__fermer">Fermer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14.500 6-6 6 6"/></svg></button>
   </nav>
 
   <!-- ============ BARRE DU HAUT ============ -->
