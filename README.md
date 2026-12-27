@@ -23,7 +23,7 @@ Branches du dépôt : `source` contient ce projet, `main` contient le site en li
 | `src/navigation/` | la barre de gauche et l'écran noir entre deux sections |
 | `src/effets/` | titres, curseur, halos, textures, moteur des peintures |
 | `src/styles/` | une feuille par partie, dans l'ordre de `index.css` |
-| `public/` | copié tel quel : images, vidéos, icônes, écran de chargement |
+| `public/` | copié tel quel : images, vidéos, icônes, captures des projets (`captures/`), écran de chargement |
 
 ## La qualité (`src/coeur/qualite.js`)
 

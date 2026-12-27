@@ -26,12 +26,12 @@ const MATIERES = { rouge: 0, bleu: 1, acier: 2, lumiere: 3, eclipse: 4, points: 
 const elan = (t) => (t * t) / (t * t + (1 - t) ** 3);
 
 
-export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () => innerHeight, reduit = false }) {
+export function creerCompetences({ section, lenis, images, hauteur = () => innerHeight, reduit = false }) {
   const cx = section.querySelector('[data-cx]'), scene = cx.querySelector('.cx__scene'), liste = cx.querySelector('.cx__liste');
   const cv = cx.querySelector('.cx__marbre'), R = REGLAGES;
   const lignes = [...cx.querySelectorAll('.cx__ligne')].map((el) => ({
-    el, n: el.querySelector('.cx__n'), nom: el.querySelector('.cx__nom'), phrase: el.querySelector('.cx__phrase'), plus: el.querySelector('.cx__plus'),
-    tech: [...el.querySelectorAll('.cx__sk > li')].map((li) => ({ li, bt: li.firstElementChild, im: li.querySelector('img') })),
+    el, n: el.querySelector('.cx__n'), nom: el.querySelector('.cx__nom'), plus: el.querySelector('.cx__plus'),
+    tech: [...el.querySelectorAll('.cx__sk > li')].map((li) => ({ li, im: li.querySelector('img') })),
   }));
   const N = lignes.length, fin = document.createElement('i');
   fin.className = 'cx__fin'; liste.append(fin);
@@ -56,7 +56,6 @@ export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () 
       l.el.classList.toggle('is-ouverte', o);
       l.nom.firstElementChild.setAttribute('aria-expanded', o);
       if (o) delete l.el.dataset.cursor; else l.el.dataset.cursor = 'Ouvrir';
-      l.tech.forEach(({ bt }) => { if (bt.tagName === 'BUTTON') bt.tabIndex = o ? 0 : -1; });
       if (G) l.el.style.height = `${o ? G.o : i < 0 ? G.F : G.f}px`;
     });
   };
@@ -77,17 +76,23 @@ export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () 
     l.el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && av >= 1 && i !== actif && survol !== i) { survol = i; sale = true; } }, { passive: true });
     l.el.addEventListener('pointerleave', () => { if (survol === i) { survol = -1; sale = true; } });
     l.el.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-projet]');
-      if (i !== actif) choisir(i);
-      else if (t) ouvrir(t.dataset.projet, t);
-      else if (e.target.closest('.cx__nom, .cx__plus')) choisir(i);
+      if (i !== actif || e.target.closest('.cx__nom, .cx__plus')) choisir(i);
     });
   });
 
+  // la plus large des technos, pour une police de 1 px : de quoi savoir d'avance combien il en tient par rangée
+  const large = Math.max(...lignes.flatMap((l) => l.tech.map(({ li }) => { li.style.fontSize = '100px'; return li.offsetWidth / 100; }))), nMax = Math.max(...lignes.map((l) => l.tech.length));
+  const margeDe = (L, mob) => (mob ? 0 : borne(L * 0.055, 48, 84)), padDe = (o, mob) => (mob ? [22, 24] : [Math.max(26, o * 0.1), Math.max(32, o * 0.115)]);
+  // ce qu'il faut à une ligne ouverte pour que rien ne se touche : le titre, un vrai blanc, puis une ou deux rangées de technos
+  function besoin(o, L, mob) {
+    const t = mob ? 38 : borne(o * 0.145, 46, 74), cols = borne(Math.floor((L - margeDe(L, mob)) / ((large * t) / 2.3 + 10)), 2, 5), [haut, bas] = padDe(o, mob);
+    return haut + Math.min(mob ? 46 : o * 0.24, 128) + (mob ? 30 : Math.max(36, o * 0.1)) + t + (Math.ceil(nMax / cols) - 1) * (t + (mob ? 16 : 22)) + bas;
+  }
   // la place occupée ne dépend que de la fenêtre : elle est fixée avant que la page calcule ses positions
   function gabarit() {
     const v = hauteur() || innerHeight, W = scene.clientWidth, mob = W <= 760, zone = Math.max(520, v - (mob ? 156 : 104));
-    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 56, 100), o = Math.min(zone - f * (N - 1), mob ? 440 : 640), y0 = mob ? 40 : 56;
+    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 56, 100), y0 = mob ? 40 : 56;
+    let o = Math.min(zone - f * (N - 1), mob ? 330 : 440); while (o < besoin(o, liste.clientWidth, mob)) o += 6;      // une fenêtre basse n'écrase plus la ligne ouverte
     scene.style.height = `${Math.round(y0 + f * (N - 1) + o + 24)}px`;
     return { v, W, mob, f, o, y0 };
   }
@@ -101,7 +106,7 @@ export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () 
   function mesurer(v) {
     haut = hautDansPage(cx);
     const { W, mob, f, o, y0 } = gabarit(), H = scene.offsetHeight;
-    const L = liste.clientWidth, marge = mob ? 0 : borne(L * 0.055, 48, 84), pp = mob ? 26 : 54;      // pp : la place du +
+    const L = liste.clientWidth, marge = margeDe(L, mob), pp = mob ? 26 : 54;      // pp : la place du +
     // tailles naturelles
     lignes.forEach((l) => { l.nom.style.fontSize = '100px'; });
     const em = lignes.map((l) => l.nom.offsetWidth / 100), emMax = Math.max(...em);
@@ -127,11 +132,9 @@ export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () 
     if (!noms) lignes.forEach((l, i) => { fs0 = Math.min(fs0, (L - marge - 12 - pp - largeur(l, false)) / em[i]); });
     const fs1 = Math.min(mob ? 46 : o * 0.24, (mob ? L - 40 : 0.86 * (L - marge)) / emMax, 128);
     const pasY = t + (mob ? 16 : 22), dispo = L - marge;
-    const padH = mob ? 20 : o * 0.1, padB = mob ? 22 : o * 0.115;
+    const [padH, padB] = padDe(o, mob);
     lignes.forEach((l) => {
       l.nom.style.fontSize = `${fs1}px`;
-      l.phrase.style.width = mob ? `${L}px` : '';
-      l.phrase.style.fontSize = mob ? '' : `${borne(o * 0.045, 15, 22).toFixed(1)}px`;
       // une seule rangée tant qu'elle tient, sur la même grille de cinq colonnes
       const col = Math.max(...l.tech.map((k) => k.L)) + 10, cols = borne(Math.floor(dispo / col), 2, 5), pasX = dispo / cols, rangs = Math.ceil(l.tech.length / cols);
       let x = L - pp - largeur(l, noms);
@@ -178,17 +181,12 @@ export function creerCompetences({ section, lenis, images, ouvrir, hauteur = () 
       l.n.style.transform = `translate(0, ${mel(fr / 2 - 9, G.padH + G.fs1 * 0.12, a).toFixed(2)}px)`;
       l.n.style.color = te > 0.5 ? '#ff8f76' : '';
       l.plus.style.transform = `translate(${(G.L - (G.mob ? 16 : 32)).toFixed(1)}px, ${(mel(fr / 2, G.padH + G.fs1 * 0.46, a) - (G.mob ? 8 : 16)).toFixed(1)}px)`;
-      const q = doux((w[i] - 0.62) / 0.36);
-      l.phrase.style.opacity = q.toFixed(3);
-      l.phrase.style.visibility = q > 0.002 ? 'visible' : 'hidden';
-      l.phrase.style.transform = `translate(${G.marge}px, ${(G.padH + G.fs1 * 1.2 + (1 - q) * 18).toFixed(2)}px)`;
       const n = l.tech.length;
       l.tech.forEach((k, j) => {
         const b = doux(w[i] * 1.45 - (j / Math.max(1, n - 1)) * 0.45), sc = mel(G.s0 * g, 1, b);
         const kx = mel(G.droite - (G.droite - k.x0) * g, k.x1, b ** 2), ky = mel((fr - k.H * G.s0 * g) / 2, h - G.o + k.y1, 1 - (1 - b) ** 1.8);      // ils descendent d'abord, puis vont à leur place : jamais sur le titre
         k.t = [kx, y + ky, sc];
         k.li.style.transform = `translate(${kx.toFixed(2)}px, ${ky.toFixed(2)}px) scale(${sc.toFixed(4)})`;
-        k.li.style.setProperty('--o', borne((b - 0.7) / 0.3).toFixed(3));
         k.li.style.setProperty('--nom', G.noms ? 1 : borne((b - 0.35) / 0.4).toFixed(3));
       });
       // la fente

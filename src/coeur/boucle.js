@@ -5,7 +5,9 @@ import { battre } from './qualite.js';
 
 export function lancerBoucle(pieces) {
   pieces = pieces.filter(Boolean); let v = innerHeight, t = 0;
-  const maj = (dt) => { const y = scrollY; for (const p of pieces) p.maj(y, v, t, dt); };
+  // la position telle que le navigateur l'affiche, calée sur un pixel de l'écran : sinon ce qui est épinglé tremble d'un demi-pixel (Windows à 125 %)
+  const position = () => { const k = devicePixelRatio || 1; return Math.round(scrollY * k) / k; };
+  const maj = (dt) => { const y = position(); for (const p of pieces) p.maj(y, v, t, dt); };
   const mesurer = () => { v = hauteurEcran(); for (const p of pieces) p.mesurer(v); maj(0); };
   ScrollTrigger.addEventListener('refreshInit', () => pieces.forEach((p) => p.lacher()));
   ScrollTrigger.addEventListener('refresh', mesurer);

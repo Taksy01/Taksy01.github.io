@@ -1,10 +1,11 @@
-// Le texte de Présentation : des pastilles qui pivotent du blanc à l'encre, puis se resserrent en lettres nettes.
+// Le texte de Présentation : des pastilles qui pivotent du blanc à l'encre, puis se rejoignent en lettres nettes.
 export const FS_MANIFESTE = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uMask;           // R : encre, G : encre rouge, B : abords des lettres (flous)
 uniform vec2 uSize;                // taille du canvas (px)
-uniform float uK, uPad, uP, uT;    // px par px CSS, marge autour du texte, pas des pastilles, temps (s)
+uniform float uK, uP, uT;          // px par px CSS, pas des pastilles, temps (s)
+uniform vec2 uPad;                 // marge autour du texte (px CSS)
 uniform float uLine0, uLineH, uStag, uWidth, uSweep;
 uniform vec3 uInk, uHot;
 const mat2 R = mat2(0.7071, -0.7071, 0.7071, 0.7071);
@@ -60,12 +61,10 @@ void main(){
   float vy = (P.y - uLine0 - (lineP + 0.55) * uLineH) / (0.5 * uLineH);   // 0 au milieu de la ligne
   float halo = exp(-df * df / 0.02) * exp(-vy * vy * 3.0) * clamp(texture(uMask, uv).b * 2.2, 0.0, 1.0);
   col *= mix(vec3(1.0), vec3(1.0, 0.86, 0.7), halo * 0.42);
-  // mise au point : les pastilles fondent en lettres floues qui se resserrent jusqu'au texte net
-  float res = smoothstep(0.0, 0.45, s - 0.58);
-  vec4 gm = textureLod(uMask, uv, (1.0 - res) * 2.6);
-  float gv = max(gm.r, gm.g);
-  float gw = mix(0.32, max(fwidth(gv) * 0.75, 0.015), res);
-  float gcov = smoothstep(0.5 - gw, 0.5 + gw, gv);
-  vec3 gcol = mix(vec3(1.0), mix(uInk, uHot, step(gm.r, gm.g)), gcov);
+  // mise au point : l'encre remplit les vides entre les pastilles, qui restent noires. La lettre ne s'éclaircit
+  // jamais en route (un flou à cet endroit donnait un clignotement)
+  float res = smoothstep(0.0, 0.5, s - 0.42);
+  vec4 gm = textureLod(uMask, uv, 0.0);
+  vec3 gcol = mix(vec3(1.0), mix(uInk, uHot, step(gm.r, gm.g)), clamp(max(gm.r, gm.g), 0.0, 1.0));
   o = vec4(mix(col, gcol, res), 1.0);
 }`;

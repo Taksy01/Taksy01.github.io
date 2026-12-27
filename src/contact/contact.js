@@ -102,7 +102,7 @@ export function creerContact({ section, reduit = false }) {
   let cote = 1, frappe = 0;
   form?.addEventListener('input', () => { const n = performance.now(); if (n - frappe < 70 || reduit) return; frappe = n; cote = -cote; impact(ballon.x + cote * (1.3 + Math.random() * 1.8), DIST - 0.6 - Math.random() * 2.2, 0.16, -0.10); });
   copie?.addEventListener('click', () => enfoncer(6));
-  form?.addEventListener('submit', () => { enfoncer(13); if (note) { const avant = note.textContent; note.textContent = "Ta messagerie s'ouvre, le message est prêt."; setTimeout(() => { note.textContent = avant; }, 7000); } });
+  form?.addEventListener('submit', () => { enfoncer(13); if (note) { const avant = note.textContent; note.textContent = "Votre messagerie s'ouvre, le message est prêt."; setTimeout(() => { note.textContent = avant; }, 7000); } });
   cv.addEventListener('webglcontextlost', () => { perdu = true; devant.style.display = 'none'; section.querySelector('.contact__lumiere')?.remove(); secours(); });
 
   // ------------------------------------------------ le dessin

@@ -45,7 +45,7 @@ function animerTextes() {
 export function creerEffetsPage({ debut }) {
   ScrollTrigger.create({ start: 80, end: 'max', onToggle: (e) => document.body.classList.toggle('scrolled', e.isActive) });
   if (!reduit) creerFuites();
-  for (const titre of $$('[data-theme="dark"] .title, .ecrans__title, .contact__big')) if (!titre.closest('.mur')) gsap.to(creerHalo(titre), { v: 0.6, duration: 1.6, ease: 'power2.out', delay: 0.6, scrollTrigger: { trigger: titre, start: 'top 75%' } });
+  for (const titre of $$('section[data-theme="dark"] .title, .ecrans__title, .contact__big')) if (!titre.closest('.mur')) gsap.to(creerHalo(titre), { v: 0.6, duration: 1.6, ease: 'power2.out', delay: 0.6, scrollTrigger: { trigger: titre, start: 'top 75%' } });
   // les sections loin de l'écran : leurs animations CSS sont en pause
   const guet = new IntersectionObserver((l) => l.forEach((e) => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '200px 0px' }); for (const s of $$('main > section, .foot')) guet.observe(s);
   creerVitesse(debut); creerFondus(); animerTextes();

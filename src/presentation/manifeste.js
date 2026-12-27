@@ -20,7 +20,7 @@ export function creerManifeste(el) {
     .join(' ');
   el.classList.add('flip');
   const mots = [...el.querySelectorAll('.w')];
-  const poser = () => el.classList.add('is-set');
+  const poser = () => el.classList.add('is-set');                       // sans WebGL : le vrai texte s'affiche
   const cv = document.createElement('canvas');
   cv.className = 'flip__cv';
   cv.setAttribute('aria-hidden', 'true');
@@ -54,7 +54,13 @@ export function creerManifeste(el) {
     cle = h;
     const g = Math.round((c + s * 2) * o);
     const _ = Math.round((m + s * 2) * o);
-    Object.assign(cv.style, { left: `${-s}px`, top: `${-s}px`, width: `${c + s * 2}px`, height: `${m + s * 2}px` });
+    // le canvas tombe pile sur les pixels de l'écran (dx, dy : le petit reste) : le texte y est aussi net que du vrai texte
+    const boite = el.getBoundingClientRect();
+    const partie = el.closest('section').getBoundingClientRect();
+    const reste = (x) => (Math.round(x * o) - x * o) / o;
+    const dx = reste(boite.left);
+    const dy = reste(boite.top - partie.top);
+    Object.assign(cv.style, { left: `${dx - s}px`, top: `${dy - s}px`, width: `${g / o}px`, height: `${_ / o}px` });
     cv.width = g;
     cv.height = _;
     toile.width = g;
@@ -81,9 +87,10 @@ export function creerManifeste(el) {
     const D = (e) => {
       ctx.filter = e ? `blur(${(C * 1.6 * o).toFixed(1)}px)` : 'none';
       for (const t of mots) {
-        const n = t.offsetTop * o + x * ((t.offsetHeight * o) / (x + S));
+        const r = t.getBoundingClientRect();
+        const n = Math.round((r.top - boite.top - dy + s) * o + x * ((r.height * o) / (x + S)));
         ctx.fillStyle = e ? '#00f' : t.classList.contains('is-hot') ? '#0f0' : '#f00';
-        ctx.fillText(t.textContent, (t.offsetLeft + s) * o, n + s * o);
+        ctx.fillText(t.textContent, (r.left - boite.left - dx + s) * o, n);
       }
     };
     ctx.clearRect(0, 0, g, _);
@@ -110,14 +117,14 @@ export function creerManifeste(el) {
       W: g,
       H: _,
       k: o,
-      pad: s,
+      pad: [s - dx, s - dy],
       P: C,
       line0: w[0] - O * 0.15,
       lineH: O,
       stag: k,
       width: Math.max(1, E),
       sweep: A,
-      end: (w.length - 1) * k + A + 0.09 + 0.58 + 0.45 + 0.05,
+      end: (w.length - 1) * k + A + 0.09 + 0.42 + 0.5 + 0.05,
     };
   };
   const dessiner = (e) => {
@@ -128,7 +135,7 @@ export function creerManifeste(el) {
     gl.uniform1i(u.uMask, 0);
     gl.uniform2f(u.uSize, mesures.W, mesures.H);
     gl.uniform1f(u.uK, mesures.k);
-    gl.uniform1f(u.uPad, mesures.pad);
+    gl.uniform2f(u.uPad, ...mesures.pad);
     gl.uniform1f(u.uP, mesures.P);
     gl.uniform1f(u.uT, e);
     gl.uniform1f(u.uLine0, mesures.line0);
@@ -137,20 +144,28 @@ export function creerManifeste(el) {
     gl.uniform1f(u.uWidth, mesures.width);
     gl.uniform1f(u.uSweep, mesures.sweep);
     gl.uniform3f(u.uInk, 0.047, 0.051, 0.067);
-    gl.uniform3f(u.uHot, 0.886, 0.22, 0.165);
+    gl.uniform3f(u.uHot, 1, 0.251, 0.18);                             // les mêmes encres que .manifesto .w
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   let etat = 'idle';
   let avance = -1;
   let debut = 0;
+  // la fenêtre change de taille : le texte est redessiné là où il en était. Le contexte est perdu : le vrai texte prend le relais
+  new ResizeObserver(() => {
+    if (etat === 'idle' || (etat === 'run' && avance < 0)) return;
+    mesurer();
+    dessiner(etat === 'done' ? mesures.end : avance * mesures.end);
+  }).observe(el);
+  cv.addEventListener('webglcontextlost', () => {
+    cv.remove();
+    poser();
+  });
   const tourner = (e) => {
     const t = (e - debut) / 1000;
     dessiner(t);
     if (t < mesures.end) {
       requestAnimationFrame(tourner);
     } else {
-      poser();
-      cv.style.opacity = '0';
       etat = 'done';
     }
   };
@@ -179,31 +194,15 @@ export function creerManifeste(el) {
       avance = t;
       if (t <= 0) {
         etat = 'idle';
-        el.classList.remove('is-set');
-        cv.style.transition = 'none';
-        cv.style.opacity = '0';
-        return;
-      }
-      if (t >= 1) {
-        etat = 'done';
-        poser();
-        if (n > 0 && n < 1) {
-          dessiner(mesures.end);
-        }
-        cv.style.transition = '';
         cv.style.opacity = '0';
         return;
       }
       if (!mesures || n <= 0 || n >= 1) {
         mesurer();
       }
-      etat = 'run';
+      etat = t < 1 ? 'run' : 'done';
       dessiner(t * mesures.end);
-      if (n <= 0 || n >= 1) {
-        el.classList.remove('is-set');
-        cv.style.transition = 'none';
-        cv.style.opacity = '1';
-      }
+      cv.style.opacity = '1';
     },
   };
 }

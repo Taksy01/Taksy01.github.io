@@ -265,7 +265,7 @@ kbd {
 .muted {
   color: var(--slate-5);
 }
-[data-theme="dark"] .muted,
+section[data-theme="dark"] .muted,
 .hero .muted {
   color: var(--slate-3);
   opacity: 0.75;
@@ -529,31 +529,6 @@ body.on-light .topbar:before {
   gap: 16px;
   display: flex;
 }
-.topbar__clock {
-  font-variant-numeric: tabular-nums;
-  align-items: center;
-  gap: 8px;
-  display: inline-flex;
-}
-.live {
-  background: var(--red);
-  border-radius: 50%;
-  width: 6px;
-  height: 6px;
-  animation: 1.8s infinite live;
-  box-shadow: 0 0 #e2382a99;
-}
-@keyframes live {
-  0% {
-    box-shadow: 0 0 #e2382a8c;
-  }
-  70% {
-    box-shadow: 0 0 0 7px #e2382a00;
-  }
-  to {
-    box-shadow: 0 0 #e2382a00;
-  }
-}
 body.on-light .topbar {
   color: var(--ink);
 }
@@ -727,7 +702,7 @@ body.on-light .topbar .muted {
   max-width: 40ch;
   margin: 0;
 }
-[data-theme="dark"] .sec__head .sec__lede {
+section[data-theme="dark"] .sec__head .sec__lede {
   color: var(--slate-3);
 }
 .title {
@@ -754,63 +729,14 @@ body.on-light .topbar .muted {
 .manifesto {
   font-family: var(--f-display);
   letter-spacing: -0.025em;
-  margin: 0 0 var(--s9);
+  margin: 0;
   max-width: 19em;
   font-size: clamp(30px, 4.5vw, 80px);
   font-weight: 640;
   font-stretch: 112.5%;
   line-height: 1.06;
+  text-wrap: pretty;
   position: relative;
-}
-.manifesto .w {
-  color: #0a0b0e24;
-  transition: color 0.2s;
-}
-.concept__pillars {
-  border-top: 1px solid var(--line-l);
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  display: grid;
-}
-.pillar {
-  padding: var(--s6) var(--s5) 0 0;
-  position: relative;
-}
-.pillar:before {
-  content: "";
-  background: var(--ink);
-  width: 0;
-  height: 1px;
-  transition: width 1.2s var(--ease-out);
-  position: absolute;
-  top: -1px;
-  left: 0;
-}
-.pillar.in:before {
-  width: 100%;
-}
-.pillar__n {
-  background: var(--ink);
-  width: 28px;
-  height: 28px;
-  color: var(--white);
-  margin-bottom: var(--s5);
-  border-radius: 8px;
-  place-items: center;
-  display: inline-grid;
-}
-.pillar h3 {
-  font-family: var(--f-display);
-  letter-spacing: -0.01em;
-  margin: 0 0 var(--s3);
-  font-size: 24px;
-  font-weight: 750;
-  font-stretch: 112%;
-}
-.pillar p {
-  color: var(--slate-7);
-  max-width: 36ch;
-  margin: 0;
 }
 .couleur {
   overflow: hidden;
@@ -924,19 +850,11 @@ body.on-light .topbar .muted {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   background: linear-gradient(#ffffffbf, #dce2e98c);
-  gap: 3px;
-  display: inline-flex;
   box-shadow:
     inset 0 1px #fff,
     inset 0 -1px #1c24301f,
     0 0 0 1px #1c24301f,
     0 12px 20px -8px #1c243059;
-}
-.key--glass i {
-  width: 8px;
-  height: 8px;
-  box-shadow: 0 0 0 1.6px var(--ink-3) inset;
-  border-radius: 3px;
 }
 .key--red {
   color: #fff;
@@ -1180,18 +1098,28 @@ body.on-light .topbar .muted {
   padding-top: 40px;
   display: grid;
 }
+/* --p : l'ouverture du dossier au survol, de 0 à 1. Un ressort la fait varier (dossiers.js) et tout le reste en découle : aucune
+   transition CSS ici, sinon un survol interrompu en plein mouvement changerait de vitesse d'un coup */
 .folder {
+  --p: 0;
   aspect-ratio: 1/0.86;
   cursor: pointer;
   color: var(--ink);
   position: relative;
 }
+.folder.is-flying {
+  --p: 0 !important; /* en vol, c'est fiches/projet.js qui place tout */
+}
 .folder__in {
-  transform: rotate(var(--tilt));
-  transition: transform 0.8s var(--ease-out);
-  perspective: 900px;
+  transform: translateY(calc(-8px * var(--p))) rotate(calc(var(--tilt) * (1 - var(--p))));
   position: absolute;
   inset: 0;
+}
+.folder.is-ouvert {
+  z-index: 1; /* sa pochette ouverte passe devant les voisins */
+}
+.folder:is(.is-ouvert, .is-flying) .folder__in {
+  perspective: 620px; /* jamais au repos : Chrome y couperait le flou de la pochette en deux sur un écran à 125 ou 150 % */
 }
 .folder__back {
   clip-path: var(--back-clip);
@@ -1208,20 +1136,16 @@ body.on-light .topbar .muted {
   width: 100%;
   height: 74%;
   clip-path: var(--back-clip);
-  transition: transform 0.8s var(--ease-out);
+  transform: translateY(calc(-10px * var(--p)));
   border-radius: 18px;
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
 }
-.folder:hover .folder__tex {
-  transform: translateY(-10px);
-}
 .folder__paper {
   height: 64%;
   color: var(--ink);
-  transition: transform 0.8s var(--ease-out);
   background: linear-gradient(#fff, #f2f4f7);
   border-radius: 12px;
   flex-direction: column;
@@ -1234,7 +1158,9 @@ body.on-light .topbar .muted {
   top: 16%;
   left: 9%;
   right: 9%;
-  transform: translateY(18%);
+  /* au repos on n'en voit que le bord, jamais le texte (reposFeuille, dans fiches/projet.js) ;
+     au survol elle monte juste assez pour qu'on lise tout son texte, quelle que soit la taille du dossier */
+  transform: translateY(calc(max(18%, 28% - 15px) * (1 - var(--p)) + (31% - 92px) * var(--p)));
   box-shadow:
     inset 0 1px #fff,
     0 10px 20px -12px #00000059;
@@ -1253,16 +1179,74 @@ body.on-light .topbar .muted {
 .folder__paper span:last-child {
   color: var(--slate-7);
 }
-.folder:hover .folder__paper {
-  transform: translateY(-22%);
+/* une feuille avec des images : trois petites photos cachées derrière elle. Au survol elles sortent l'une après l'autre,
+   de travers et un peu superposées, le bas encore pris derrière la feuille. Jamais de fondu : c'est la feuille qui les cache.
+   La feuille est dessinée par :before, pour que les photos passent dessous */
+.folder__paper--images {
+  background: none;
+  box-shadow: none;
+}
+.folder__paper--images:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#fff, #f2f4f7);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px #fff,
+    0 10px 20px -12px #00000059;
+}
+.folder__images {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+}
+.folder__images img {
+  position: absolute;
+  top: 0;
+  left: var(--g);
+  width: 43%;
+  height: auto;
+  border: 3px solid #fff;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px #1c243014,
+    0 5px 12px -4px #1c24308c;
+  /* --q : la même ouverture, avec un peu de retard d'une photo à l'autre, et un départ progressif */
+  --k: clamp(0, (var(--p) - var(--retard)) / (1 - var(--retard)), 1);
+  --q: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
+  transform: translate(calc(var(--x) * (1 - var(--q))), calc(14px * (1 - var(--q)) + var(--y) * var(--q))) rotate(calc(var(--r) * var(--q)));
+}
+.folder__images img:nth-child(1) {
+  --g: -1%;
+  --retard: 0.1;
+  --x: 12%;
+  --y: -74%;
+  --r: -10deg;
+}
+.folder__images img:nth-child(2) {
+  --g: 28%;
+  --retard: 0.18;
+  --x: 0%;
+  --y: -88%;
+  --r: 3deg;
+  z-index: 1;
+}
+.folder__images img:nth-child(3) {
+  --g: 58%;
+  --retard: 0.26;
+  --x: -12%;
+  --y: -72%;
+  --r: 11deg;
 }
 .folder__front {
   height: 66%;
   clip-path: var(--front-clip);
+  transform: rotateX(calc(-36deg * var(--p)));
   transform-origin: 50% 100%;
   -webkit-backdrop-filter: blur(16px) saturate(130%);
   backdrop-filter: blur(16px) saturate(130%);
-  transition: transform 0.8s var(--ease-out);
   background: linear-gradient(#ffffff8c, #f0f3f761);
   justify-content: space-between;
   align-items: flex-end;
@@ -1273,12 +1257,22 @@ body.on-light .topbar .muted {
   left: 0;
   right: 0;
 }
+/* la même pochette, pleine : dès que le dossier s'ouvre, elle recouvre le flou, que Chrome coupe en deux quand il est incliné
+   (--voile : pendant le vol, fiches/projet.js) */
+.folder__front:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#f1f4f7, #e4e9ef);
+  opacity: max(var(--voile, 0), min(1, var(--p) * 8));
+}
+.folder--dark .folder__front:before {
+  background: linear-gradient(#33363c, #15171b);
+}
 .folder--dark .folder__front {
   color: var(--white);
   background: linear-gradient(#14161bb3, #0a0b0ed1);
-}
-.folder:hover .folder__front {
-  transform: rotateX(-14deg);
 }
 .folder__label {
   flex-direction: column;
@@ -1306,17 +1300,14 @@ body.on-light .topbar .muted {
 }
 .folder__edge {
   pointer-events: none;
+  transform: rotateX(calc(-36deg * var(--p)));
   transform-origin: 50% 100%;
   width: 100%;
   height: 66%;
-  transition: transform 0.8s var(--ease-out);
   position: absolute;
   bottom: 0;
   left: 0;
   overflow: visible;
-}
-.folder:hover .folder__edge {
-  transform: rotateX(-14deg);
 }
 .folder__edge path {
   fill: none;
@@ -1331,19 +1322,14 @@ body.on-light .topbar .muted {
   z-index: -1;
   filter: blur(14px);
   height: 30px;
-  transition:
-    transform 0.8s var(--ease-out),
-    opacity 0.8s;
+  opacity: calc(1 - 0.3 * var(--p));
+  transform: scale(calc(1 - 0.08 * var(--p))) translateY(calc(8px * var(--p)));
   background: #1c243059;
   border-radius: 50%;
   position: absolute;
   bottom: -14px;
   left: 6%;
   right: 6%;
-}
-.folder:hover:after {
-  opacity: 0.7;
-  transform: scale(0.92) translateY(8px);
 }
 .ease {
   border-radius: var(--r-panel);
@@ -1524,9 +1510,6 @@ body.on-light .topbar .muted {
   .sec__head .sec__lede {
     margin-top: var(--s5);
   }
-  .concept__pillars {
-    grid-template-columns: 1fr;
-  }
   .folders {
     grid-template-columns: 1fr;
   }
@@ -1620,14 +1603,6 @@ body.on-light .topbar .muted {
   position: absolute;
   top: -225px;
   left: -165px;
-}
-.folder__in {
-  transform: perspective(900px) rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg)) rotate(var(--tilt));
-}
-.folder:hover .folder__in {
-  transform: perspective(900px) rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg)) translateY(-6px);
 }
 html {
   scrollbar-width: none;
@@ -1723,10 +1698,10 @@ html::-webkit-scrollbar {
 .contact__big .line-mask > span {
   text-shadow: none;
 }
-[data-theme="light"] .title {
+section[data-theme="light"] .title {
   color: var(--ink);
 }
-[data-theme="dark"] .title,
+section[data-theme="dark"] .title,
 .ecrans__title,
 .contact__big {
   color: #f4f6f8;
@@ -1736,12 +1711,9 @@ html::-webkit-scrollbar {
   color: var(--red);
   text-shadow: none;
 }
-[data-theme="dark"] .title .red,
+section[data-theme="dark"] .title .red,
 .contact__big .red {
   color: #ff4a36;
-}
-.manifesto .w.hot {
-  color: var(--red);
 }
 .panel {
   background: var(--pl-well-bg);
@@ -1904,33 +1876,22 @@ body.on-light .chip--ghost kbd {
     0 0 0 2px var(--red),
     0 22px 40px -18px #1c243080 !important;
 }
+/* Le texte affiché est celui que dessine le canvas (manifeste.js), du début à la fin : aucun échange, donc rien ne bouge
+   quand l'animation se termine. Le vrai texte est en dessous, transparent ; il ne se montre que sans WebGL (is-set). */
 .manifesto .w {
   color: var(--ink);
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image: var(--tx-dark, linear-gradient(var(--ink), var(--ink)));
-  opacity: 0.13;
-  background-size: 512px 512px;
-  transition: opacity 0.25s;
 }
 .manifesto .w.is-hot {
-  background-image: var(--tx-red, linear-gradient(var(--red), var(--red)));
+  color: var(--red);
 }
-.manifesto.flip .w {
-  opacity: 0;
-  transition: none;
-}
-.manifesto.flip.is-set .w {
-  opacity: 1;
-  transition: opacity 0.3s;
+.manifesto.flip:not(.is-set) .w {
+  color: transparent;
 }
 .flip__cv {
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: multiply;
   opacity: 0;
-  transition: opacity 0.3s;
   position: absolute;
 }
 @property --d {
@@ -1970,7 +1931,7 @@ body.on-light .chip--ghost kbd {
   opacity: 0.45;
   mix-blend-mode: screen;
 }
-[data-theme="light"] .leak {
+section[data-theme="light"] .leak {
   opacity: 0.42;
 }
 .bloom {
@@ -1985,19 +1946,6 @@ body.on-light .chip--ghost kbd {
 }
 .bloom-measure .bloom .line-mask > span {
   transform: none !important;
-}
-.live {
-  animation: none;
-  position: relative;
-  box-shadow: 0 0 6px #e2382acc;
-}
-.live:after {
-  content: "";
-  background: #e2382a8c;
-  border-radius: 50%;
-  animation: 1.8s ease-out infinite live-ring;
-  position: absolute;
-  inset: 0;
 }
 @keyframes live-ring {
   0% {
@@ -2110,7 +2058,7 @@ body.on-light .chip--ghost kbd {
 .shot__cap b {
   filter: url(#round-rim-m);
 }
-[data-theme="light"] .title .line-mask > span {
+section[data-theme="light"] .title .line-mask > span {
   filter: url(#round-rim-l);
 }
 .bloom__glow {
@@ -2277,37 +2225,6 @@ body.on-light .chip--ghost kbd {
 .mouvement > .wrap {
   z-index: 1;
   position: relative;
-}
-.pillar__n {
-  width: auto;
-  height: auto;
-  color: var(--slate-7);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: var(--s5);
-  background: 0 0;
-  border-radius: 0;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  font-size: 11px;
-  display: flex;
-}
-.pillar__n:before {
-  content: "";
-  background: var(--red);
-  border-radius: 50%;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  box-shadow: 0 0 0 3px #e11d2e24;
-}
-.pillar__n:after {
-  content: "";
-  background: var(--line-l, #0a0c1224);
-  flex: 1;
-  max-width: 48px;
-  height: 1px;
 }
 .parcours {
   position: relative;
@@ -2968,13 +2885,6 @@ body.in-hero .topbar:before {
 .folder.is-flying {
   z-index: 2;
 }
-.folder.is-flying .folder__in,
-.folder.is-flying .folder__front,
-.folder.is-flying .folder__edge,
-.folder.is-flying .folder__paper,
-.folder.is-flying .folder__tex {
-  transition: none !important;
-}
 .folder.is-flying:after {
   opacity: 0.9;
   filter: blur(22px);
@@ -3044,9 +2954,6 @@ body.in-hero .topbar:before {
     var(--speck-d, none) 0 0 / 256px 256px,
     var(--ink) !important;
 }
-.parcours__now {
-  display: none;
-}
 @media (width>=1100px) {
   #parcours > .wrap {
     grid-template-columns: auto minmax(0, 1fr);
@@ -3055,58 +2962,23 @@ body.in-hero .topbar:before {
     display: grid;
   }
   #parcours .sec__head {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: clamp(80px, 7.8vw, 114px) 1fr;
     gap: 0;
     margin: 0;
-    display: flex;
+    display: grid;
     position: sticky;
     top: 116px;
   }
-  #parcours .sec__head .idx,
   #parcours .sec__head .eyebrow {
-    display: inline-block;
+    grid-column: 2;
   }
   #parcours .sec__head .title {
+    grid-column: 1 / -1;
     margin: var(--s5) 0 var(--s5);
     font-size: clamp(56px, 6.2vw, 108px);
   }
   #parcours .sec__head .sec__lede {
     max-width: 34ch;
-  }
-  .parcours__now {
-    margin-top: var(--s7, 48px);
-    padding-top: var(--s5);
-    border-top: 1px solid var(--line-d);
-    grid-template-columns: auto 1fr;
-    align-items: end;
-    column-gap: 14px;
-    width: 100%;
-    display: grid;
-  }
-  .parcours__now b {
-    font-family: var(--f-display);
-    letter-spacing: -0.04em;
-    color: #0000;
-    -webkit-text-stroke: 1.5px #f4f6f88c;
-    grid-row: span 2;
-    font-size: clamp(88px, 9vw, 160px);
-    font-weight: 900;
-    font-stretch: 125%;
-    line-height: 0.8;
-  }
-  .parcours__now span {
-    color: var(--slate-3);
-    font-size: 12px;
-  }
-  .parcours__now em {
-    color: var(--red-hot);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    align-self: start;
-    padding-top: 6px;
-    font-size: 11px;
-    font-style: normal;
   }
   #parcours .tl {
     margin-top: 0;

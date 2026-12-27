@@ -45,13 +45,7 @@ main {
   pointer-events: none;
 }
 
-/* ---- présentation : le trait des colonnes suit le scroll */
-.concept--scroll .pillar:before {
-  width: 100%;
-  transform: scaleX(var(--trait, 0));
-  transform-origin: 0 0;
-  transition: none;
-}
+/* ---- présentation : un écran entier pour le texte */
 .hero--door + .concept--scroll {
   min-height: 100svh;
 }

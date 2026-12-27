@@ -250,3 +250,53 @@
     animation: none;
   }
 }
+
+/* les liens d'un projet : le site, le code */
+.pv__lien {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: var(--red-hot);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: color 0.25s;
+}
+.pv__lien + .pv__lien {
+  margin-left: 20px;
+}
+.pv__lien:hover {
+  color: var(--red-hot);
+}
+
+/* les captures d'un projet, dans sa fiche : la première en grand, les autres deux par deux */
+.pv__captures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin-top: var(--s9);
+}
+.pv__captures:empty {
+  display: none;
+}
+.pv__captures figure {
+  margin: 0;
+}
+.pv__captures figure:first-child {
+  grid-column: 1 / -1;
+}
+.pv__captures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px #c9d2dd1f;
+}
+.pv__captures figcaption {
+  margin-top: 12px;
+  color: var(--slate-3);
+  font-size: 15px;
+}
+@media (width<=760px) {
+  .pv__captures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

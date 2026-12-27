@@ -56,7 +56,7 @@ void main(){
 }`;
 export function creerAmbiance({ section, gl: contexte, reduit = false }) {
   const pin = section.querySelector('.ecrans__pin'), scene = section.querySelector('[data-drag]'), bande = section.querySelector('[data-reel]'), nav = section.querySelector('.pnav');
-  const num = section.querySelector('[data-pas-n]'), nom = section.querySelector('[data-pas-nom]'), images = [...section.querySelectorAll('[data-shot]')], traits = [...section.querySelectorAll('[data-aller]')];
+  const images = [...section.querySelectorAll('[data-shot]')], traits = [...section.querySelectorAll('[data-aller]')];
   const m = creerPasse(contexte, FS_AMBIANCE, 'ambiance');
   const cv = document.createElement('canvas'), c2 = cv.getContext('2d');
   cv.className = 'ambiance'; cv.setAttribute('aria-hidden', 'true'); pin.prepend(cv);
@@ -81,7 +81,7 @@ export function creerAmbiance({ section, gl: contexte, reduit = false }) {
       if (y + v < B || y > B + h) return;
       qualite.active();
       const a = +(nav.dataset.n || 0);
-      if (a !== n) { n = a; num.textContent = String(n + 1).padStart(2, '0'); nom.textContent = images[n].dataset.name; nom.style.color = ['#ff6a4e', '#74d3e6', '#ffb54d'][n]; }
+      n = a;
       attente += dt; t += reduit ? 0 : dt;
       if (attente < qualite.cadence / 34 || !m) return;                            // le fond n'a pas besoin de plus : le carrousel garde la priorité
       const e = 1 - Math.exp(-attente * 3.2), s = 1 - Math.exp(-attente * 8); attente = 0;

@@ -3,8 +3,14 @@ export const VS_PLEIN = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const TRIANGLE = new Float32Array([-1, -1, 3, -1, -1, 3]);          // un seul triangle couvre l'écran
 
+// Chrome ne garde que 16 contextes WebGL par onglet et coupe le plus ancien au-delà. La page en ouvre une dizaine : après un
+// rechargement, ceux de l'ancienne page comptent encore un moment. On les rend donc tout de suite en partant.
+const ouverts = new Set();
+addEventListener('pagehide', (e) => { if (!e.persisted) for (const gl of ouverts) gl.getExtension('WEBGL_lose_context')?.loseContext(); });
+
 // Rend { programme, u } ou null. « p » (la position) est toujours l'attribut 0.
 export function creerProgramme(gl, vs, fs, nom) {
+  ouverts.add(gl);
   const programme = gl.createProgram(), shaders = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, source]) => {
     const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(programme, s); return s;
   });

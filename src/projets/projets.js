@@ -21,7 +21,7 @@ export function monterProjets({ fiches }) {
     onProject(n) {
       onglets.forEach((b, i) => b.setAttribute('aria-selected', String(i === n))); const p = PROJETS[n];
       gsap.to(legende, { x: -24, opacity: 0, duration: 0.25, ease: 'power2.in', overwrite: true, onComplete() {
-        genre.textContent = `${deuxChiffres(n + 1)} — ${p.kind}`; nom.textContent = p.name; sous.textContent = p.sub;
+        genre.textContent = p.kind; nom.textContent = p.name; sous.textContent = p.sub;
         gsap.fromTo(legende, { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: 'expo.out' }); nom.__final = p.name; brouiller(nom, { duration: 0.7 });
       } });
     },

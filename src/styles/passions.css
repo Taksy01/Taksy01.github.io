@@ -291,17 +291,6 @@
   color: var(--slate-2);
   max-width: 36ch;
 }
-.passions .ecrans__cote .parcours__now {
-  display: grid;
-  margin-top: 18px;
-  padding-top: 18px;
-}
-.passions .ecrans__cote .parcours__now b {
-  font-size: clamp(56px, 5.4vw, 88px);
-}
-.passions .ecrans__cote .parcours__now em {
-  transition: color 0.5s;
-}
 @media (width<=1000px) {
   .passions .ecrans__cote {
     display: none;

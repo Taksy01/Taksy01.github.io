@@ -86,7 +86,6 @@
 }
 .cx__n,
 .cx__nom,
-.cx__phrase,
 .cx__sk {
   position: absolute;
   left: 0;
@@ -116,14 +115,6 @@
   text-transform: inherit;
   color: inherit;
 }
-.cx__phrase {
-  width: max-content;
-  max-width: 84ch;
-  font-size: 17px;
-  line-height: 1.45;
-  color: #f4f6f8;
-  opacity: 0;
-}
 .cx__sk {
   padding: 0;
   list-style: none;
@@ -145,9 +136,6 @@
   color: inherit;
   pointer-events: none;
 }
-.is-ouverte .cx__tech {
-  pointer-events: auto;
-}
 .cx__touche {
   flex: none;
   display: grid;
@@ -162,7 +150,6 @@
     inset 0 -0.08em 0 #1c243024,
     0 0.05em 0.1em #1c243033,
     0 0.35em 0.7em -0.3em #05060880;
-  transition: transform 0.45s var(--ease-out);
 }
 .cx__touche img {
   width: 1.3em;
@@ -185,7 +172,6 @@
 .cx__txt {
   display: grid;
   opacity: var(--nom, 1);
-  transform: translateY(calc((1 - var(--o, 0)) * 0.42em));
 }
 .cx__txt b {
   justify-self: start;
@@ -195,19 +181,6 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.15;
-}
-.cx__txt em {
-  font: 450 max(12px, 0.5em)/1.4 var(--f-mono);
-  letter-spacing: 0.01em;
-  color: #dfe5ec;
-  opacity: var(--o, 0);
-  transition: color 0.3s;
-}
-.cx__txt em i {
-  display: inline-block;
-  margin-left: 0.4em;
-  font-style: normal;
-  transition: transform 0.45s var(--ease-out);
 }
 .cx__plus {
   position: absolute;
@@ -277,18 +250,6 @@
   .cx__ligne:not(.is-ouverte):hover .cx__plus svg {
     rotate: 90deg;
   }
-  button.cx__tech:hover .cx__touche {
-    transform: translateY(-5px) rotate(-5deg) scale(1.06);
-  }
-  button.cx__tech:hover em {
-    color: #ff8a72;
-  }
-  button.cx__tech:hover em i {
-    transform: translate(3px, -3px);
-  }
-}
-button.cx__tech:active .cx__touche {
-  transform: scale(0.94);
 }
 .cx__ligne :focus-visible {
   outline-color: var(--red-hot);
@@ -324,14 +285,6 @@ button.cx__tech:active .cx__touche {
   }
   .is-ouverte .cx__plus svg {
     stroke: #ff8f76;
-  }
-  .cx__phrase {
-    font-size: 15px;
-    max-width: 100%;
-    width: auto;
-  }
-  .cx__txt em {
-    font-size: 11px;
   }
 }
 /* la règle générale du site laisse une transition de 0,01 ms sur tout : elle fausserait la mesure des textes */

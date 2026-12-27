@@ -9,8 +9,6 @@
 export const REGLAGES = {
   // Présentation (à partir de la fin de la plongée)
   texteDebut: -0.45, texteFin: 0.75,     // le texte s'écrit entre ces deux points
-  pilesDebut: 0.55, pilesFin: 1.15,      // puis les trois colonnes
-  sortieDebut: 0.14, sortieFin: 0.6,     // il s'efface quand la section est montée d'autant
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Titre du parcours : il ralentit sur cette distance avant et après son point d'arrêt, puis repart de la même façon
   arret: 0.3, reprise: 0.15,

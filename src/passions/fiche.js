@@ -1,7 +1,7 @@
 // La fiche d'une passion : la carte s'ouvre en plein écran, son nom grandit et devient le titre, la page glisse par-dessus.
 // Une seule toile, de la carte à la fiche : rien n'est remplacé à l'arrivée. Une règle : chaque chose part d'où elle est,
 // va dans un seul sens et reste où elle arrive. En bas de page, le nom de la passion suivante monte et sa scène s'éclaire.
-import { $, $$, borne, deuxChiffres as deux, melanger as mix } from '../coeur/outils.js';
+import { $, $$, borne, melanger as mix } from '../coeur/outils.js';
 import { couvrir } from '../coeur/page.js';
 import { geler } from '../coeur/qualite.js';
 import { baliser as ech } from '../fiches/outils.js';
@@ -31,7 +31,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
   }
   let P1 = null, ouverte = null, t = 0, sens = 0, S = null, apres = false, rejoint = false, pousse = false;
   function remplir(n) {
-    const e = fiches[n]; f('n').textContent = `${deux(n + 1)} / 03 · ${e.kind}`; f('pitch').innerHTML = ech(e.pitch);
+    const e = fiches[n]; f('n').textContent = e.kind; f('pitch').innerHTML = ech(e.pitch);
     titre.innerHTML = e.title.split(' ').map((m) => `<span class="fp__mot">${ech(m)}</span>`).join(' ');
     P1?.remove(); P1 = page(n); defile.append(P1); defile.scrollTop = 0; fp.style.setProperty('--teinte', ['#ff6a4e', '#74d3e6', '#ffb54d'][n]); caler(n);
   }

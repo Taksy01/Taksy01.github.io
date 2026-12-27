@@ -44,7 +44,13 @@ export function creerMatiere({ ScrollTrigger, els, gl: contexte, depart = 'top 8
       el.classList.add('titre-matiere'); el.append(this.cv);
     }
     // la place exacte de chaque lettre, lue dans la page, puis redessinée dans le masque
+    // le navigateur a coupé le contexte : l'effet s'arrête et le vrai texte reste affiché
+    perdu() {
+      if (!gl.isContextLost()) return false;
+      this.but = null; this.pts.length = 0; this.arrivee = -1; this.montrer(false); return true;
+    }
     mesurer() {
+      if (this.perdu()) return false;
       if (this.lettres) {                                                         // ses couleurs dépendent du bandeau vidéo : on les lit dans la page
         const lire = (e) => '#' + getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join(''), rouge = this.el.querySelector('.red');
         this.teintes = { ...TEINTES.dark, encre: lire(this.el).slice(1), rouge: rouge ? lire(rouge).slice(1) : TEINTES.dark.rouge };
@@ -99,6 +105,7 @@ export function creerMatiere({ ScrollTrigger, els, gl: contexte, depart = 'top 8
       this.but = { x, y }; reveiller(this);
     }
     image(dt) {
+      if (this.perdu()) return false;
       if (this.arrivee >= 0) { this.arrivee += dt / R.arrivee; if (this.arrivee >= 1) this.arrivee = -1; }
       for (const p of this.pts) p.f -= dt / R.memoire * (0.35 + 0.65 * p.f);
       if (this.but) {

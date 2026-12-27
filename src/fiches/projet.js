@@ -4,7 +4,8 @@
 //   image    Parcours : la peinture de la vignette s'agrandit jusqu'au bandeau
 //   title    depuis Compétences ou un lien direct : on plonge dans une lettre du titre
 import { $, $$, deuxChiffres } from '../coeur/outils.js';
-import { VIDEO, couvrir, gsap, lenis, reduit, tex } from '../coeur/page.js';
+import { CAPTURES, VIDEO, couvrir, gsap, lenis, reduit, tex } from '../coeur/page.js';
+import { elanDe } from '../dossiers/dossiers.js';
 import { brouiller, couperLettres } from '../effets/texte.js';
 import { FICHES } from './contenu.js';
 import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
@@ -52,7 +53,7 @@ export function creerFiches({ images, fichePassion }) {
   };
   // une fois la fiche posée, la page dessous est entièrement cachée : ses scènes s'arrêtent (voir coeur/boucle.js)
   gsap.ticker.add(() => couvrir('fiche', !!fiche && !occupe));
-  const montrerMedia = (e) => {
+  const creerMedia = (e) => {
     if (!medias[e.id]) {
       const t = document.createElement('div');
       t.className = 'pv__m';
@@ -78,7 +79,10 @@ export function creerFiches({ images, fichePassion }) {
       }
       media.appendChild(t);
     }
-    const t = medias[e.id];
+    return medias[e.id];
+  };
+  const montrerMedia = (e) => {
+    const t = creerMedia(e);
     Object.values(medias).forEach((e) => {
       e.wrap.classList.toggle('on', e === t);
       if (e.video && e !== t) {
@@ -110,10 +114,13 @@ export function creerFiches({ images, fichePassion }) {
     couperLettres($('.line-mask > span', champ('title')));
     couperLignes(champ('title'));
     champ('pitch').innerHTML = baliser(e.pitch);
-    champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${baliser(t)}</dd></div>`).join('');
+    champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
     champ('intro').innerHTML = baliser(e.intro);
     champ('body').innerHTML = e.body.map((e) => `<p>${baliser(e)}</p>`).join('');
     champ('points').innerHTML = e.points.map((e) => `<li>${baliser(e)}</li>`).join('');
+    champ('captures').innerHTML = (e.captures || [])
+      .map(([src, legende]) => `<figure><img src="${CAPTURES}${src}.webp" alt="${legende}" width="1389" height="868" /><figcaption>${legende}</figcaption></figure>`)
+      .join('');
     champ('flow').innerHTML = e.figure
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');
@@ -156,6 +163,7 @@ export function creerFiches({ images, fichePassion }) {
     if (i.it) {
       t.add(() => {
         i.it.reveal = 0;
+        i.it.relacher();
         i.it.quandPrete(() => gsap.to(i.it, { reveal: 1, duration: 1, ease: 'power2.out' }));
       }, n + 0.15);
     }
@@ -580,7 +588,7 @@ export function creerFiches({ images, fichePassion }) {
   const lireTransform = (e) => {
     const t = getComputedStyle(e).transform;
     const n = new DOMMatrixReadOnly(t === 'none' ? undefined : t);
-    return { x: n.m41, y: n.m42, rotation: enDegres(Math.atan2(n.m12, n.m11)), rotationX: enDegres(Math.atan2(n.m23, n.m22)), scale: 1 };
+    return { x: n.m41, y: n.m42, rotation: enDegres(Math.atan2(n.m12, n.m11)), rotationX: enDegres(Math.atan2(n.m23, n.m22)), scale: 1, transformPerspective: 0 };
   };
   const morceaux = (e) => ({
     inner: $('.folder__in', e),
@@ -588,7 +596,10 @@ export function creerFiches({ images, fichePassion }) {
     edge: $('.folder__edge', e),
     paper: $('.folder__paper', e),
     tex: $('.folder__tex', e),
+    photos: $$('.folder__images img', e),
   });
+  // la place de la feuille dans le dossier fermé ; la même règle que .folder__paper
+  const reposFeuille = (e) => Math.max(e.offsetHeight * 0.18, e.offsetHeight * 0.28 - 15);
   const arriveeDossier = (e) => {
     const t = Math.min((innerWidth * 0.46) / e.width, (innerHeight * 0.58) / e.height);
     return { k: t, dx: innerWidth / 2 - (e.left + e.width / 2), dy: innerHeight / 2 - (e.top + e.height / 2) + e.height * t * 0.08 };
@@ -607,7 +618,7 @@ export function creerFiches({ images, fichePassion }) {
     t.className = 'pv-paper';
     t.setAttribute('aria-hidden', 'true');
     const n = e.cloneNode(true);
-    n.className = 'folder__paper pv-paper__card';
+    n.className = `${e.className} pv-paper__card`;
     n.removeAttribute('style');
     t.append(n);
     return {
@@ -629,9 +640,11 @@ export function creerFiches({ images, fichePassion }) {
   };
   const decoller = (t) => {
     const n = t.getBoundingClientRect();
-    const { inner: r, front: i, edge: a, paper: o, tex: s } = morceaux(t);
-    const c = [r, i, a, o, s];
+    const { inner: r, front: i, edge: a, paper: o, tex: s, photos } = morceaux(t);
+    const c = [r, i, a, o, s, ...photos];
     const l = c.map(lireTransform);
+    const plein = Math.min(1, (parseFloat(t.style.getPropertyValue('--p')) || 0) * 8);      // la pochette était-elle déjà pleine ?
+    t.style.removeProperty('--p');                                     // il reviendra fermé (dossiers.js)
     const u = document.createElement('div');
     u.className = 'folder-holder';
     u.style.height = `${n.height}px`;
@@ -644,11 +657,13 @@ export function creerFiches({ images, fichePassion }) {
       G: clonerPapier(o),
     };
     t.classList.add('is-flying');
+    gsap.set(t, { '--voile': plein });
+    dossier.rangees = photos.map(lireTransform);                       // rangées derrière la feuille
     c.forEach((t, n) => gsap.set(t, l[n]));
     t.parentNode.insertBefore(u, t);
     calqueVol.appendChild(t);
     Object.assign(t.style, { position: 'fixed', left: `${n.left}px`, top: `${n.top}px`, width: `${n.width}px`, height: `${n.height}px`, margin: 0 });
-    gsap.set(t, { x: 0, y: 0, scale: 1, rotationX: 0, opacity: 1, transformPerspective: 1400, transformOrigin: '50% 50%' });
+    gsap.set(t, { x: 0, y: 0, scale: 1, opacity: 1, transformPerspective: 0, transformOrigin: '50% 50%' });
     return dossier;
   };
   const reposer = () => {
@@ -656,64 +671,74 @@ export function creerFiches({ images, fichePassion }) {
       return;
     }
     const { f: t, holder: n, css: r } = dossier;
-    const { inner: i, front: a, edge: o, paper: s, tex: c } = morceaux(t);
+    const { inner: i, front: a, edge: o, paper: s, tex: c, photos } = morceaux(t);
     n.replaceWith(t);
     t.classList.remove('is-flying');
-    gsap.set([i, a, o, s, c], { clearProps: 'transform,visibility' });
+    i.style.perspective = '';
+    gsap.set([i, a, o, s, c, ...photos], { clearProps: 'transform,visibility' });
     gsap.set(t, { clearProps: 'all' });
     t.setAttribute('style', r);
     dossier.G.wrap.remove();
     dossier = null;
   };
   const ouvrirDossier = (t) => {
+    const elan = elanDe(origine);
     const { f: n, r, G: i } = decoller(origine);
-    const { inner: a, front: c, edge: l, paper: u, tex: d } = morceaux(n);
+    const { inner: a, front: c, edge: l, paper: u, tex: d, photos } = morceaux(n);
+    const { rangees } = dossier;
+    photos.forEach((e, n) => t.to(e, { ...rangees[n], duration: 0.42, ease: 'power2.inOut' }, 0.03 * (photos.length - 1 - n)));      // elles rentrent avant que la feuille sorte
+    // la feuille finit sur son élan au lieu de s'arrêter net (0.31 et 0.18 : ses deux places, voir .folder__paper)
+    const course = u.offsetHeight * 0.31 - 92 - reposFeuille(u);
+    t.to(u, { y: `+=${(elan * course * 0.4) / 3}`, duration: 0.4, ease: 'power2.out' }, 0);
     calqueVol.classList.add('on');
+    // Chrome garde l'ancienne taille d'un flou de fond incliné en 3D qu'on agrandit : la pochette devient pleine pendant le vol
+    t.to(n, { '--voile': 1, duration: 0.16, ease: 'none' }, 0);
     const { k: f, dx: p, dy: m } = arriveeDossier(r);
     const h = u.offsetHeight;
     t.to(calqueVol, { '--dim': 1, duration: 0.45, ease: 'power2.out' }, 0)
-      .to(n, { x: p, y: m, scale: f, duration: 0.62, ease: 'expo.inOut' }, 0)
-      .to(n, { rotationX: 8, duration: 0.32, ease: 'power2.out' }, 0)
-      .to(n, { rotationX: 0, duration: 0.45, ease: 'power2.inOut' }, 0.32)
-      .to(a, { rotation: 0, y: 0, duration: 0.62, ease: 'expo.inOut' }, 0)
-      .to([c, l], { rotationX: -72, duration: 0.5, ease: 'power3.inOut' }, 0.3)
-      .to(d, { y: -14, rotation: 0, duration: 0.45, ease: 'power3.out' }, 0.34)
-      .to(u, { y: h * SORTIE_PAPIER, duration: 0.42, ease: 'power3.out' }, 0.48)
+      .to(n, { x: p, y: m, scale: f, duration: 0.8, ease: 'power3.inOut' }, 0)
+      .to(a, { rotation: 0, y: 0, duration: 0.8, ease: 'power3.inOut' }, 0)
+      .to([c, l], { rotationX: -72, duration: 0.6, ease: 'power2.inOut' }, 0.42)
+      .to(d, { y: -14, rotation: 0, duration: 0.55, ease: 'power2.inOut' }, 0.46)
+      .to(u, { y: h * SORTIE_PAPIER, duration: 0.52, ease: 'power2.inOut' }, 0.58)
       .add(() => {
         i.fit();
         fond.style.setProperty('--p', '1');
         decoupe.p = 0;
         decouper();
         racine.style.zIndex = '146';
-      }, 0.9)
-      .set(u, { visibility: 'hidden' }, 0.9)
-      .to(i.card, { opacity: 0, duration: 0.22, ease: 'power1.out' }, 0.93)
-      .to(decoupe, { p: 1, duration: 0.7, ease: 'expo.inOut', onUpdate: decouper }, 0.92)
-      .to(n, { y: m + innerHeight * 0.25, opacity: 0, duration: 0.45, ease: 'power3.in' }, 0.95)
+      }, 1.12)
+      .set(u, { visibility: 'hidden' }, 1.12)
+      .to(i.card, { opacity: 0, duration: 0.22, ease: 'power1.out' }, 1.15)
+      .to(decoupe, { p: 1, duration: 0.8, ease: 'power3.inOut', onUpdate: decouper }, 1.14)
+      .to(n, { y: m + innerHeight * 0.25, opacity: 0, duration: 0.45, ease: 'power2.in' }, 1.25)
       .add(() => {
         racine.style.clipPath = '';
         racine.style.zIndex = '';
         i.wrap.remove();
         calqueVol.classList.remove('on');
         gsap.set(calqueVol, { '--dim': 0 });
-      }, 1.62);
-    entrer(t, 0.98);
+      }, 1.96);
+    entrer(t, 1.3);
     t.add(() => {
       occupe = false;
-    }, 1.7);
+    }, 1.98);
   };
   const fermerDossier = (t) => {
     if (!dossier) {
       return;
     }
     const { f: n, holder: r, r: i, G: a, tilt: s } = dossier;
+    if (medias[fiche.id].it) {
+      medias[fiche.id].it.pause = true;                                // la peinture reste affichée, mais n'est plus recalculée pendant le vol
+    }
     const { inner: c, front: l, edge: d, paper: f, tex: p } = morceaux(n);
     t.add(() => {
       const { k: t, dx: r, dy: s } = arriveeDossier(i);
       calqueVol.classList.add('on');
       gsap.set(calqueVol, { '--dim': 1 });
-      gsap.set(n, { x: r, y: s, scale: t, rotationX: 0, opacity: 1 });
-      gsap.set(c, { rotation: 0, y: 0 });
+      gsap.set(n, { x: r, y: s, scale: t, opacity: 1, transformPerspective: 0, '--voile': 1 });
+      gsap.set(c, { rotation: 0, y: 0, transformPerspective: 0 });
       gsap.set([l, d], { rotationX: -72 });
       gsap.set(p, { y: -14, rotation: 0 });
       gsap.set(f, { y: f.offsetHeight * SORTIE_PAPIER, visibility: 'hidden' });
@@ -723,37 +748,39 @@ export function creerFiches({ images, fichePassion }) {
       decoupe.p = 1;
       decouper();
     }, 0)
-      .to(decoupe, { p: 0, duration: 0.6, ease: 'expo.inOut', onUpdate: decouper }, 0.02)
+      .to(decoupe, { p: 0, duration: 0.7, ease: 'power3.inOut', onUpdate: decouper }, 0.02)
       .to($$('.pv__head > *, .pv__body > *, .pv__next, .pv__media', racine), { opacity: 0, duration: 0.3, ease: 'power2.in', overwrite: 'auto' }, 0.1)
       .to(boutonFermer, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0)
-      .to(a.card, { opacity: 1, duration: 0.18, ease: 'power1.in' }, 0.46)
+      .to(a.card, { opacity: 1, duration: 0.18, ease: 'power1.in' }, 0.56)
       .add(() => {
         racine.style.clipPath = 'inset(50%)';
-      }, 0.64)
-      .set(f, { visibility: 'visible' }, 0.64)
-      .add(() => a.wrap.remove(), 0.66)
-      .to(f, { y: () => f.offsetHeight * 0.18, duration: 0.4, ease: 'power3.inOut' }, 0.66)
-      .to(p, { y: 0, duration: 0.4, ease: 'power3.inOut' }, 0.7)
-      .to([l, d], { rotationX: 0, duration: 0.42, ease: 'power3.inOut' }, 0.78)
+      }, 0.76)
+      .set(f, { visibility: 'visible' }, 0.76)
+      .add(() => a.wrap.remove(), 0.78)
+      .to(f, { y: () => reposFeuille(f), duration: 0.5, ease: 'power2.inOut' }, 0.78)
+      .to(p, { y: 0, duration: 0.5, ease: 'power2.inOut' }, 0.82)
+      .to([l, d], { rotationX: 0, duration: 0.5, ease: 'power2.inOut' }, 0.9)
       .to(
         n,
         {
           x: () => r.getBoundingClientRect().left - i.left,
           y: () => r.getBoundingClientRect().top - i.top,
           scale: 1,
-          duration: 0.62,
-          ease: 'expo.inOut',
+          duration: 0.8,
+          ease: 'power3.inOut',
         },
-        1,
+        1.15,
       )
-      .to(n, { rotationX: 6, duration: 0.3, ease: 'power2.out' }, 1)
-      .to(n, { rotationX: 0, duration: 0.32, ease: 'power2.inOut' }, 1.3)
-      .to(c, { rotation: s, duration: 0.62, ease: 'expo.inOut' }, 1)
-      .to(calqueVol, { '--dim': 0, duration: 0.5, ease: 'power2.inOut' }, 1.05)
+      .add(() => {
+        c.style.perspective = 'none';                                  // la pochette est à plat : le flou peut revenir, à la bonne taille
+      }, 1.55)
+      .to(n, { '--voile': 0, duration: 0.38, ease: 'power1.inOut' }, 1.56)
+      .to(c, { rotation: s, duration: 0.8, ease: 'power3.inOut' }, 1.15)
+      .to(calqueVol, { '--dim': 0, duration: 0.6, ease: 'power2.inOut' }, 1.25)
       .add(() => {
         reposer();
         calqueVol.classList.remove('on');
-      }, 1.62);
+      }, 1.97);
   };
   const changerDossier = (e) => {
     reposer();
@@ -764,6 +791,27 @@ export function creerFiches({ images, fichePassion }) {
       mode = 'title';
     }
   };
+  // au clic, la page peut se figer un instant : l'animation attend au lieu de rattraper son retard d'un bond.
+  // Seulement au début : sur une machine lente, l'attendre tout du long ferait traîner l'animation
+  let finFluide = 0;
+  const partirEnDouceur = () => {
+    gsap.ticker.lagSmoothing(60, 33);
+    clearTimeout(finFluide);
+    finFluide = setTimeout(() => gsap.ticker.lagSmoothing(0), 500);
+  };
+  // une fois le dossier ouvert sous la souris, sa fiche et sa peinture se préparent : le clic n'a plus qu'à lancer l'animation.
+  // Jamais pendant le mouvement : le calcul le ferait hoqueter
+  let remplie = null;
+  addEventListener('resize', () => { remplie = null; });
+  $$('[data-folder]').forEach((dossier) => dossier.addEventListener('repos', ({ detail: ouvert }) => {
+    const e = FICHES.find((e) => e.id === dossier.dataset.open);
+    if (!ouvert || !e || fiche || occupe || remplie === e.id) {
+      return;
+    }
+    creerMedia(e);
+    remplir(e);
+    remplie = e.id;
+  }));
   const ouvrir = (n, r = true, i = {}) => {
     const a = FICHES.find((e) => e.id === n);
     if (!a || occupe || !zoom) {
@@ -803,7 +851,11 @@ export function creerFiches({ images, fichePassion }) {
     }
     lenis.stop();
     surSource[a.group]?.open?.();
-    remplir(a);
+    partirEnDouceur();
+    if (remplie !== a.id) {
+      remplir(a);
+    }
+    remplie = null;
     montrerMedia(a);
     cacherTout();
     gsap.set(boutonFermer, { opacity: 0 });
@@ -822,6 +874,9 @@ export function creerFiches({ images, fichePassion }) {
       occupe = false;
       boutonFermer.focus({ preventScroll: true });
       return;
+    }
+    if (mode !== 'image') {
+      medias[a.id].it?.cacher();
     }
     const c = gsap.timeline({ onComplete: () => boutonFermer.focus({ preventScroll: true }) });
     if (mode === 'reduced') {
@@ -884,6 +939,7 @@ export function creerFiches({ images, fichePassion }) {
         .reverse();
       return;
     }
+    partirEnDouceur();
     const n = gsap.timeline({ onComplete: fini });
     if (mode !== 'pixels' && mode !== 'folder' && mode !== 'image') {
       sortirTextes(n).to(boutonFermer, { opacity: 0, duration: 0.3 }, 0);

@@ -11,6 +11,7 @@ export const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const mobile = matchMedia('(max-width: 760px)').matches || matchMedia('(hover: none)').matches;
 export const tex = (nom) => `./tex/${nom}.webp`;
 export const VIDEO = './video/';
+export const CAPTURES = './captures/';
 export const hauteurEcran = () => $('.hero__stage').offsetHeight || innerHeight;      // stable sur téléphone, contrairement à innerHeight
 
 export const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, autoRaf: false });

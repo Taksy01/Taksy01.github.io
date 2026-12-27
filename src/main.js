@@ -8,7 +8,7 @@ import { creerEcran } from './chargement/ecran.js';
 import { NB_PROGRAMMES, precompiler } from './chargement/shaders.js';
 import { creerImages } from './effets/images.js';
 import { creerEffetsPage } from './effets/page.js';
-import { creerGrille, creerHorloge, creerPointeur } from './effets/pointeur.js';
+import { creerGrille, creerPointeur } from './effets/pointeur.js';
 import { creerGrain, creerTextures } from './effets/textures.js';
 import { creerMatiere } from './effets/titres.js';
 import { monterHero } from './hero/hero.js';
@@ -39,7 +39,7 @@ const ecran = creerEcran(), site = { pieces: [] };                   // ce que l
 
 lenis.stop();
 let elan = 0; lenis.on('scroll', (e) => { elan = (e.velocity || 0) / 38; });
-creerPointeur(); creerHorloge(); creerGrille();
+creerPointeur(); creerGrille();
 
 const ETAPES = [
   () => { site.textures = creerTextures(); },
@@ -53,15 +53,14 @@ const ETAPES = [
   () => { site.manifeste = creerManifeste($('[data-flip]')); Object.assign(site, monterHero({ manifeste: site.manifeste })); site.hero.retenir?.(true); },
   () => monterNavigation({ finPlongee: site.fin }),
   () => {
-    if (site.plongee) { site.pieces.push(creerPresentation({ section: $('#concept'), texte: site.manifeste, fin: site.fin, suivante: $('#parcours') })); return; }
-    gsap.from('.pillar > *', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: '.concept__pillars', start: 'top 80%' } });
+    if (site.plongee) site.pieces.push(creerPresentation({ section: $('#concept'), texte: site.manifeste, fin: site.fin, suivante: $('#parcours') }));
   },
   () => {
     creerMatiere({ ScrollTrigger, gl: site.atelier?.gl, els: $$('.title, .ecrans__title, .contact__big') });
     for (const tete of $$('.sec__head')) if (!tete.closest('.concept--scroll')) gsap.from($$('.idx, .eyebrow', tete), { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: tete, start: 'top 85%' } });
   },
   () => monterParcours({ images: site.images }),
-  () => { site.pieces.push(creerCompetences({ section: $('#competences'), lenis, images: [tex('mat-fluide'), tex('mat-verre')], ouvrir: (id, el) => site.fiches.ouvrir(id, true, { el, mode: 'title' }), hauteur: hauteurEcran, reduit })); },
+  () => { site.pieces.push(creerCompetences({ section: $('#competences'), lenis, images: [tex('mat-fluide'), tex('mat-verre')], hauteur: hauteurEcran, reduit })); },
   () => { site.mur = monterProjets({ fiches: site.fiches }); },
   () => monterDossiers({ images: site.images }),
   () => { if (site.atelier) creerCarrousel({ section: $('#passions'), atelier: site.atelier }); },
