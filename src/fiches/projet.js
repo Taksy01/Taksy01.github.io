@@ -4,13 +4,17 @@
 //   image    Parcours : la peinture de la vignette s'agrandit jusqu'au bandeau
 //   title    depuis Compétences ou un lien direct : on plonge dans une lettre du titre
 import { $, $$, deuxChiffres } from '../coeur/outils.js';
-import { CAPTURES, VIDEO, couvrir, gsap, lenis, reduit, tex } from '../coeur/page.js';
-import { elanDe } from '../dossiers/dossiers.js';
+import { CAPTURES, ICONES, VIDEO, couvrir, gsap, lenis, reduit, tex } from '../coeur/page.js';
+import { angleDe, elanDe, incliner } from '../dossiers/dossiers.js';
 import { brouiller, couperLettres } from '../effets/texte.js';
 import { FICHES } from './contenu.js';
 import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
+import { creerLoupe } from './loupe.js';
 import { creerZoom } from './zoom.js';
 import { dessinerFiche } from './dessin.js';
+
+// les icônes des langages, dans public/icons
+const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql' };
 
 // images : le moteur des peintures ; fichePassion : la fiche des passions, qui a sa propre mise en scène
 export function creerFiches({ images, fichePassion }) {
@@ -25,6 +29,7 @@ export function creerFiches({ images, fichePassion }) {
   const toileZoom = $('.pv__zoom', racine);
   const champ = (e) => $(`[data-pv-${e}]`, racine);
   const zoom = creerZoom(toileZoom);
+  const loupe = creerLoupe(racine);
   const medias = {};
   const sources = {};
   const surSource = {};
@@ -101,6 +106,18 @@ export function creerFiches({ images, fichePassion }) {
     return `${deuxChiffres(t.indexOf(e) + 1)} / ${deuxChiffres(t.length)} · ${e.kind}`;
   };
   const SUIVANT = { projets: 'Projet suivant', dossiers: 'Projet suivant', parcours: 'Étape suivante' };
+  const imageProjet = (e, n, titre, attributs = '') => {
+    const src = `${CAPTURES}${e.id}-${n}`;
+    return `<button class="pv__image" data-loupe data-titre="${titre}"${n <= (e.detail || 0) ? ` data-grand="${src}-grand.webp"` : ''} aria-label="Agrandir l’image : ${titre}"><img src="${src}.webp" alt="" width="1600" height="1000" decoding="async" ${attributs}/><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></i></button>`;
+  };
+  // le corps d'un petit projet : quelques chiffres, puis ses images, une grande suivie de deux petites
+  const dessinerDossier = (e) => {
+    const deux = e.vues.length > 2 ? [1, 2] : [];
+    const chiffres = e.chiffres.map(([valeur, legende]) => `<div><dd>${valeur}</dd><dt>${legende}</dt></div>`).join('');
+    const vues = e.vues.map(([n, titre, texte], i) => `<figure class="pv__vue${deux.includes(i) ? '' : ' pv__vue--large'}">${imageProjet(e, n, titre, 'loading="lazy" ')}<figcaption><b>${titre}</b><p>${texte}</p></figcaption></figure>`).join('');
+    const role = e.role ? `<section class="pv__role"><h3 class="mono">Mon rôle</h3><p>${e.role}</p></section>` : '';
+    return `<dl class="pv__chiffres">${chiffres}</dl><div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
+  };
   const remplir = (e) => {
     const t = groupeDe(e);
     const n = t.indexOf(e);
@@ -115,24 +132,26 @@ export function creerFiches({ images, fichePassion }) {
     couperLignes(champ('title'));
     champ('pitch').innerHTML = baliser(e.pitch);
     champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
+    champ('langages').innerHTML = e.langages
+      ? `<span class="mono">${e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l]}.svg" alt="" /><b>${l}</b></li>`).join('')}</ul>`
+      : '';
     champ('intro').innerHTML = baliser(e.intro);
-    champ('body').innerHTML = e.body.map((e) => `<p>${baliser(e)}</p>`).join('');
-    champ('points').innerHTML = e.points.map((e) => `<li>${baliser(e)}</li>`).join('');
-    champ('captures').innerHTML = (e.captures || [])
-      .map(([src, legende]) => `<figure><img src="${CAPTURES}${src}.webp" alt="${legende}" width="1389" height="868" /><figcaption>${legende}</figcaption></figure>`)
-      .join('');
-    champ('flow').innerHTML = e.figure
+    champ('body').innerHTML = (e.body || []).map((e) => `<p>${baliser(e)}</p>`).join('');
+    champ('points').innerHTML = (e.points || []).map((e) => `<li>${baliser(e)}</li>`).join('');
+    champ('vedette').innerHTML = e.vues ? imageProjet(e, 1, e.title) : '';
+    champ('dossier').innerHTML = e.vues ? dessinerDossier(e) : '';
+    champ('flow').innerHTML = (e.figure || [])
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');
-    champ('figcap').innerHTML = baliser(e.figCap);
+    champ('figcap').innerHTML = baliser(e.figCap || '');
     champ('extra').innerHTML = '';
     const r = t[(n + 1) % t.length];
     $('.pv__next .mono', racine).textContent = SUIVANT[e.group] || 'Suivant';
-    champ('next-title').innerHTML = baliser(r.title);
+    champ('next-title').innerHTML = baliser(r.title.replace('\u00a0', ' '));
     champ('next').dataset.next = r.id;
     defile.scrollTop = 0;
   };
-  const elementsTete = () => $$('.pv__title .ch, .pv__kicker, .pv__pitch, .pv__meta > div', racine);
+  const elementsTete = () => $$('.pv__title .ch, .pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine);
   const cacherTout = () => {
     gsap.set($$('.pv__title, .pv__meta', racine), { clearProps: 'opacity,transform' });
     gsap.set([...elementsTete(), ...$$('.pv__body > *, .pv__next, .pv__media', racine)], { opacity: 0 });
@@ -143,12 +162,12 @@ export function creerFiches({ images, fichePassion }) {
       t.set(media, { opacity: 1 }, n)
         .fromTo(
           $$('.pv__title .ch', racine),
-          { yPercent: 115, opacity: 1 },
+          { yPercent: 155, opacity: 1 },
           { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.022 },
           n,
         )
         .fromTo(
-          $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+          $$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine),
           { y: 24, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 },
           n + 0.1,
@@ -517,12 +536,12 @@ export function creerFiches({ images, fichePassion }) {
     }
     t.fromTo(
       $$('.pv__title .ch', racine),
-      { yPercent: 115, opacity: 1 },
+      { yPercent: 155, opacity: 1 },
       { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.014 },
       0.34 + i,
     )
       .fromTo(
-        $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+        $$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine),
         { y: 14, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.65, ease: 'expo.out', stagger: 0.035 },
         0.42 + i,
@@ -584,16 +603,15 @@ export function creerFiches({ images, fichePassion }) {
   calqueVol.className = 'pv-fly';
   document.body.appendChild(calqueVol);
   const SORTIE_PAPIER = -0.6;
+  const GRAND_OUVERT = -72; // angle de la façade en plein vol, en degrés
   const enDegres = (e) => (e * 180) / Math.PI;
   const lireTransform = (e) => {
     const t = getComputedStyle(e).transform;
     const n = new DOMMatrixReadOnly(t === 'none' ? undefined : t);
-    return { x: n.m41, y: n.m42, rotation: enDegres(Math.atan2(n.m12, n.m11)), rotationX: enDegres(Math.atan2(n.m23, n.m22)), scale: 1, transformPerspective: 0 };
+    return { x: n.m41, y: n.m42, rotation: enDegres(Math.atan2(n.m12, n.m11)), scale: 1, transformPerspective: 0 };
   };
   const morceaux = (e) => ({
     inner: $('.folder__in', e),
-    front: $('.folder__front', e),
-    edge: $('.folder__edge', e),
     paper: $('.folder__paper', e),
     tex: $('.folder__tex', e),
     photos: $$('.folder__images img', e),
@@ -640,11 +658,11 @@ export function creerFiches({ images, fichePassion }) {
   };
   const decoller = (t) => {
     const n = t.getBoundingClientRect();
-    const { inner: r, front: i, edge: a, paper: o, tex: s, photos } = morceaux(t);
-    const c = [r, i, a, o, s, ...photos];
+    const { inner: r, paper: o, tex: s, photos } = morceaux(t);
+    const c = [r, o, s, ...photos];
     const l = c.map(lireTransform);
-    const plein = Math.min(1, (parseFloat(t.style.getPropertyValue('--p')) || 0) * 8);      // la pochette était-elle déjà pleine ?
-    t.style.removeProperty('--p');                                     // il reviendra fermé (dossiers.js)
+    const angle = angleDe(t);
+    ['--p', '--angle', '--flou'].forEach((e) => t.style.removeProperty(e));      // il reviendra fermé (dossiers.js)
     const u = document.createElement('div');
     u.className = 'folder-holder';
     u.style.height = `${n.height}px`;
@@ -657,7 +675,7 @@ export function creerFiches({ images, fichePassion }) {
       G: clonerPapier(o),
     };
     t.classList.add('is-flying');
-    gsap.set(t, { '--voile': plein });
+    incliner(t, angle);
     dossier.rangees = photos.map(lireTransform);                       // rangées derrière la feuille
     c.forEach((t, n) => gsap.set(t, l[n]));
     t.parentNode.insertBefore(u, t);
@@ -671,34 +689,33 @@ export function creerFiches({ images, fichePassion }) {
       return;
     }
     const { f: t, holder: n, css: r } = dossier;
-    const { inner: i, front: a, edge: o, paper: s, tex: c, photos } = morceaux(t);
+    const { inner: i, paper: s, tex: c, photos } = morceaux(t);
     n.replaceWith(t);
     t.classList.remove('is-flying');
-    i.style.perspective = '';
-    gsap.set([i, a, o, s, c, ...photos], { clearProps: 'transform,visibility' });
+    gsap.set([i, s, c, ...photos], { clearProps: 'transform,visibility' });
     gsap.set(t, { clearProps: 'all' });
     t.setAttribute('style', r);
+    incliner(t, 0);
     dossier.G.wrap.remove();
     dossier = null;
   };
   const ouvrirDossier = (t) => {
     const elan = elanDe(origine);
     const { f: n, r, G: i } = decoller(origine);
-    const { inner: a, front: c, edge: l, paper: u, tex: d, photos } = morceaux(n);
+    const { inner: a, paper: u, tex: d, photos } = morceaux(n);
     const { rangees } = dossier;
+    const facade = { angle: angleDe(n) };
     photos.forEach((e, n) => t.to(e, { ...rangees[n], duration: 0.42, ease: 'power2.inOut' }, 0.03 * (photos.length - 1 - n)));      // elles rentrent avant que la feuille sorte
     // la feuille finit sur son élan au lieu de s'arrêter net (0.31 et 0.18 : ses deux places, voir .folder__paper)
     const course = u.offsetHeight * 0.31 - 92 - reposFeuille(u);
     t.to(u, { y: `+=${(elan * course * 0.4) / 3}`, duration: 0.4, ease: 'power2.out' }, 0);
     calqueVol.classList.add('on');
-    // Chrome garde l'ancienne taille d'un flou de fond incliné en 3D qu'on agrandit : la pochette devient pleine pendant le vol
-    t.to(n, { '--voile': 1, duration: 0.16, ease: 'none' }, 0);
     const { k: f, dx: p, dy: m } = arriveeDossier(r);
     const h = u.offsetHeight;
     t.to(calqueVol, { '--dim': 1, duration: 0.45, ease: 'power2.out' }, 0)
       .to(n, { x: p, y: m, scale: f, duration: 0.8, ease: 'power3.inOut' }, 0)
       .to(a, { rotation: 0, y: 0, duration: 0.8, ease: 'power3.inOut' }, 0)
-      .to([c, l], { rotationX: -72, duration: 0.6, ease: 'power2.inOut' }, 0.42)
+      .to(facade, { angle: GRAND_OUVERT, duration: 0.6, ease: 'power2.inOut', onUpdate: () => incliner(n, facade.angle) }, 0.42)
       .to(d, { y: -14, rotation: 0, duration: 0.55, ease: 'power2.inOut' }, 0.46)
       .to(u, { y: h * SORTIE_PAPIER, duration: 0.52, ease: 'power2.inOut' }, 0.58)
       .add(() => {
@@ -732,14 +749,15 @@ export function creerFiches({ images, fichePassion }) {
     if (medias[fiche.id].it) {
       medias[fiche.id].it.pause = true;                                // la peinture reste affichée, mais n'est plus recalculée pendant le vol
     }
-    const { inner: c, front: l, edge: d, paper: f, tex: p } = morceaux(n);
+    const { inner: c, paper: f, tex: p } = morceaux(n);
+    const facade = { angle: GRAND_OUVERT };
     t.add(() => {
       const { k: t, dx: r, dy: s } = arriveeDossier(i);
       calqueVol.classList.add('on');
       gsap.set(calqueVol, { '--dim': 1 });
-      gsap.set(n, { x: r, y: s, scale: t, opacity: 1, transformPerspective: 0, '--voile': 1 });
+      gsap.set(n, { x: r, y: s, scale: t, opacity: 1, transformPerspective: 0 });
       gsap.set(c, { rotation: 0, y: 0, transformPerspective: 0 });
-      gsap.set([l, d], { rotationX: -72 });
+      incliner(n, GRAND_OUVERT);
       gsap.set(p, { y: -14, rotation: 0 });
       gsap.set(f, { y: f.offsetHeight * SORTIE_PAPIER, visibility: 'hidden' });
       gsap.set(a.card, { opacity: 0 });
@@ -759,7 +777,7 @@ export function creerFiches({ images, fichePassion }) {
       .add(() => a.wrap.remove(), 0.78)
       .to(f, { y: () => reposFeuille(f), duration: 0.5, ease: 'power2.inOut' }, 0.78)
       .to(p, { y: 0, duration: 0.5, ease: 'power2.inOut' }, 0.82)
-      .to([l, d], { rotationX: 0, duration: 0.5, ease: 'power2.inOut' }, 0.9)
+      .to(facade, { angle: 0, duration: 0.5, ease: 'power2.inOut', onUpdate: () => incliner(n, facade.angle) }, 0.9)
       .to(
         n,
         {
@@ -771,10 +789,6 @@ export function creerFiches({ images, fichePassion }) {
         },
         1.15,
       )
-      .add(() => {
-        c.style.perspective = 'none';                                  // la pochette est à plat : le flou peut revenir, à la bonne taille
-      }, 1.55)
-      .to(n, { '--voile': 0, duration: 0.38, ease: 'power1.inOut' }, 1.56)
       .to(c, { rotation: s, duration: 0.8, ease: 'power3.inOut' }, 1.15)
       .to(calqueVol, { '--dim': 0, duration: 0.6, ease: 'power2.inOut' }, 1.25)
       .add(() => {
@@ -921,6 +935,7 @@ export function creerFiches({ images, fichePassion }) {
     if (!fiche || (occupe && (!imgTl || !!imgTl.reversed()))) {
       return;
     }
+    loupe.fermer();
     occupe = true;
     if (t && empile && history.state?.pv) {
       empile = false;
@@ -1038,7 +1053,7 @@ export function creerFiches({ images, fichePassion }) {
             0.35,
           )
           .fromTo(
-            $$('.pv__kicker, .pv__pitch, .pv__meta > div', racine),
+            $$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine),
             { y: 24, opacity: 0 },
             { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 },
             0.8,

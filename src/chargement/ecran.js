@@ -12,7 +12,8 @@ export function creerEcran() {
     // surOuverture : dès qu'on voit le hero derrière ; la promesse se tient quand l'écran a disparu
     ouvrir: (surOuverture) => new Promise((ok) => {
       let ouvert = false, fini = false, fond = false;
-      const ouvre = () => { if (!ouvert) { ouvert = true; surOuverture(); } }, fin = () => { if (!fini) { fini = true; ouvre(); boot.remove(); scene.fin?.(); ok(); } };
+      // le worker s'arrête bien après le retrait de l'écran : coupé au même instant, son canvas plein écran peut clignoter en blanc
+      const ouvre = () => { if (!ouvert) { ouvert = true; surOuverture(); } }, fin = () => { if (!fini) { fini = true; ouvre(); boot.remove(); setTimeout(() => scene.fin?.(), 1500); ok(); } };
       const fondre = () => { if (fond || fini) return; fond = true; boot.classList.remove('is-ouvert'); ouvre(); gsap.to(boot, { opacity: 0, duration: 0.6, ease: 'power1.inOut', onComplete: fin }); };
       if (reduit || !scene.actif) { fondre(); return; }
       scene.surOuvre = ouvre; scene.surFini = fin; scene.surEchec = fondre; boot.classList.add('is-ouvert'); scene.dit({ ouvrir: 1 });

@@ -1093,10 +1093,12 @@ section[data-theme="dark"] .sec__head .sec__lede {
 }
 .folders {
   isolation: isolate;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
+  --colonnes: 4;
+  gap: 92px 32px; /* de la place entre les rangées : au survol, les photos dépassent */
   padding-top: 40px;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 /* --p : l'ouverture du dossier au survol, de 0 à 1. Un ressort la fait varier (dossiers.js) et tout le reste en découle : aucune
    transition CSS ici, sinon un survol interrompu en plein mouvement changerait de vitesse d'un coup */
@@ -1118,9 +1120,6 @@ section[data-theme="dark"] .sec__head .sec__lede {
 .folder.is-ouvert {
   z-index: 1; /* sa pochette ouverte passe devant les voisins */
 }
-.folder:is(.is-ouvert, .is-flying) .folder__in {
-  perspective: 620px; /* jamais au repos : Chrome y couperait le flou de la pochette en deux sur un écran à 125 ou 150 % */
-}
 .folder__back {
   clip-path: var(--back-clip);
   background: linear-gradient(#d9dfe6, #c9d1da);
@@ -1135,9 +1134,12 @@ section[data-theme="dark"] .sec__head .sec__lede {
 .folder__tex {
   width: 100%;
   height: 74%;
+  /* derrière la vitre, la peinture se fond dans le dos : sans ça, son bord y ferait une barre sombre */
+  -webkit-mask-image: linear-gradient(#000 62%, #000000c7 72%, #0006 82%, #00000021 91%, #0000);
+  mask-image: linear-gradient(#000 62%, #000000c7 72%, #0006 82%, #00000021 91%, #0000);
   clip-path: var(--back-clip);
   transform: translateY(calc(-10px * var(--p)));
-  border-radius: 18px;
+  border-radius: 18px 18px 0 0;
   position: absolute;
   top: 0;
   left: 0;
@@ -1240,14 +1242,21 @@ section[data-theme="dark"] .sec__head .sec__lede {
   --y: -72%;
   --r: 11deg;
 }
+/* la vitre : ce calque floute tout ce qui passe derrière la façade, fermée ou ouverte. Il reste à plat et dossiers.js le découpe
+   selon la silhouette de la façade inclinée (Chrome coupe un flou de fond incliné en 3D) */
+.folder__verre {
+  -webkit-backdrop-filter: blur(var(--flou, 15px)) saturate(170%) brightness(1.04);
+  backdrop-filter: blur(var(--flou, 15px)) saturate(170%) brightness(1.04);
+  position: absolute;
+  inset: 30% -24% 0;
+}
 .folder__front {
   height: 66%;
   clip-path: var(--front-clip);
-  transform: rotateX(calc(-36deg * var(--p)));
   transform-origin: 50% 100%;
-  -webkit-backdrop-filter: blur(16px) saturate(130%);
-  backdrop-filter: blur(16px) saturate(130%);
-  background: linear-gradient(#ffffff8c, #f0f3f761);
+  background:
+    linear-gradient(#ffffff38, #fff0 34%),
+    linear-gradient(#ffffff1f, #f4f6f966);
   justify-content: space-between;
   align-items: flex-end;
   padding: 0 18px 18px 22px;
@@ -1257,22 +1266,33 @@ section[data-theme="dark"] .sec__head .sec__lede {
   left: 0;
   right: 0;
 }
-/* la même pochette, pleine : dès que le dossier s'ouvre, elle recouvre le flou, que Chrome coupe en deux quand il est incliné
-   (--voile : pendant le vol, fiches/projet.js) */
-.folder__front:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(#f1f4f7, #e4e9ef);
-  opacity: max(var(--voile, 0), min(1, var(--p) * 8));
-}
-.folder--dark .folder__front:before {
-  background: linear-gradient(#33363c, #15171b);
-}
 .folder--dark .folder__front {
   color: var(--white);
-  background: linear-gradient(#14161bb3, #0a0b0ed1);
+  background:
+    linear-gradient(#ffffff1a, #fff0 34%),
+    linear-gradient(#14161b8c, #0a0b0ebf);
+}
+/* 75.76 % de la façade : la distance de sa charnière au centre du dossier, d'où on la regarde */
+.folder:is(.is-ouvert, .is-flying) :is(.folder__front, .folder__edge) {
+  transform: translateY(-75.76%) perspective(620px) translateY(75.76%) rotateX(var(--angle, 0deg));
+}
+/* l'épaisseur du verre : un liseré de lumière diffuse à l'intérieur du bord */
+.folder__lueur {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.folder__lueur path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5px;
+  opacity: 0.6;
+  filter: blur(2.5px);
+}
+.folder--dark .folder__lueur path {
+  opacity: 0.2;
 }
 .folder__label {
   flex-direction: column;
@@ -1300,7 +1320,6 @@ section[data-theme="dark"] .sec__head .sec__lede {
 }
 .folder__edge {
   pointer-events: none;
-  transform: rotateX(calc(-36deg * var(--p)));
   transform-origin: 50% 100%;
   width: 100%;
   height: 66%;
@@ -1315,7 +1334,7 @@ section[data-theme="dark"] .sec__head .sec__lede {
   stroke-width: 1.2px;
 }
 .folder--dark .folder__edge path {
-  stroke: #ffffff2e;
+  stroke: #ffffff4d;
 }
 .folder:after {
   content: "";
@@ -1449,7 +1468,7 @@ section[data-theme="dark"] .sec__head .sec__lede {
 }
 @media (width<=1100px) {
   .folders {
-    grid-template-columns: repeat(2, 1fr);
+    --colonnes: 2;
   }
 }
 @media (width<=760px) {
@@ -1511,7 +1530,7 @@ section[data-theme="dark"] .sec__head .sec__lede {
     margin-top: var(--s5);
   }
   .folders {
-    grid-template-columns: 1fr;
+    --colonnes: 1;
   }
   .ease {
     grid-template-columns: 90px 1fr;
@@ -2879,8 +2898,12 @@ body.in-hero .topbar:before {
   position: absolute;
   inset: 0;
 }
-.folder-holder {
-  width: 100%;
+.folders > * {
+  flex: 0 0 calc((100% - (var(--colonnes) - 1) * 32px) / var(--colonnes));
+}
+/* un dossier est en vol : les autres ne réagissent plus à la souris */
+body:has(.pv-fly.on) .folders {
+  pointer-events: none;
 }
 .folder.is-flying {
   z-index: 2;

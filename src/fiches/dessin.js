@@ -93,8 +93,15 @@ export function dessinerFiche(e, t, n, full) {
   if (full) {
     dessinerBlocs(e, t);
   }
+  $$('.pv__langages img', t).forEach((im) => {
+    const b = im.getBoundingClientRect();
+    if (im.complete && im.naturalWidth && b.width) {
+      const k = Math.min(b.width / im.naturalWidth, b.height / im.naturalHeight);
+      e.drawImage(im, b.left + (b.width - im.naturalWidth * k) / 2, b.top + (b.height - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+    }
+  });
   $$(
-    `.pv__kicker, .pv__title, .pv__pitch, .pv__meta dt, .pv__meta dd${full ? ', .pv__intro, .pv__text p, .pv__points li, .pv__node, .pv__fig figcaption, .pv__extra, .pv__next .mono, .pv__next b' : ''}`,
+    `.pv__kicker, .pv__title, .pv__pitch, .pv__meta dt, .pv__meta dd, .pv__langages span, .pv__langages b${full ? ', .pv__intro, .pv__text p, .pv__points li, .pv__node, .pv__fig figcaption, .pv__extra, .pv__next .mono, .pv__next b' : ''}`,
     t,
   ).forEach((t) => {
     const n = getComputedStyle(t);
