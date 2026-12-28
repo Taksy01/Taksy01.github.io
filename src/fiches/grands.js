@@ -1,5 +1,6 @@
-// Le corps de la fiche d'un gros projet : trois chiffres, puis des parties (une image, deux images, un schéma ou les zones), puis qui a fait quoi.
+// Le corps de la fiche d'un gros projet : trois chiffres, puis des parties (une image ou un film, deux images, un schéma ou les zones), puis qui a fait quoi.
 import { $, $$ } from '../coeur/outils.js';
+import { reduit } from '../coeur/page.js';
 import { animerScene } from './scene.js';
 import { SCHEMAS, lireVague } from './schemas.js';
 
@@ -12,23 +13,49 @@ export function dessinerGrand(e, imageProjet) {
     if (p.paire) {
       return `<div class="gp__paire">${p.paire.map((q) => `<figure class="gp__vue">${image(q.vue, q.titre)}<figcaption><h3>${q.titre}</h3>${textes(q.texte)}</figcaption></figure>`).join('')}</div>`;
     }
-    if (p.vue) {
-      return `<figure class="gp__large${cote++ % 2 ? ' gp__large--droite' : ''}">${image(p.vue, p.titre)}<figcaption><h3>${p.titre}</h3>${textes(p.texte)}</figcaption></figure>`;
+    if (p.vue || p.film) {
+      const visuel = p.film ? `<div class="pv__image gp__film"><video data-film="./video/${p.film}.mp4" poster="./video/${p.film}.webp" muted loop playsinline preload="none" aria-label="${p.titre}"></video></div>` : image(p.vue, p.titre);
+      return `<figure class="gp__large${cote++ % 2 ? ' gp__large--droite' : ''}">${visuel}<figcaption><h3>${p.titre}</h3>${textes(p.texte)}</figcaption></figure>`;
     }
     const corps = p.zones
-      ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b><span class="mono">${z.prix}</span></p></li>`).join('')}</ol>`
+      ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
     return `<section class="gp__partie"><header><h3>${p.titre}</h3><div>${textes(p.texte)}</div></header>${corps}</section>`;
   };
-  return `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
+  return `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}; --signes: ${e.chiffres.reduce((t, [v]) => t + v.length, 0)}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
     <div class="gp">${e.parties.map(partie).join('')}
       ${e.qui ? `<section class="gp__qui"><header><h3>Réalisation</h3>${e.par ? `<p>${e.par}</p>` : ''}</header><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div></section>` : ''}
     </div>${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
 }
 
+// les films courts : chargés quand on s'en approche, en marche seulement quand on les voit
+let regard = null;
+function jouerFilms(films) {
+  regard?.disconnect();
+  regard = new IntersectionObserver((vus) => vus.forEach(({ target: f, isIntersecting, intersectionRatio }) => {
+    if (isIntersecting && !f.src) {
+      f.src = f.dataset.film;
+    }
+    if (reduit) {
+      f.controls = true;
+    } else if (intersectionRatio > 0.2) {
+      f.play().catch(() => {});
+    } else {
+      f.pause();
+    }
+  }), { rootMargin: '60% 0px', threshold: [0, 0.25] });
+  films.forEach((f) => regard.observe(f));
+}
+
+export function arreterFilms() {
+  regard?.disconnect();
+  $$('[data-film]').forEach((f) => f.pause());
+}
+
 // les vagues : la barre survolée, touchée ou atteinte au clavier se lit au-dessus du graphique
 export function animerGrand(racine) {
   animerScene($('[data-scene]', racine), racine.closest('.pv'));
+  jouerFilms($$('[data-film]', racine));
   const lue = $('[data-vague-lue]', racine);
   if (!lue) {
     return;

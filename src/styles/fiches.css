@@ -1274,6 +1274,123 @@
   font-weight: 600;
 }
 
+/* un film court à la place d'une image */
+.gp__film {
+  cursor: default;
+}
+.gp__film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* la fabrication de la faux : les matières, l'objet qu'elles donnent, puis l'outil */
+.craft {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 48px);
+}
+.craft__objets {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.craft__objets li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.craft__objets li::before {
+  content: "";
+  order: 1;
+  width: 10px;
+  height: 10px;
+  border: solid var(--slate-3);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.craft__matieres {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.craft i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 10px;
+  background: #171b22;
+  box-shadow: inset 0 0 0 1px #c9d2dd1f;
+}
+.craft i img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.craft small {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+.craft__objet {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 12px;
+  background: linear-gradient(#1c2430, #121419);
+  box-shadow:
+    inset 0 1px #ffffff1f,
+    0 0 0 1px #c9d2dd1f;
+  padding: 8px 18px 8px 8px;
+}
+.craft__objet i {
+  background: #7a45d42e;
+}
+.craft__objet b {
+  color: #f4f6f8;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.craft__objet em {
+  margin-left: auto;
+  color: var(--slate-2);
+  font-style: normal;
+  white-space: nowrap;
+}
+.craft__faux {
+  margin: 0;
+  text-align: center;
+}
+.craft__faux img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #6a3cd64d, #6a3cd61f 55%, #0000);
+}
+.craft__faux figcaption {
+  margin-top: 12px;
+  color: #f4f6f8;
+  font-weight: 600;
+}
+
 /* la visée : un téléphone à plat, tourné vers la gauche, droit, puis vers la droite */
 .visee {
   display: block;
@@ -1359,9 +1476,43 @@
     grid-column: 1 / -1;
   }
 }
+@media (width<=900px) {
+  .craft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .craft__faux {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
 @media (width<=760px) {
+  .craft__objets li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    border-bottom: 1px solid var(--line-d);
+    padding-bottom: 14px;
+  }
+  .craft__objets li::before {
+    display: none;
+  }
+  .craft__matieres {
+    order: 2;
+    justify-content: flex-start;
+    padding-left: 8px;
+  }
+  .craft__objet {
+    order: 1;
+  }
+  .craft__matieres i {
+    width: 46px;
+    height: 46px;
+  }
+  .craft__matieres i img {
+    width: 28px;
+    height: 28px;
+  }
   .pv__chiffres--trait dd {
-    font-size: clamp(30px, calc(40vw / var(--n) - 8px), 90px);
+    font-size: clamp(30px, min(calc(40vw / var(--n) - 8px), calc(82vw / var(--signes, 1))), 90px);
     -webkit-text-stroke-width: 2px;
   }
   .gp__paire {

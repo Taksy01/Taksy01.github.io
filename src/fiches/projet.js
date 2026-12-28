@@ -10,7 +10,7 @@ import { brouiller, couperLettres } from '../effets/texte.js';
 import { FICHES } from './contenu.js';
 import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
 import { reveler } from '../coeur/petites.js';
-import { animerGrand, dessinerGrand } from './grands.js';
+import { animerGrand, arreterFilms, dessinerGrand } from './grands.js';
 import { creerLoupe } from './loupe.js';
 import { creerZoom } from './zoom.js';
 import { dessinerFiche } from './dessin.js';
@@ -943,6 +943,7 @@ export function creerFiches({ images, fichePassion }) {
     surSource[fiche.group]?.close?.();
     fiche = null;
     occupe = false;
+    arreterFilms();
     lenis.start();
     avantFocus?.focus?.({ preventScroll: true });
   };

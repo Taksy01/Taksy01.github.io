@@ -100,4 +100,16 @@ const visee = () => {
 // La scène : une petite partie, avec les dessins du jeu (scene.js)
 const scene = () => `<div class="scene" data-scene role="img" aria-label="Un canon tire sur un triangle, un carré et un pentagone qui avancent vers lui."><canvas></canvas><p class="scene__gain" aria-hidden="true"><img src="./jeu/diamond.webp" alt="" draggable="false" decoding="sync" /><b>0</b></p></div>`;
 
-export const SCHEMAS = { canons, vagues, saut, visee, scene };
+// La fabrication de la faux de Deepvale : les vraies recettes et les vraies icônes du jeu. [objet, nom, combien, [matière, combien]…]
+const OBJETS = [
+  ['extractP', 'Extrait violet', 50, ['vial', 1], ['berry', 20]],
+  ['surgeP', 'Concentré violet', 30, ['vial', 1], ['extractP', 3], ['glue', 1]],
+  ['edge', 'Lame d’obsidienne', 4, ['obsidian', 3], ['glue', 1]],
+  ['elixir', 'Élixir solaire', 3, ['vial', 1], ['tonicSwift', 1], ['tonicKeen', 1], ['sunstone', 10]],
+  ['purpleFlame', 'Flamme violette', 1, ['whiteCore', 1], ['berry', 2500]],
+];
+const objet = (id) => `<img src="./deepvale/${id}.png" alt="" decoding="sync" />`;
+const craft = () => `<div class="craft"><ol class="craft__objets">${OBJETS.map(([id, nom, n, ...matieres]) => `<li><span class="craft__matieres">${matieres.map(([m, k]) => `<i>${objet(m)}<small>${k > 999 ? k.toLocaleString('fr-FR') : k}</small></i>`).join('')}</span><span class="craft__objet"><i>${objet(id)}</i><b>${nom}</b><em>× ${n}</em></span></li>`).join('')}</ol>
+  <figure class="craft__faux"><img src="./deepvale/faux.webp" alt="" decoding="sync" /><figcaption>La faux d’améthyste</figcaption></figure></div>`;
+
+export const SCHEMAS = { craft, canons, vagues, saut, visee, scene };
