@@ -57,10 +57,10 @@ const TEXTES = [
         texte: 'Les zones s’ouvrent avec des pièces, une seule fois. Leur rendement augmente avec la progression. Une case de la montagne sacrée rapporte 4,2 fois plus de cristaux qu’une case de la vallée.',
         zones: [
           { nom: 'La vallée', prix: 'Zone de départ', vue: 5 },
-          { nom: 'Les hautes terres d’érables', prix: '2 500 pièces', vue: 6 },
+          { nom: 'Les hautes terres d’érables', prix: '2 500 pièces', vue: 6 },
           { nom: 'La mine aux champignons', prix: 'Accès par les hautes terres', vue: 7 },
-          { nom: 'La caverne du volcan', prix: '120 000 pièces', vue: 8 },
-          { nom: 'La montagne sacrée', prix: '600 000 pièces', vue: 9 },
+          { nom: 'La caverne du volcan', prix: '120 000 pièces', vue: 8 },
+          { nom: 'La montagne sacrée', prix: '600 000 pièces', vue: 9 },
         ],
       },
       { titre: 'Outils et compétences', vue: 1, texte: ['Chaque outil récolte un ensemble de cases différent. Le joueur équipe aussi quatre compétences parmi les douze du jeu.', 'Trois d’entre elles s’obtiennent uniquement à la forge de la montagne sacrée. L’image montre l’une des trois, un météore qui récolte plusieurs fois une zone circulaire.'] },
@@ -93,10 +93,10 @@ const TEXTES = [
       ['Liens', [['Jouer', 'https://polyrush.github.io'], ['Code', 'https://github.com/PolyRush/polyrush.github.io']]],
     ],
     intro: 'Le joueur doit terminer chaque niveau le plus rapidement possible. Le jeu repose principalement sur la compétition : les temps sont mesurés au millième de seconde et classés en ligne. Le principe s’inspire des parcours d’obstacles de Roblox.',
-    chiffres: [['10', 'niveaux officiels'], ['1', 'niveau supplémentaire par semaine'], ['1 000', 'points pour le meilleur temps']],
+    chiffres: [['10', 'niveaux officiels'], ['1', 'niveau supplémentaire par semaine'], ['1 000', 'points pour le meilleur temps']],
     parties: [
       { titre: 'Parcours', vue: 1, texte: ['Les niveaux combinent des sauts, des échelles, des tapis roulants, des plateformes mobiles et des murs à contourner.', 'Ils se débloquent progressivement. Les niveaux 8, 9 et 10 sont les plus difficiles.'] },
-      { titre: 'Classement', vue: 4, texte: ['Chaque niveau possède son propre classement. Le meilleur temps rapporte 1 000 points, et les points des autres joueurs sont calculés par rapport à ce temps.', 'La somme de ces points établit le classement général. Les niveaux de la semaine s’ajoutent au total.'] },
+      { titre: 'Classement', vue: 4, texte: ['Chaque niveau possède son propre classement. Le meilleur temps rapporte 1 000 points, et les points des autres joueurs sont calculés par rapport à ce temps.', 'La somme de ces points établit le classement général. Les niveaux de la semaine s’ajoutent au total.'] },
       { titre: 'Tolérance du saut', schema: 'saut', texte: 'Un saut reste possible pendant 0,115 seconde après avoir quitté une plateforme. Une commande donnée jusqu’à 0,12 seconde avant l’atterrissage est également prise en compte.' },
       {
         paire: [
@@ -126,7 +126,7 @@ const TEXTES = [
       ['Liens', [['Jouer', 'https://rngworld.github.io'], ['Code', 'https://github.com/rngworld/rngworld.github.io']]],
     ],
     intro: 'Chaque jour, le joueur tire trois villes au hasard et en conserve une. Une ville conservée par un joueur n’est plus disponible pour les autres.',
-    chiffres: [['130 000', 'villes réelles'], ['3', 'tirages par jour'], ['7', 'niveaux de rareté']],
+    chiffres: [['130 000', 'villes réelles'], ['3', 'tirages par jour'], ['7', 'niveaux de rareté']],
     vues: [
       ['2', 'Le résultat d’un tirage', 'La carte zoome sur la ville et dessine ses limites. Son score, calculé à partir de données publiques comme la population ou le patrimoine, détermine sa rareté.'],
       ['3', 'La carte du monde', 'La carte présente les villes conservées par les joueurs, à plat ou sur un globe, avec une recherche et des filtres.'],
@@ -172,7 +172,7 @@ const TEXTES = [
       ['Liens', [['Code', 'https://github.com/Taksy01/Morpion']]],
     ],
     intro: 'Ce projet a permis de travailler l’interface, les animations, les réglages et la programmation d’un adversaire.',
-    chiffres: [['2 300', 'lignes de Java'], ['7', 'écrans'], ['2', 'niveaux de difficulté']],
+    chiffres: [['2 300', 'lignes de Java'], ['7', 'écrans'], ['2', 'niveaux de difficulté']],
     detail: 4,
     vues: [
       ['2', 'La fin de partie', 'La ligne gagnante se trace, le score est mis à jour et une nouvelle partie peut commencer.'],
