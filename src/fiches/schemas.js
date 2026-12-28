@@ -49,10 +49,10 @@ const saut = () => {
     <text class="est-tard" x="${X0 + 6}" y="32">0,115 s</text>
     <text class="est-sol" x="24" y="${Y0 + 42}">Plateforme</text><text class="est-sol" x="${(x2 - 12).toFixed(1)}" y="${Y0 + 42}">Arrivée</text>
   </svg></div>
-  <ul class="saut__cle"><li><i></i>Saut pris au bord</li><li class="est-tard"><i></i>Saut pris trop tard, mais accepté</li></ul>`;
+  <ul class="saut__cle"><li><i></i>Saut pris au bord</li><li class="est-tard"><i></i>Saut pris 0,115 s après le bord</li></ul>`;
 };
 
 const chaine = (titre, etapes, refus) => `<div class="chaine"><b>${titre}</b><ol>${etapes.map((e) => `<li>${e}</li>`).join('')}</ol><p>${refus}</p></div>`;
-const controles = () => `<div class="chaines">${chaine('Un temps envoyé', ['Course', 'Enregistrement complet', 'Rejouée par le jeu', 'Classement'], 'Une course impossible à rejouer est retirée du classement.')}${chaine('Le niveau de la semaine', ['Niveau généré', 'Terminé par un robot', 'Raccourcis recherchés', 'En ligne le lundi'], 'Un niveau trop facile à contourner est écarté, et un autre est généré.')}</div>`;
+const controles = () => `<div class="chaines">${chaine('Temps d’un joueur', ['Course terminée', 'Enregistrement envoyé', 'Course rejouée', 'Classement'], 'Un temps qui ne correspond pas à la course rejouée est supprimé.')}${chaine('Niveau de la semaine', ['Génération', 'Test par un robot', 'Recherche de raccourcis', 'Mise en ligne le lundi'], 'Un niveau qui comporte un raccourci trop important est rejeté.')}</div>`;
 
 export const SCHEMAS = { canons, vagues, saut, controles };
