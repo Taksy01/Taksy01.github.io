@@ -124,6 +124,7 @@ export function creerFiches({ images, fichePassion }) {
     return `<dl class="pv__chiffres">${chiffres}</dl><div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
   };
   const remplir = (e) => {
+    loupe.finir();
     const t = groupeDe(e);
     const n = t.indexOf(e);
     racine.dataset.group = e.group;

@@ -1,6 +1,7 @@
 // La visionneuse : une image de la fiche s'envole de sa place, s'affiche en grand, et y retourne à la fermeture.
 // Tout le mouvement (vol, zoom, glissé, image suivante) passe par un seul ressort, qui garde sa vitesse : on peut l'interrompre
 // à n'importe quel moment sans saut.
+// Pour rentrer, l'image quitte l'écran et se pose dans la page (« retour ») : elle défile alors avec elle, sans jamais courir après sa place.
 import { $, $$ } from '../coeur/outils.js';
 import { gsap, reduit } from '../coeur/page.js';
 
@@ -9,6 +10,7 @@ const RATIO = 1.6; // toutes les images sont en 1600 × 1000
 const DEPART = 34; // plus il est grand, plus le départ est franc
 const ARRIVEE = 9; // plus il est petit, plus l'arrivée est douce
 const ECART = 1.05; // d'une image à la suivante, en largeurs d'image
+const HAUT = 14; // l'image est un peu au-dessus du milieu : la légende est dessous
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 const fleche = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -25,6 +27,12 @@ export function creerLoupe(racine) {
     <button class="loupe__bouton loupe__bouton--apres" aria-label="Image suivante">${fleche('M9.5 5.5 16 12l-6.5 6.5')}</button>
     <button class="loupe__bouton loupe__bouton--fermer" aria-label="Fermer l’image">${fleche('M6 6l12 12M18 6 6 18')}</button>`;
   document.body.append(el);
+  const defile = $('.pv__scroll', racine);
+  const retour = document.createElement('div');
+  retour.className = 'loupe__retour';
+  retour.hidden = true;
+  retour.setAttribute('aria-hidden', 'true');
+  defile.append(retour);
   const cadre = $('.loupe__cadre', el);
   const fond = $('.loupe__fond', el);
   const bas = $('.loupe__bas', el);
@@ -34,6 +42,7 @@ export function creerLoupe(racine) {
   let sources = [];
   let images = [];
   let n = 0;
+  let premiere = 0;
   let ouverte = false;
   let active = false;
   // x, y : le centre de l'image, depuis le centre de l'écran ; s : sa taille (1 : elle tient dans l'écran) ; r : l'arrondi ;
@@ -52,10 +61,29 @@ export function creerLoupe(racine) {
     // le cadre est posé à sa taille maximale puis réduit : l'image reste nette quand on zoome
     Object.assign(cadre.style, { width: `${L * ZOOM}px`, height: `${H * ZOOM}px`, marginLeft: `${(-L * ZOOM) / 2}px`, marginTop: `${(-H * ZOOM) / 2}px` });
   };
-  // la place de l'image dans la fiche, mesurée en direct : la fiche peut défiler pendant le retour
+  // la place de l'image dans la fiche, depuis le centre où se tient le cadre
   const placeSource = () => {
     const b = sources[n].getBoundingClientRect();
-    return { x: b.left + b.width / 2 - innerWidth / 2, y: b.top + b.height / 2 - innerHeight / 2, s: b.width / L, r: parseFloat(getComputedStyle(sources[n]).borderTopLeftRadius) || 0, f: 0 };
+    return { x: b.left + b.width / 2 - innerWidth / 2, y: b.top + b.height / 2 - innerHeight / 2 + HAUT, s: b.width / L, r: parseFloat(getComputedStyle(sources[n]).borderTopLeftRadius) || 0, f: 0 };
+  };
+  // le cadre passe de l'écran à la page (ou l'inverse) sans bouger : seul change ce qui le porte
+  let pose = 0;
+  const poser = (page) => {
+    if (page === !retour.hidden) {
+      return;
+    }
+    if (page) {
+      pose = defile.scrollTop;
+      retour.style.height = `${defile.scrollHeight}px`;
+      Object.assign(cadre.style, { top: `${pose + innerHeight / 2 - HAUT}px`, left: `${innerWidth / 2}px` });
+      retour.append(fond, cadre);
+    } else {
+      etat.y += pose - defile.scrollTop;
+      Object.assign(cadre.style, { top: '', left: '' });
+      el.prepend(fond, cadre);
+    }
+    retour.hidden = !page;
+    racine.classList.toggle('loupe-rentre', page);
   };
   const retenir = () => {
     const mx = Math.max(0, (L * but.s - innerWidth) / 2 + 40);
@@ -74,9 +102,6 @@ export function creerLoupe(racine) {
     });
   };
   const avancer = (_, ms) => {
-    if (!ouverte) {
-      Object.assign(but, placeSource());
-    }
     const dt = Math.min(ms, 34) / 1000;
     const ea = Math.exp(-DEPART * dt);
     const eb = Math.exp(-ARRIVEE * dt);
@@ -113,6 +138,7 @@ export function creerLoupe(racine) {
     }
   };
   const ranger = () => {
+    poser(false);
     el.classList.remove('is-visible');
     sources.forEach((s) => s.classList.remove('is-partie'));
     cadre.replaceChildren();
@@ -173,8 +199,13 @@ export function creerLoupe(racine) {
     if (ouverte) {
       return;
     }
+    if (active && source === sources[n]) {
+      poser(false); // elle rentrait encore : elle repart d'où elle est
+      montrer();
+      return;
+    }
     if (active) {
-      ranger(); // elle rentrait encore : la nouvelle image prend le relais
+      ranger(); // une autre rentrait encore : la nouvelle prend le relais
     }
     sources = $$('[data-loupe]', racine);
     n = sources.indexOf(source);
@@ -189,6 +220,10 @@ export function creerLoupe(racine) {
     mesurer();
     Object.assign(etat, placeSource(), { p: n });
     CLES.forEach((c) => (vitesse[c] = 0));
+    premiere = n;
+    montrer();
+  };
+  const montrer = () => {
     Object.assign(but, { x: 0, y: 0, s: 1, r: innerWidth < 760 ? 10 : 16, f: 1 });
     ouverte = true;
     el.classList.add('is-visible', 'is-ouverte');
@@ -205,15 +240,30 @@ export function creerLoupe(racine) {
     prise = null;
     doigts.clear();
     but.p = n;
-    el.classList.remove('is-ouverte', 'is-zoom');
+    el.classList.remove('is-ouverte', 'is-zoom', 'is-prise');
     racine.inert = false;
-    // l'image a changé : on ramène la sienne à l'écran, pour qu'elle y retourne
+    // on a changé d'image : on ramène celle-ci à l'écran, pour qu'elle y retourne ; sinon la page ne bouge pas
     const b = sources[n].getBoundingClientRect();
-    if (b.top < 60 || b.bottom > innerHeight - 20) {
-      $('.pv__scroll', racine).scrollTop += b.top + b.height / 2 - innerHeight / 2;
+    if (n !== premiere && (b.top < 60 || b.bottom > innerHeight - 20)) {
+      defile.scrollTop += b.top + b.height / 2 - innerHeight / 2;
     }
+    Object.assign(but, placeSource());
+    poser(true);
     sources[n].focus({ preventScroll: true });
     reveiller();
+  };
+
+  // sans attendre : la fiche change de contenu, ou la fenêtre de taille
+  const finir = () => {
+    if (active || ouverte) {
+      gsap.ticker.remove(avancer);
+      active = ouverte = false;
+      prise = null;
+      doigts.clear();
+      el.classList.remove('is-ouverte', 'is-zoom', 'is-prise');
+      racine.inert = false;
+      ranger();
+    }
   };
 
   // la souris et les doigts : un clic zoome, un glissé déplace l'image ou passe à la suivante, deux doigts pincent
@@ -222,7 +272,7 @@ export function creerLoupe(racine) {
   const centre = () => {
     const l = [...doigts.values()];
     const m = [0, 1].map((k) => l.reduce((t, d) => t + d[k], 0) / l.length);
-    return { x: m[0] - innerWidth / 2, y: m[1] - innerHeight / 2, e: l.length > 1 ? Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) : 0 };
+    return { x: m[0] - innerWidth / 2, y: m[1] - innerHeight / 2 + HAUT, e: l.length > 1 ? Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) : 0 };
   };
   const reprendre = () => {
     prise = doigts.size ? { ...centre(), bx: but.x, by: but.y, bs: but.s, bouge: prise?.bouge || doigts.size > 1, t: performance.now() } : null;
@@ -282,7 +332,7 @@ export function creerLoupe(racine) {
     }
     const { bouge, x, y, t } = prise;
     const dx = e.clientX - innerWidth / 2 - x;
-    const dy = e.clientY - innerHeight / 2 - y;
+    const dy = e.clientY - innerHeight / 2 + HAUT - y;
     prise = null;
     if (e.type === 'pointercancel') {
       aller(n);
@@ -308,7 +358,7 @@ export function creerLoupe(racine) {
       e.preventDefault();
       if (ouverte && !prise) {
         const pas = e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 4 : 1);
-        zoomer(but.s * Math.exp(-borner(pas, -240, 240) * 0.0022), e.clientX - innerWidth / 2, e.clientY - innerHeight / 2);
+        zoomer(but.s * Math.exp(-borner(pas, -240, 240) * 0.0022), e.clientX - innerWidth / 2, e.clientY - innerHeight / 2 + HAUT);
       }
     },
     { passive: false },
@@ -339,7 +389,9 @@ export function creerLoupe(racine) {
     { capture: true },
   );
   addEventListener('resize', () => {
-    if (images.length) {
+    if (!ouverte) {
+      finir();
+    } else if (images.length) {
       mesurer();
       retenir();
       reveiller();
@@ -351,5 +403,5 @@ export function creerLoupe(racine) {
       ouvrir(source);
     }
   });
-  return { fermer };
+  return { fermer, finir };
 }

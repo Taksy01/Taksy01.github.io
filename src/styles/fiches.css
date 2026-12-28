@@ -348,7 +348,9 @@
   outline-offset: 4px;
 }
 .pv__image.is-partie {
-  visibility: hidden;
+  opacity: 0; /* pas « visibility » : elle garde le focus et reste cliquable pendant le retour */
+  transform: none !important;
+  transition: none;
 }
 @media (hover: hover) {
   .pv__image i {
@@ -571,6 +573,24 @@
 }
 .loupe:not(.is-ouverte) {
   pointer-events: none;
+}
+/* l'image qui rentre : posée dans la page, elle défile avec elle */
+.loupe__retour {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.loupe-rentre .pv__close {
+  animation: loupe-rentre 0.35s;
+}
+@keyframes loupe-rentre {
+  from {
+    opacity: 0;
+  }
 }
 .loupe__fond {
   position: absolute;
