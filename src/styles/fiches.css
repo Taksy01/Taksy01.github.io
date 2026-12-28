@@ -1379,10 +1379,13 @@
   margin: 0;
   text-align: center;
 }
-.craft__faux img {
+.craft__faux canvas {
   display: block;
   width: 100%;
+  width: round(down, 100%, 64px);
+  margin: 0 auto;
   aspect-ratio: 1;
+  image-rendering: pixelated;
   background: radial-gradient(closest-side, #6a3cd64d, #6a3cd61f 55%, #0000);
 }
 .craft__faux figcaption {

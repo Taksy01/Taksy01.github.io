@@ -47,7 +47,47 @@ function jouerFilms(films) {
   films.forEach((f) => regard.observe(f));
 }
 
+// la faux de Deepvale : un tour complet en 90 images de 64 px (planche de 10 par rangée)
+let arretFaux = null;
+function tournerFaux(toile) {
+  arretFaux?.();
+  arretFaux = null;
+  if (!toile) {
+    return;
+  }
+  const c = toile.getContext('2d');
+  const planche = new Image();
+  let image = -1;
+  let boucle = 0;
+  const peindre = (t) => {
+    const n = Math.floor(t / 66) % 90;
+    if (n !== image && planche.complete && planche.naturalWidth) {
+      image = n;
+      c.clearRect(0, 0, 64, 64);
+      c.drawImage(planche, (n % 10) * 64, Math.floor(n / 10) * 64, 64, 64, 0, 0, 64, 64);
+    }
+  };
+  const pas = (t) => {
+    peindre(t);
+    boucle = requestAnimationFrame(pas);
+  };
+  const oeil = new IntersectionObserver(([v]) => {
+    cancelAnimationFrame(boucle);
+    if (v.isIntersecting && !reduit) {
+      boucle = requestAnimationFrame(pas);
+    }
+  });
+  planche.onload = () => peindre(0);
+  planche.src = './deepvale/faux.webp';
+  oeil.observe(toile);
+  arretFaux = () => {
+    oeil.disconnect();
+    cancelAnimationFrame(boucle);
+  };
+}
+
 export function arreterFilms() {
+  arretFaux?.();
   regard?.disconnect();
   $$('[data-film]').forEach((f) => f.pause());
 }
@@ -56,6 +96,7 @@ export function arreterFilms() {
 export function animerGrand(racine) {
   animerScene($('[data-scene]', racine), racine.closest('.pv'));
   jouerFilms($$('[data-film]', racine));
+  tournerFaux($('[data-faux]', racine));
   const lue = $('[data-vague-lue]', racine);
   if (!lue) {
     return;

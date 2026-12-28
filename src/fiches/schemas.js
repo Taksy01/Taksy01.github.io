@@ -110,6 +110,6 @@ const OBJETS = [
 ];
 const objet = (id) => `<img src="./deepvale/${id}.png" alt="" decoding="sync" />`;
 const craft = () => `<div class="craft"><ol class="craft__objets">${OBJETS.map(([id, nom, n, ...matieres]) => `<li><span class="craft__matieres">${matieres.map(([m, k]) => `<i>${objet(m)}<small>${k > 999 ? k.toLocaleString('fr-FR') : k}</small></i>`).join('')}</span><span class="craft__objet"><i>${objet(id)}</i><b>${nom}</b><em>× ${n}</em></span></li>`).join('')}</ol>
-  <figure class="craft__faux"><img src="./deepvale/faux.webp" alt="" decoding="sync" /><figcaption>La faux d’améthyste</figcaption></figure></div>`;
+  <figure class="craft__faux"><canvas width="64" height="64" data-faux role="img" aria-label="La faux d’améthyste qui tourne sur elle-même"></canvas><figcaption>La faux d’améthyste</figcaption></figure></div>`;
 
 export const SCHEMAS = { craft, canons, vagues, saut, visee, scene };
