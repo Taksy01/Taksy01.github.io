@@ -1288,7 +1288,7 @@
 /* la fabrication de la faux : les matières, l'objet qu'elles donnent, puis l'outil */
 .craft {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(600px, 1.25fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(12px, 3vw, 48px);
 }
@@ -1301,7 +1301,7 @@
 }
 .craft__objets li {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) 22px minmax(0, 1fr);
+  grid-template-columns: 256px 22px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
@@ -1365,6 +1365,7 @@
   background: #7a45d42e;
 }
 .craft__objet b {
+  min-width: 0;
   color: #f4f6f8;
   font-weight: 600;
   line-height: 1.2;
@@ -1392,6 +1393,48 @@
   margin-top: 12px;
   color: #f4f6f8;
   font-weight: 600;
+}
+
+/* selon la largeur du cadre : la faux passe dessous, puis les matières aussi */
+.gp__schema:has(.craft) {
+  container: fabrication / inline-size;
+}
+@container fabrication (width<=960px) {
+  .craft {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+  }
+  .craft__faux {
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+}
+@container fabrication (width<=590px) {
+  .craft__objets li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    border-bottom: 1px solid var(--line-d);
+    padding-bottom: 14px;
+  }
+  .craft__objets li::before {
+    display: none;
+  }
+  .craft__matieres {
+    order: 2;
+    justify-content: flex-start;
+    padding-left: 8px;
+  }
+  .craft__objet {
+    order: 1;
+  }
+  .craft__matieres i {
+    width: 46px;
+    height: 46px;
+  }
+  .craft__matieres i img {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* la visée : un téléphone à plat, tourné vers la gauche, droit, puis vers la droite */
@@ -1479,41 +1522,7 @@
     grid-column: 1 / -1;
   }
 }
-@media (width<=900px) {
-  .craft {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .craft__faux {
-    max-width: 420px;
-    margin: 0 auto;
-  }
-}
 @media (width<=760px) {
-  .craft__objets li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    border-bottom: 1px solid var(--line-d);
-    padding-bottom: 14px;
-  }
-  .craft__objets li::before {
-    display: none;
-  }
-  .craft__matieres {
-    order: 2;
-    justify-content: flex-start;
-    padding-left: 8px;
-  }
-  .craft__objet {
-    order: 1;
-  }
-  .craft__matieres i {
-    width: 46px;
-    height: 46px;
-  }
-  .craft__matieres i img {
-    width: 28px;
-    height: 28px;
-  }
   .pv__chiffres--trait dd {
     font-size: clamp(30px, min(calc(40vw / var(--n) - 8px), calc(82vw / var(--signes, 1))), 90px);
     -webkit-text-stroke-width: 2px;
