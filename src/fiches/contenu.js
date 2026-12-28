@@ -1,10 +1,10 @@
-// Le contenu de toutes les fiches. group : la section d'où elles s'ouvrent ; tex : l'image du bandeau ; video : celle du projet.
-// Les petits projets (group : 'dossiers') ont leur propre mise en page. Leurs images sont dans public/captures : <id>-1.webp est la
-// grande image du haut ; vues : les suivantes, [numéro, titre, texte] ; chiffres : [valeur, légende] ; role et note : facultatifs.
-// Ils sont rangés du plus récent au plus ancien. detail : combien de ses images, à partir de la première,
+// Le contenu de toutes les fiches. group : la section d'où elles s'ouvrent ; tex : l'image du bandeau ; video : celle du projet.
+// Les petits projets (group : 'dossiers') ont leur propre mise en page. Leurs images sont dans public/captures : <id>-1.webp est la
+// grande image du haut ; vues : les suivantes, [numéro, titre, texte] ; chiffres : [valeur, légende] ; role et note : facultatifs.
+// Ils sont rangés du plus récent au plus ancien. detail : combien de ses images, à partir de la première,
 // existent aussi en <id>-<n>-grand.webp (2560 × 1600), pour le zoom.
-// langages : affichés en grand, avec leur icône (LANGAGES, dans projet.js).
-// Dans meta, une valeur en liste est une suite de liens : [['Code', 'https://…']].
+// langages : affichés en grand, avec leur icône (LANGAGES, dans projet.js).
+// Dans meta, une valeur en liste est une suite de liens : [['Code', 'https://…']].
 import { sansTrous } from './outils.js';
 
 const TEXTES = [
@@ -14,7 +14,7 @@ const TEXTES = [
     video: 'shape-madness',
     kind: 'Jeu mobile',
     title: 'Shape Madness',
-    pitch: 'Un jeu de tir sur Android dans lequel le joueur renforce son canon à chaque vague.',
+    pitch: 'Un jeu de tir sur Android : le joueur vise en faisant pivoter son téléphone.',
     langages: ['Kotlin'],
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],
@@ -22,22 +22,22 @@ const TEXTES = [
       ['Outils', 'Android Studio'],
       ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
-    intro: 'Le joueur tient son téléphone à plat et le fait pivoter pour viser. Le jeu est conçu pour donner envie de relancer une partie : le canon progresse sans interruption, et chaque partie permet d’essayer une nouvelle arme.',
+    intro: 'Shape Madness est un jeu de tir pour téléphone Android. Des triangles, des carrés et des pentagones avancent vers un canon, et le joueur doit les détruire avant qu’ils ne le touchent. Pour viser, il tient son téléphone à plat et le fait pivoter.',
     chiffres: [['50', 'vagues d’ennemis'], ['13', 'canons'], ['120', 'améliorations à acheter']],
     parties: [
-      { titre: 'Progression continue', vue: 1, texte: ['Les ennemis détruits laissent des diamants, qui servent à acheter des dégâts, de la vitesse de tir ou de la cadence. Ces achats se font à tout moment, sans quitter la partie.', 'Le prix augmente à chaque achat. Le joueur doit donc choisir entre une amélioration immédiate et une amélioration plus utile pour la suite.'] },
-      { titre: 'Confort de jeu', texte: 'La visée au gyroscope peut vite devenir frustrante. Plusieurs réglages corrigent ses défauts et limitent les gestes inutiles.', details: [
-        ['Visée adoucie', 'Les mouvements du téléphone sont lissés. Le canon ne tremble pas lorsque la main bouge légèrement.'],
-        ['Recentrage', 'Un appui sur le canon recentre la visée sur la position actuelle du téléphone.'],
-        ['Tir et ramassage automatiques', 'Le canon tire seul et les diamants rejoignent le compteur sans intervention. Le joueur se concentre sur la visée.'],
-        ['Récupération', 'Le joueur regagne des points de vie entre les vagues, ce qui laisse une chance de se rattraper après une erreur.'],
+      { titre: 'Détruire des ennemis pour renforcer son canon', vue: 1, texte: ['Les ennemis détruits laissent des diamants. Le joueur les dépense pendant la partie, dans le menu en haut à droite de l’écran : tirs plus puissants, plus rapides ou plus fréquents.', 'Le prix monte à chaque achat. Il faut choisir entre acheter tout de suite pour survivre et économiser pour une amélioration plus chère.'] },
+      { titre: 'Une visée confortable avec le téléphone', texte: 'Viser en bougeant un téléphone peut vite être pénible : la visée tremble et la position de départ se décale. Le jeu corrige ces deux défauts et automatise le reste.', details: [
+        ['Les tremblements de la main sont atténués', 'Le canon suit le téléphone avec un léger lissage. Un petit mouvement involontaire se remarque à peine à l’écran.'],
+        ['La visée se recentre en touchant le canon', 'Le joueur peut changer de position ou s’asseoir autrement sans quitter la partie.'],
+        ['Le joueur n’a que la visée à gérer', 'Le canon tire seul et les diamants sont ramassés automatiquement.'],
+        ['Une erreur ne condamne pas la partie', 'Le joueur récupère 10 points de vie sur 100 entre la plupart des vagues.'],
       ] },
-      { titre: 'Choix du canon', schema: 'canons', texte: 'Le joueur choisit une famille de canon après la vague 10, puis une évolution après la vague 20. Ces choix sont définitifs. Il faut donc recommencer une partie pour découvrir les autres armes.' },
-      { titre: 'Sensation de puissance', vue: 2, texte: ['Les neuf armes finales ont chacune un comportement et un effet visuel différents. Les plus lourdes font trembler l’écran à l’impact.', 'Chaque arme garde une contrepartie. Le météore inflige cinq fois plus de dégâts que le canon de départ, mais il tire cinq fois moins souvent.'] },
-      { titre: 'Rythme des vagues', schema: 'vagues', texte: 'Les cinquante vagues ont été composées une par une. Des vagues chargées alternent avec des vagues plus courtes, afin de varier la pression. La vague la plus élevée atteinte est enregistrée comme record.' },
+      { titre: 'Treize canons à découvrir en plusieurs parties', schema: 'canons', texte: 'Après la vague 10, le joueur choisit l’un des trois canons proposés. Après la vague 20, il choisit une version plus avancée de ce canon. Il ne peut pas revenir en arrière, et doit donc relancer une partie pour essayer les autres.' },
+      { titre: 'Des armes puissantes, avec chacune un défaut', vue: 2, texte: ['Le laser brûle les ennemis en continu, le Splitter tire dans trois directions et le Blaster provoque des explosions qui font trembler l’écran.', 'Aucune arme n’est la meilleure partout. Le météore, par exemple, fait cinq fois plus de dégâts que le canon de départ mais tire cinq fois moins souvent : un tir manqué coûte cher.'] },
+      { titre: 'Cinquante vagues d’ennemis', schema: 'vagues', texte: 'J’ai réglé chaque vague séparément : le nombre d’ennemis, leur ordre et le temps entre deux apparitions. Une vague très chargée est souvent suivie d’une vague courte, pour laisser le joueur souffler et acheter des améliorations.' },
     ],
     qui: [
-      ['Ma contribution', ['J’ai réalisé l’ensemble du jeu : les mécaniques, l’équilibrage des vagues et des armes, l’interface et le développement en Kotlin.']],
+      ['Ma contribution', ['J’ai réalisé l’ensemble du jeu : les mécaniques, l’équilibrage des vagues et des armes, l’interface et le développement en Kotlin.']],
       ['Musique', ['La musique provient de Celeste Strawberry Jam et figure dans les crédits du jeu.']],
     ],
   },
@@ -47,28 +47,21 @@ const TEXTES = [
     video: 'deepvale',
     kind: 'Jeu web',
     title: 'Deepvale',
-    pitch: 'Un jeu de minage en ligne, pensé pour la progression à long terme et la compétition.',
+    pitch: 'Un jeu en ligne dans lequel on récolte des cristaux pour devenir le plus riche du classement.',
     langages: ['JavaScript'],
     meta: [
       ['Cadre', 'Projet personnel'],
       ['Année', '2026'],
       ['Outils', 'three.js, Node.js'],
     ],
-    intro: 'Les joueurs récoltent des cristaux, les vendent et améliorent leur équipement. L’objectif de conception est de créer un jeu addictif : une récolte agréable à répéter, un objectif toujours à portée et un classement en ligne qui entretient la compétition.',
+    intro: 'Deepvale est un jeu de minage en ligne, jouable dans le navigateur. Le joueur casse des cristaux, les vend, puis achète de meilleurs outils pour en casser davantage. J’ai voulu le rendre addictif : il y a toujours un achat proche, une zone à ouvrir ou un joueur à dépasser.',
     chiffres: [['5', 'zones'], ['12', 'compétences'], ['8', 'joueurs par serveur']],
     parties: [
-      { titre: 'Compétition', vue: 10, texte: ['Le classement général est commun à tous les serveurs et compte toutes les pièces gagnées par un joueur. Il est affiché dans le jeu, sur un panneau placé à côté de la base.', 'Un second classement porte sur une épreuve d’une minute. Un nouveau record améliore un bonus permanent, ce qui incite à retenter l’épreuve.'] },
-      { titre: 'Confort et sensations', texte: 'Le joueur répète la même action des milliers de fois. Le déplacement, le son et les règles de récolte ont été réglés pour que cette répétition reste agréable.', details: [
-        ['Saut tolérant', 'La hauteur dépend de la durée de l’appui. Une commande donnée jusqu’à 0,14 seconde avant l’atterrissage est mémorisée.'],
-        ['Déplacement fluide', 'Le personnage contourne les angles et les petits obstacles au lieu de rester bloqué.'],
-        ['Hasard encadré', 'Les objets courants apparaissent toutes les 18 à 24 cases récoltées. Le joueur évite ainsi les longues séries sans récompense.'],
-        ['Marge sur les bonus', 'Certains bonus demandent de se placer dans une zone. Un joueur qui vient d’en sortir le reçoit encore pendant 0,25 seconde.'],
-        ['Retour immédiat', 'Chaque coup affiche le gain obtenu. Les coups critiques et les compétences ont leur propre effet visuel.'],
-        ['Sons variés', 'Les sons fréquents possèdent plusieurs versions, et la même n’est jamais jouée deux fois de suite.'],
-      ] },
+      { titre: 'Miner, vendre et s’équiper', vue: 1, texte: ['Le joueur frappe les cristaux d’un champ jusqu’à remplir son sac, puis va les vendre. Avec les pièces, il achète un outil qui casse plus de cristaux à la fois, un sac plus grand ou une tenue qui augmente ses gains.', 'Il équipe aussi quatre compétences parmi douze. Sur l’image, l’une d’elles fait tomber un météore qui récolte toute une partie du champ.'] },
+      { titre: 'Un classement entre tous les joueurs', vue: 10, texte: ['Le classement compare le total des pièces gagnées par chaque joueur. Il est affiché sur un panneau à l’endroit où l’on arrive dans le jeu : chacun voit tout de suite qui est devant lui.', 'Il existe aussi une épreuve d’une minute, avec son propre classement. Battre son record augmente un bonus permanent, donc même un joueur loin de la première place a intérêt à la retenter.'] },
       {
-        titre: 'Zones',
-        texte: 'Les nouvelles zones s’ouvrent avec des pièces. Elles apportent un décor, des matériaux et un meilleur rendement, et donnent au joueur un objectif à long terme.',
+        titre: 'Cinq zones à découvrir l’une après l’autre',
+        texte: 'Le joueur commence dans une vallée et doit gagner assez de pièces pour ouvrir la suite du monde. Plus il avance, plus les cristaux rapportent. Les zones fermées restent visibles en noir et blanc sur la carte, avec un cadenas.',
         zones: [
           { nom: 'La vallée', prix: 'Zone de départ', vue: 5 },
           { nom: 'Les hautes terres d’érables', prix: '2 500 pièces', vue: 6 },
@@ -77,21 +70,28 @@ const TEXTES = [
           { nom: 'La montagne sacrée', prix: '600 000 pièces', vue: 9 },
         ],
       },
-      { titre: 'Compétences', vue: 1, texte: ['Le joueur équipe quatre compétences parmi les douze du jeu et compose sa propre combinaison. Elles se débloquent progressivement, afin de renouveler la façon de récolter.', 'Les trois plus puissantes s’obtiennent à la forge de la dernière zone. L’image montre l’une d’elles, un météore qui récolte plusieurs fois une zone circulaire.'] },
+      { titre: 'Une récolte agréable à répéter', texte: 'Dans ce type de jeu, on répète le même geste des milliers de fois. S’il est frustrant ou monotone, le joueur s’en va. J’ai donc travaillé les petits détails de cette action.', details: [
+        ['Le jeu évite les longues périodes de malchance', 'Un objet courant apparaît toutes les 18 à 24 cases récoltées, au lieu de dépendre d’un tirage à chaque coup.'],
+        ['Un joueur en retard de peu garde son bonus', 'Certains bonus demandent d’être au bon endroit au bon moment. En sortir 0,25 seconde trop tôt ne le fait pas perdre.'],
+        ['Le personnage ne reste pas coincé', 'S’il touche l’angle d’un mur ou d’un rocher, il le contourne et continue d’avancer.'],
+        ['Le saut accepte une touche pressée trop tôt', 'Si le joueur appuie juste avant de toucher le sol, le personnage saute dès qu’il atterrit.'],
+        ['Chaque coup donne un résultat visible', 'Le nombre de cristaux gagnés s’affiche à chaque coup. Il est plus gros et clignote lors d’un coup critique.'],
+        ['Les sons ne se répètent pas à l’identique', 'Les bruits fréquents, comme les pas ou les coups, existent en plusieurs versions choisies au hasard.'],
+      ] },
       {
         paire: [
-          { titre: 'Base du joueur', vue: 2, texte: 'L’établi, la table d’enchantement et le nid s’améliorent avec les matériaux récoltés. Certains travaux durent plusieurs heures et continuent lorsque le jeu est fermé, ce qui donne une raison de revenir.' },
-          { titre: 'Tirage des charms', vue: 3, texte: 'Chaque tirage donne un bonus au hasard, de 50 % de chances pour le rang courant à 0,05 % pour le plus rare. Trois charms identiques fusionnent, de sorte que les doublons restent utiles.' },
+          { titre: 'Une base à construire', vue: 2, texte: 'Le joueur construit un atelier pour fabriquer des objets, une table pour obtenir des bonus et un nid pour faire éclore des compagnons. Certaines constructions prennent plusieurs heures et avancent même quand le jeu est fermé : il a une raison de revenir plus tard.' },
+          { titre: 'Des bonus tirés au hasard', vue: 3, texte: 'Pour 1 000 pièces, la table donne un bonus au hasard. Le plus rare a 0,05 % de chances de sortir. Un tirage décevant sert quand même : trois bonus identiques se combinent en un meilleur.' },
         ],
       },
-      { titre: 'Rythme de progression', texte: 'Le jeu doit toujours proposer un prochain objectif. Des parties complètes ont été simulées avec trois types de joueurs, afin de repérer les périodes sans progression et de corriger les prix.', details: [
-        ['Début rapide', 'Les achats sont nombreux pendant les premières heures, puis s’espacent progressivement.'],
-        ['Quêtes sans fin', 'Une fois les quêtes principales terminées, le jeu en propose de nouvelles, de plus en plus longues.'],
+      { titre: 'Toujours un prochain objectif', texte: 'Un joueur qui ne sait plus quoi faire arrête de jouer. Pour l’éviter, des parties entières ont été simulées avec trois profils, du joueur occasionnel au joueur acharné. Les prix ont été corrigés là où la progression s’arrêtait trop longtemps.', details: [
+        ['Beaucoup d’achats au début', 'Les premières heures permettent d’acheter souvent, le temps de comprendre le jeu. Les achats s’espacent ensuite.'],
+        ['Des quêtes qui ne s’arrêtent jamais', 'Quatre personnages donnent des quêtes. Une fois celles-ci terminées, le jeu en crée de nouvelles, plus longues et mieux payées.'],
       ] },
-      { titre: 'Multijoueur', vue: 4, texte: ['Les joueurs d’un même serveur récoltent dans les mêmes champs. Certaines compétences renforcent aussi les joueurs proches, ce qui encourage à jouer ensemble.', 'Le serveur vérifie chaque récolte afin de limiter la triche et de garantir un classement équitable.'] },
+      { titre: 'Jusqu’à huit joueurs dans le même monde', vue: 4, texte: ['Les joueurs se voient, discutent et récoltent dans les mêmes champs. Certaines compétences renforcent aussi les joueurs proches : miner à plusieurs rapporte plus que miner seul.', 'Le serveur recalcule chaque récolte. Si un joueur modifie son jeu pour gagner plus de cristaux, le surplus lui est retiré.'] },
     ],
     qui: [
-      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : les zones et leurs prix, les outils, les compétences, les probabilités, les quêtes et le rythme de progression.', 'J’ai également dirigé l’aspect visuel, fourni des icônes et des images de référence, puis testé et validé les versions successives.']],
+      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : les zones et leurs prix, les outils, les compétences, les probabilités, les quêtes et le rythme de progression.', 'J’ai également dirigé l’aspect visuel, fourni des icônes et des images de référence, puis testé et validé les versions successives.']],
       ['Intelligence artificielle', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes. Cela concerne le moteur, les effets, l’interface et le serveur.', 'L’équilibrage que j’ai défini a été contrôlé par des parties simulées.']],
       ['Second développeur', ['Depuis décembre 2026, un second développeur intervient sur l’anti-triche. Il a aussi ajouté deux niveaux à la table d’enchantement.']],
     ],
@@ -102,7 +102,7 @@ const TEXTES = [
     video: 'polyrush',
     kind: 'Jeu web',
     title: 'Poly Rush',
-    pitch: 'Un jeu de parcours chronométré, avec des contrôles précis et un classement en ligne.',
+    pitch: 'Un jeu de parcours en 3D : atteindre l’arrivée plus vite que les autres joueurs.',
     langages: ['JavaScript'],
     meta: [
       ['Cadre', 'Projet personnel'],
@@ -110,28 +110,28 @@ const TEXTES = [
       ['Outils', 'three.js, Firebase'],
       ['Liens', [['Jouer', 'https://polyrush.github.io'], ['Code', 'https://github.com/PolyRush/polyrush.github.io']]],
     ],
-    intro: 'Le joueur doit terminer chaque niveau le plus rapidement possible. Le jeu est conçu pour être addictif : des essais courts, des contrôles qui pardonnent les petites erreurs et un classement en ligne qui donne toujours un temps à battre.',
+    intro: 'Poly Rush est un jeu de parcours en 3D, jouable dans le navigateur. Le joueur dirige un personnage qui court et saute de plateforme en plateforme jusqu’à l’arrivée, sans tomber. Le but est de finir le plus vite possible, puis de recommencer pour battre son temps et celui des autres.',
     chiffres: [['10', 'niveaux officiels'], ['1', 'niveau supplémentaire par semaine'], ['1 000', 'points pour le meilleur temps']],
     parties: [
-      { titre: 'Compétition', vue: 4, texte: ['Chaque niveau possède son classement, au millième de seconde. Le meilleur temps rapporte 1 000 points, et les points des autres joueurs sont calculés par rapport à ce temps.', 'Améliorer son temps rapporte donc des points, même loin de la première place. La somme des points établit le classement général.'] },
-      { titre: 'Tolérance du saut', schema: 'saut', texte: 'Un saut reste possible pendant 0,115 seconde après avoir quitté une plateforme. Ce délai est trop court pour être remarqué, mais il évite les chutes que le joueur jugerait injustes.' },
-      { titre: 'Confort de jeu', texte: 'La difficulté doit venir du niveau et non des contrôles. D’autres réglages complètent la tolérance du saut.', details: [
-        ['Saut anticipé', 'Une commande donnée jusqu’à 0,12 seconde avant l’atterrissage est exécutée au contact du sol.'],
-        ['Saut tardif', 'Un saut pris après le bord récupère la moitié de la hauteur déjà perdue. Il reste ainsi moins efficace qu’un saut bien placé.'],
-        ['Course réactive', 'Le personnage atteint sa vitesse maximale presque immédiatement et franchit les petits rebords sans sauter.'],
-        ['Essais identiques', 'Une touche suffit pour recommencer. Les plateformes mobiles reprennent leur position de départ, et chaque essai se déroule dans les mêmes conditions.'],
+      { titre: 'Des niveaux vastes, avec plusieurs chemins possibles', vue: 1, texte: ['Le trajet n’est pas imposé. Il y a un chemin évident, et d’autres plus courts mais plus risqués : sauter directement vers une plateforme éloignée, par exemple, au lieu de faire le détour.', 'Les joueurs trouvent donc leurs propres solutions. Quand quelqu’un réalise un temps bien meilleur, les autres savent qu’il existe un passage plus rapide et retournent le chercher.'] },
+      { titre: 'Un classement en ligne pour chaque niveau', vue: 4, texte: ['Le joueur le plus rapide d’un niveau reçoit 1 000 points. Les autres en reçoivent selon leur temps : deux fois plus lent, deux fois moins de points.', 'Il n’est pas nécessaire d’être premier pour progresser. Gagner une demi-seconde sur un niveau rapporte des points et peut suffire à dépasser un ami au classement général.'] },
+      { titre: 'Un jeu tolérant avec les petites erreurs', schema: 'saut', texte: 'Le joueur saute souvent au dernier moment, au bord d’une plateforme. S’il appuie un peu trop tard, le saut fonctionne quand même pendant 0,115 seconde. Sans cette marge, il tomberait en étant persuadé d’avoir appuyé à temps.' },
+      { titre: 'Un personnage qui répond immédiatement', texte: 'Pour avoir envie de recommencer vingt fois un niveau, le joueur doit sentir que ses échecs viennent de lui, et non des commandes.', details: [
+        ['Une touche pressée trop tôt compte aussi', 'Si le joueur appuie juste avant de toucher le sol, le personnage saute dès qu’il atterrit.'],
+        ['Un saut en retard reste moins bon', 'Il monte un peu moins haut qu’un saut fait au bon moment. Le jeu pardonne l’erreur, mais la précision reste récompensée.'],
+        ['Le personnage démarre et s’arrête net', 'Il atteint sa vitesse maximale presque aussitôt, ce qui permet de se placer précisément avant un saut.'],
+        ['Recommencer prend un instant', 'Après une chute ou en appuyant sur une touche, le joueur est replacé au départ. Les plateformes mobiles reviennent aussi à leur position initiale.'],
       ] },
-      { titre: 'Recherche du meilleur trajet', vue: 1, texte: ['Les niveaux combinent des sauts, des échelles, des tapis roulants, des plateformes mobiles et des murs à contourner.', 'Une chute ramène directement au départ. Le joueur apprend le parcours, repère les passages plus rapides et améliore son temps essai après essai.'] },
       {
         paire: [
-          { titre: 'Éditeur de niveaux', vue: 2, texte: 'L’éditeur permet de modifier un niveau et de le tester immédiatement. Huit des dix niveaux officiels ont été construits avec cet outil.' },
-          { titre: 'Difficulté progressive', vue: 3, texte: 'Les niveaux se débloquent un par un et les trois derniers sont nettement plus difficiles. Le niveau 10, le plus grand, compte 243 blocs.' },
+          { titre: 'Des niveaux de plus en plus difficiles', vue: 3, texte: 'Le jeu compte dix niveaux, avec des échelles, des tapis roulants et des plateformes qui se déplacent. Terminer un niveau ouvre la suite. Les trois derniers sont nettement plus difficiles, et le dernier est le plus grand.' },
+          { titre: 'Un éditeur pour les construire', vue: 2, texte: 'J’ai utilisé cet éditeur pour créer huit des dix niveaux. Il permet de placer des blocs et d’essayer le niveau aussitôt, donc de vérifier chaque saut en le jouant.' },
         ],
       },
-      { titre: 'Classement équitable et renouvelé', schema: 'controles', texte: 'Chaque course envoyée est rejouée avec la physique du jeu afin de vérifier le temps annoncé. Un nouveau niveau est ajouté chaque semaine, pour que la compétition se poursuive.' },
+      { titre: 'Un nouveau niveau chaque semaine', schema: 'controles', texte: 'Un niveau inédit sort chaque lundi, et tous les joueurs repartent de zéro sur son classement. Il est créé automatiquement, puis terminé par un robot pour vérifier qu’il est faisable. Les temps des joueurs sont eux aussi contrôlés : le jeu rejoue chaque course pour écarter les tricheurs.' },
     ],
     qui: [
-      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : le comportement du saut et de la course, les obstacles, les niveaux, les points et les règles du classement.', 'J’ai testé les versions successives et choisi les réglages conservés.']],
+      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : le comportement du saut et de la course, les obstacles, les niveaux, les points et les règles du classement.', 'J’ai testé les versions successives et choisi les réglages conservés.']],
       ['Intelligence artificielle', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes. Cela concerne le moteur physique, l’éditeur, le générateur de niveaux, les comptes et l’anti-triche.']],
     ],
   },
@@ -223,10 +223,10 @@ const TEXTES = [
     chiffres: [['24 h', 'pour tout développer'], ['6', 'outils à sa disposition'], ['2', 'modèles d’IA pris en charge']],
     detail: 2,
     vues: [
-      ['2', 'La demande', 'La question est transmise en temps réel au serveur. L’assistant sélectionne l’outil adapté : restaurants, spas, menus, météo, recherche web ou création d’un client.'],
+      ['2', 'La demande', 'La question est transmise en temps réel au serveur. L’assistant sélectionne l’outil adapté : restaurants, spas, menus, météo, recherche web ou création d’un client.'],
       ['3', 'Le personnage', 'L’assistant est représenté par un personnage, affiché à côté de chaque réponse.'],
     ],
-    note: 'Le système de l’hôtel n’est plus en ligne : les réponses visibles sur les images sont des exemples.',
+    note: 'Le système de l’hôtel n’est plus en ligne : les réponses visibles sur les images sont des exemples.',
   },
   {
     id: 'sabot-de-venus',
@@ -294,7 +294,7 @@ const TEXTES = [
     detail: 3,
     vues: [
       ['2', 'Une partie', 'La carte défile autour du personnage. La barre verte indique la vie, la rouge le chargeur.'],
-      ['3', 'Les personnages', 'Trois mages et trois ennemis : le squelette, l’escargot et le blob.'],
+      ['3', 'Les personnages', 'Trois mages et trois ennemis : le squelette, l’escargot et le blob.'],
       ['4', 'Le premier CyberShotMan', 'Le jeu d’origine, que j’avais programmé en Python en classe de Terminale.'],
     ],
     note: 'Les écrans de la version Wii ont été recomposés à partir du code et des images du jeu. Les équipements et le boss prévus au départ n’ont pas été terminés.',
@@ -312,7 +312,7 @@ const TEXTES = [
       ['Écoute', '[Casque, vinyle, plateforme…]'],
       ['Joue de', '[Instrument, ou rien]'],
     ],
-    intro: 'La musique est aussi le sujet d’un de mes projets : Musicode, un catalogue de morceaux que chacun range dans sa bibliothèque et note. [Une phrase sur la place de la musique au quotidien.]',
+    intro: 'La musique est aussi le sujet d’un de mes projets : Musicode, un catalogue de morceaux que chacun range dans sa bibliothèque et note. [Une phrase sur la place de la musique au quotidien.]',
     body: ['[Ce que j’écoute en ce moment.]', '[Un album qui a compté.]', '[Un concert, un festival.]'],
     points: ['[Morceau du moment]', '[Album de chevet]', '[Concert marquant]'],
     figure: ['[MORCEAU 1]', '[MORCEAU 2]', '[MORCEAU 3]'],
@@ -333,8 +333,8 @@ const TEXTES = [
     intro: 'La plupart des projets présentés sur ce site sont des jeux. [Une phrase sur ce que j’aime dans un jeu.]',
     body: [
       '[Les jeux qui m’ont marqué.]',
-      '[Ce que je regarde quand je joue : le rythme, les sensations, la lumière…]',
-      'J’ai conçu trois jeux complets : un jeu de tir sur Android, un jeu de minage en ligne et un jeu de parcours chronométré.',
+      '[Ce que je regarde quand je joue : le rythme, les sensations, la lumière…]',
+      'J’ai conçu trois jeux complets : un jeu de tir sur Android, un jeu de minage en ligne et un jeu de parcours chronométré.',
       'En Terminale, j’ai programmé CyberShotMan, un jeu de tir en Python. Sa suite, réalisée en équipe à l’IUT, se joue sur Wii.',
     ],
     points: ['[Jeu préféré]', '[Jeu du moment]', 'Shape Madness, sur Android', 'Deepvale et Poly Rush, dans le navigateur', 'CyberShotMan 2, sur Wii'],
@@ -373,7 +373,7 @@ const TEXTES = [
       ['Équipe', 'Seul développeur, équipe de trois'],
     ],
     intro:
-      "Je développe et je maintiens les applications métier de l'usine : l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
+      "Je développe et je maintiens les applications métier de l'usine : l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
     body: [
       '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
     points: ["Application d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
@@ -394,8 +394,8 @@ const TEXTES = [
       ['Parcours', '[Parcours ou spécialité]'],
     ],
     intro: "Le BUT Informatique se déroule en trois ans, avec des cours, des projets de groupe et une alternance chez Valeo.",
-    body: ['Une partie des projets présentés sur ce site a été réalisée pendant cette formation, seul ou en équipe : Shape Madness, Musicode, Morpion, Le Sabot de Vénus et CyberShotMan 2.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
-    points: ['3ᵉ année en alternance', 'Nuit de l’Info 2024 : première place sur un défi', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
+    body: ['Une partie des projets présentés sur ce site a été réalisée pendant cette formation, seul ou en équipe : Shape Madness, Musicode, Morpion, Le Sabot de Vénus et CyberShotMan 2.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
+    points: ['3ᵉ année en alternance', 'Nuit de l’Info 2024 : première place sur un défi', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
     figure: ['BUT 1', 'BUT 2', 'BUT 3', 'DIPLÔME'],
     figCap: 'FIG. BUT INFORMATIQUE — 2024 → 2027',
   },
