@@ -1,6 +1,7 @@
 // Le démarrage : chaque étape est courte, et l'écran de chargement respire entre deux.
 import './styles/index.css';
 import { $, $$, attendre, auPlus, imageSuivante } from './coeur/outils.js';
+import { chargerEnFond, chargerPetites } from './coeur/petites.js';
 import { ScrollTrigger, gsap, hauteurEcran, lenis, reduit, tex } from './coeur/page.js';
 import { lancerBoucle } from './coeur/boucle.js';
 import { etalonner, etatQualite } from './coeur/qualite.js';
@@ -78,7 +79,7 @@ const ETAPES = [
 ];
 
 async function demarrer() {
-  const peintures = $$('.tl__thumb canvas[data-tex], [data-folder]').length, total = 1 + NB_PROGRAMMES + ETAPES.length + peintures * 0.5 + 5; let fait = 0;
+  const peintures = $$('.tl__thumb canvas[data-tex], [data-folder]').length, total = 1 + NB_PROGRAMMES + ETAPES.length + peintures * 0.5 + 6; let fait = 0;
   const avancer = (n = 1) => { fait += n; ecran.avancer(fait / total); };
   // une étape qui échoue ne doit jamais empêcher le site de s'ouvrir
   const tenter = async (nom, fn) => { try { await fn(); } catch (e) { console.error(`[démarrage] ${nom}`, e); } avancer(); await imageSuivante(); };
@@ -95,6 +96,7 @@ async function demarrer() {
   await tenter('essai', async () => { await auPlus(site.hero.pret, 5000); if (site.hero.essayer) { const { msParMpx, mpx } = site.hero.essayer(); etalonner(msParMpx, mpx); } });
   await tenter('vidéo', () => auPlus(site.mur?.amorcer(), 3500));
   await tenter('passions', async () => { await auPlus(site.atelier?.chargement, 6000); site.fichePassion?.prechauffer(); });
+  await tenter('petites images', () => auPlus(chargerPetites(), 6000));
   await tenter('textes', () => { site.manifeste.prechauffer(); site.hero.prechauffer?.(); });
   await tenter('mise en page', async () => {
     await auPlus(site.textures, 8000); if (document.readyState !== 'complete') await auPlus(new Promise((ok) => addEventListener('load', ok, { once: true })), 8000);
@@ -113,6 +115,9 @@ async function demarrer() {
     gsap.timeline().to(site.hero.montee, { a: 1, ...ligne }, depart).to(site.hero.montee, { b: 1, ...ligne }, '<0.12')
       .from('.hero__corners > *', { opacity: 0, y: 14, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, depart + 0.6).add(() => gsap.ticker.lagSmoothing(0));
   });
+  // les captures des trois jeux, dès qu'on approche des projets
+  const captures = Object.entries({ 'shape-madness': 2, deepvale: 12, polyrush: 4 }).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => `./captures/${id}-${i + 1}.webp`));
+  new IntersectionObserver(([v], o) => { if (v.isIntersecting) { o.disconnect(); chargerEnFond(captures); } }, { rootMargin: '150% 0px' }).observe($('#projets'));
   document.body.classList.remove('is-loading'); lenis.start(); site.fiches?.ouvrirDepuisAdresse();
 }
 // pour les essais : __site.qualite() donne le niveau de chaque scène

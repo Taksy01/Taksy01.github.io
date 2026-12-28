@@ -313,6 +313,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.45s;
+}
+.pv__image img.est-attendue {
+  opacity: 0;
 }
 .pv__image i {
   position: absolute;
@@ -1213,6 +1217,14 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* rien n'apparaît avant que tous les dessins soient prêts */
+.scene > * {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.scene.est-prete > * {
+  opacity: 1;
+}
 .scene canvas {
   position: absolute;
   inset: 0;
@@ -1270,6 +1282,36 @@
   border-top: 1px solid var(--line-d);
   padding-top: clamp(32px, 4vw, 56px);
 }
+/* les chiffres d'un gros projet : très grands, seulement leur contour */
+.pv__chiffres--trait {
+  grid-template-columns: repeat(var(--n), auto);
+  justify-content: start;
+  gap: clamp(28px, 8vw, 150px);
+}
+.pv__chiffres--trait div {
+  border: 0;
+  padding: 0;
+}
+.pv__chiffres--trait dd {
+  font-size: clamp(34px, calc(24vw / var(--n)), calc(400px / var(--n)));
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+  color: #0a0b0e;
+  -webkit-text-stroke: clamp(2px, 0.32vw, 5px) #f4f6f8;
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+.pv__chiffres--trait dt {
+  margin-top: clamp(16px, 2vw, 30px);
+  color: var(--slate-2);
+  font-size: clamp(14px, 1.3vw, 19px);
+}
+.gp__qui header {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: baseline;
+  gap: 16px 24px;
+}
 .gp__roles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -1300,6 +1342,13 @@
   }
 }
 @media (width<=760px) {
+  .pv__chiffres--trait dd {
+    font-size: clamp(30px, calc(40vw / var(--n) - 8px), 90px);
+    -webkit-text-stroke-width: 2px;
+  }
+  .gp__qui header {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .gp__paire {
     grid-template-columns: minmax(0, 1fr);
     gap: 64px;

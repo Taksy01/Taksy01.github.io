@@ -9,6 +9,7 @@ import { angleDe, elanDe, incliner } from '../dossiers/dossiers.js';
 import { brouiller, couperLettres } from '../effets/texte.js';
 import { FICHES } from './contenu.js';
 import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
+import { reveler } from '../coeur/petites.js';
 import { animerGrand, dessinerGrand } from './grands.js';
 import { creerLoupe } from './loupe.js';
 import { creerZoom } from './zoom.js';
@@ -139,7 +140,7 @@ export function creerFiches({ images, fichePassion }) {
     champ('pitch').innerHTML = baliser(e.pitch);
     champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
     champ('langages').innerHTML = e.langages
-      ? `<span class="mono">${e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l]}.svg" alt="" /><b>${l}</b></li>`).join('')}</ul>`
+      ? `<span class="mono">${e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l]}.svg" alt="" decoding="sync" /><b>${l}</b></li>`).join('')}</ul>`
       : '';
     champ('intro').innerHTML = baliser(e.intro);
     champ('body').innerHTML = (e.body || []).map((e) => `<p>${baliser(e)}</p>`).join('');
@@ -147,6 +148,7 @@ export function creerFiches({ images, fichePassion }) {
     champ('vedette').innerHTML = e.vues ? imageProjet(e, 1, e.title) : '';
     champ('dossier').innerHTML = e.parties ? dessinerGrand(e, imageProjet) : e.vues ? dessinerDossier(e) : '';
     animerGrand(champ('dossier'));
+    reveler($$('.pv__image img', racine));
     champ('flow').innerHTML = (e.figure || [])
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');

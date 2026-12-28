@@ -18,13 +18,12 @@ const TEXTES = [
     langages: ['Kotlin'],
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],
-      ['Réalisation', 'Seul'],
       ['Année', '2026'],
       ['Outils', 'Android Studio'],
       ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
     intro: 'Shape Madness est un jeu de tir sur téléphone. Des formes géométriques avancent vers un canon, et il faut les détruire avant qu’elles ne le touchent.',
-    chiffres: [['50', 'vagues d’ennemis'], ['13', 'types de canons'], ['3', 'types d’ennemis']],
+    chiffres: [['50', 'vagues d’ennemis'], ['13', 'types de canons']],
     parties: [
       { titre: 'Trois types d’ennemis', schema: 'scene', texte: 'Les triangles sont les plus rapides et les pentagones les plus résistants. Quand un ennemi touche le canon, le joueur perd de la vie.' },
       { titre: 'Comment on vise ?', schema: 'visee', texte: 'Le joueur tient son téléphone à plat et le fait tourner. Le canon suit le mouvement et tire automatiquement.' },
@@ -32,6 +31,12 @@ const TEXTES = [
       { titre: 'Chaque partie peut être différente', schema: 'canons', texte: 'À deux moments de la partie, le joueur choisit comment son canon évolue. Il n’obtient qu’une seule arme finale sur neuf, il faut donc rejouer pour découvrir les autres.' },
       { titre: 'Des armes qui ont chacune leur style', vue: 2, texte: ['Le canon peut devenir un laser ou un railgun, provoquer des explosions ou lancer des météores.', 'Certaines armes visent un seul ennemi, d’autres touchent tout un groupe.'] },
       { titre: 'Une difficulté qui monte par étapes', schema: 'vagues', texte: 'J’ai composé les cinquante vagues d’ennemis une par une, en alternant les moments difficiles et les moments plus calmes.' },
+    ],
+    par: 'J’ai réalisé ce jeu seul, pendant mon BUT Informatique.',
+    qui: [
+      ['Conception', ['J’ai imaginé les règles du jeu, les ennemis et les treize canons.']],
+      ['Interface', ['J’ai conçu les menus et tout ce que le joueur voit à l’écran.']],
+      ['Code', ['J’ai développé le jeu en Kotlin, sur Android Studio.']],
     ],
   },
   {

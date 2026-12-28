@@ -7,7 +7,7 @@ const textes = (t) => [].concat(t).map((p) => `<p>${p}</p>`).join('');
 
 export function dessinerGrand(e, imageProjet) {
   let cote = 0;
-  const image = (n, titre) => imageProjet(e, n, titre, 'loading="lazy" ');
+  const image = (n, titre) => imageProjet(e, n, titre);
   const partie = (p) => {
     if (p.paire) {
       return `<div class="gp__paire">${p.paire.map((q) => `<figure class="gp__vue">${image(q.vue, q.titre)}<figcaption><h3>${q.titre}</h3>${textes(q.texte)}</figcaption></figure>`).join('')}</div>`;
@@ -20,9 +20,9 @@ export function dessinerGrand(e, imageProjet) {
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
     return `<section class="gp__partie"><header><h3>${p.titre}</h3><div>${textes(p.texte)}</div></header>${corps}</section>`;
   };
-  return `<dl class="pv__chiffres">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
+  return `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
     <div class="gp">${e.parties.map(partie).join('')}
-      ${e.qui ? `<section class="gp__qui"><h3>Réalisation</h3><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div></section>` : ''}
+      ${e.qui ? `<section class="gp__qui"><header><h3>Réalisation</h3>${e.par ? `<p>${e.par}</p>` : ''}</header><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div></section>` : ''}
     </div>${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
 }
 

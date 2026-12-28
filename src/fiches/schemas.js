@@ -1,6 +1,6 @@
 // Les schémas des trois gros projets. Tous viennent du code des jeux : les canons et les vagues de Shape Madness,
 // les réglages de saut de Poly Rush.
-const canon = (id, nom, effet) => `<div class="canons__un"><img src="./canons/${id}.webp" alt="" loading="lazy" decoding="async" /><p><b>${nom}</b><span>${effet}</span></p></div>`;
+const canon = (id, nom, effet) => `<div class="canons__un"><img src="./canons/${id}.webp" alt="" decoding="sync" /><p><b>${nom}</b><span>${effet}</span></p></div>`;
 
 const FAMILLES = [
   [['sniper', 'Sniper', 'dégâts doublés'], [['laser', 'Laser', 'rayon continu'], ['railgun', 'Railgun', 'rayon instantané, dégâts × 5'], ['blaster', 'Blaster', 'balles explosives']]],
@@ -98,6 +98,6 @@ const visee = () => {
 };
 
 // La scène : une petite partie, avec les dessins du jeu (scene.js)
-const scene = () => `<div class="scene" data-scene role="img" aria-label="Un canon tire sur un triangle, un carré et un pentagone qui avancent vers lui."><canvas></canvas><p class="scene__gain" aria-hidden="true"><img src="./jeu/diamond.webp" alt="" draggable="false" /><b>0</b></p></div>`;
+const scene = () => `<div class="scene" data-scene role="img" aria-label="Un canon tire sur un triangle, un carré et un pentagone qui avancent vers lui."><canvas></canvas><p class="scene__gain" aria-hidden="true"><img src="./jeu/diamond.webp" alt="" draggable="false" decoding="sync" /><b>0</b></p></div>`;
 
 export const SCHEMAS = { canons, vagues, saut, visee, scene };

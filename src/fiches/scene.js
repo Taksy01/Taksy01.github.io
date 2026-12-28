@@ -2,6 +2,7 @@
 // Le canon tire seul. Il suit le pointeur quand il est sur la scène ; sinon, il vise l'ennemi le plus proche.
 import { $ } from '../coeur/outils.js';
 import { gsap, reduit } from '../coeur/page.js';
+import { petite } from '../coeur/petites.js';
 
 // vie, vitesse (en tailles d'ennemi par seconde), durée d'un tour, diamants, place de départ, dessin : hauteur et centre
 const TYPES = [
@@ -21,12 +22,6 @@ const hasard = (a, b) => a + Math.random() * (b - a);
 let ecoute = null;
 let arreter = null;
 
-const charger = (src) => {
-  const im = new Image();
-  im.src = src;
-  return im;
-};
-
 export function animerScene(el, fiche) {
   ecoute?.abort(); // la fiche d'avant
   arreter?.();
@@ -38,15 +33,14 @@ export function animerScene(el, fiche) {
   const toile = $('canvas', el);
   const g = toile.getContext('2d');
   const compteur = $('.scene__gain b', el);
-  const images = Object.fromEntries(['triangle', 'square', 'pentagon', 'ball', 'diamond'].map((n) => [n, charger(`./jeu/${n}.webp`)]));
-  images.canon = charger('./canons/base.webp');
+  const images = Object.fromEntries(['triangle', 'square', 'pentagon', 'ball', 'diamond'].map((n) => [n, petite(`./jeu/${n}.webp`)]));
+  images.canon = petite('./canons/base.webp');
 
   let L = 0;
   let H = 0;
   let T = 100; // la taille d'un ennemi
   let canon = { x: 0, y: 0 };
   let angle = 0.6;
-  let recul = 0;
   let touche = 0;
   let recharge = 0.3;
   let gain = 0;
@@ -106,12 +100,10 @@ export function animerScene(el, fiche) {
       const a = borner(Math.atan2(but[0] - canon.x, canon.y - but[1]), -LIMITE, LIMITE);
       angle += (a - angle) * (1 - Math.exp(-(vise ? 18 : 7) * dt));
     }
-    recul = Math.max(0, recul - dt * 7);
     touche = Math.max(0, touche - dt * 2.2);
     recharge -= dt;
     if (recharge <= 0) {
       recharge += CADENCE;
-      recul = 1;
       tirs.push({ x: canon.x + Math.sin(angle) * T * 0.66, y: canon.y - Math.cos(angle) * T * 0.66, a: angle });
     }
     // les tirs
@@ -227,9 +219,8 @@ export function animerScene(el, fiche) {
     const cl = T * 0.72;
     const ch = (cl * 193) / 109;
     g.save();
-    g.translate(canon.x + Math.sin(touche * 34) * touche * T * 0.05, canon.y);
+    g.translate(canon.x, canon.y);
     g.rotate(angle);
-    g.translate(0, recul * T * 0.05);
     if (touche) {
       g.filter = `sepia(${touche}) saturate(${1 + touche * 5}) hue-rotate(${-45 * touche}deg)`;
     }
@@ -267,19 +258,25 @@ export function animerScene(el, fiche) {
   };
   const taille = new ResizeObserver(mesurer);
   taille.observe(el);
-  Object.values(images).forEach((im) => im.addEventListener('load', dessiner, { once: true }));
+  // rien ne se montre avant que tout soit là
+  let pret = false;
+  Promise.all(Object.values(images).map((im) => im.pret)).then(() => {
+    pret = true;
+    dessiner();
+    el.classList.add('est-prete');
+  });
 
-  // le pointeur : la scène et ses abords
-  const suivre = (ev, marge) => {
+  // le pointeur ne compte que dans la scène, du haut jusqu'au canon ; plus haut ou plus bas, le canon reprend la visée
+  const suivre = (ev) => {
     const b = el.getBoundingClientRect();
     if (!b.width) {
       return;
     }
     const x = (ev.clientX - b.left) / b.width;
     const y = (ev.clientY - b.top) / b.height;
-    if (ev.clientY < b.top - marge || ev.clientY > b.bottom + marge) {
+    if (y < 0 || y > canon.y / H || x < 0 || x > 1) {
       if (vise && !lacher) {
-        lacher = 0.6;
+        lacher = 0.25;
       }
       return;
     }
@@ -290,15 +287,18 @@ export function animerScene(el, fiche) {
       dessiner();
     }
   };
-  fiche.addEventListener('pointermove', (ev) => ev.pointerType === 'mouse' && suivre(ev, 90), { signal });
-  el.addEventListener('pointerdown', (ev) => suivre(ev, 0), { signal });
-  el.addEventListener('pointermove', (ev) => ev.pointerType !== 'mouse' && suivre(ev, 0), { signal });
+  fiche.addEventListener('pointermove', (ev) => ev.pointerType === 'mouse' && suivre(ev), { signal });
+  el.addEventListener('pointerdown', (ev) => suivre(ev), { signal });
+  el.addEventListener('pointermove', (ev) => ev.pointerType !== 'mouse' && suivre(ev), { signal });
   ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, (ev) => { if (ev.pointerType !== 'mouse') { lacher = 1.6; } }, { signal }));
   fiche.addEventListener('pointerleave', () => { lacher = vise ? 0.6 : 0; }, { signal });
 
   // la partie ne tourne que lorsqu'on la voit
   let tourne = false;
   const image = (_, ms) => {
+    if (!pret) {
+      return;
+    }
     avancer(Math.min(ms, 40) / 1000);
     dessiner();
   };
