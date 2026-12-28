@@ -14,7 +14,6 @@ const TEXTES = [
     video: 'shape-madness',
     kind: 'Jeu mobile',
     title: 'Shape Madness',
-    pitch: 'Un jeu de tir sur Android dans lequel on vise en tournant son téléphone.',
     langages: ['Kotlin'],
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],

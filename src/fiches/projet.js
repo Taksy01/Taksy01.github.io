@@ -137,7 +137,7 @@ export function creerFiches({ images, fichePassion }) {
     tenirTitre(champ('title'));
     couperLettres($('.line-mask > span', champ('title')));
     couperLignes(champ('title'));
-    champ('pitch').innerHTML = baliser(e.pitch);
+    champ('pitch').innerHTML = baliser(e.pitch || '');
     champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
     champ('langages').innerHTML = e.langages
       ? `<span class="mono">${e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l]}.svg" alt="" decoding="sync" /><b>${l}</b></li>`).join('')}</ul>`

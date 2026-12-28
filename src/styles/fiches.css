@@ -265,6 +265,18 @@
   flex-wrap: wrap;
   gap: 6px 20px;
 }
+/* sans phrase sous le titre, les renseignements passent sur une ligne */
+.pv__pitch:empty {
+  display: none;
+}
+.pv__pitch:empty + .pv__meta {
+  grid-column: 1 / -1;
+}
+@media (width > 760px) {
+  .pv__pitch:empty + .pv__meta {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 /* sur une tablette, les renseignements prennent toute la largeur : à droite du titre, ils n'ont plus la place */
 @media (760px < width <= 1000px) {
   .pv__head .pv__meta {
