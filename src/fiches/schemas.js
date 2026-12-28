@@ -39,13 +39,12 @@ const saut = () => {
   const duree1 = 100 / G, duree2 = (v2 + Math.sqrt(v2 * v2 - 2 * G * chute)) / G;
   const x1 = X0 + C * duree1 * U, x2 = X0 + (tard + C * duree2) * U, sommet = Y0 - (2500 / (2 * G)) * U;
   const perso = (x, y, cl = '') => `<g class="saut__perso ${cl}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-17" y="-92" width="34" height="42" rx="5"/><rect x="-11" y="-118" width="22" height="23" rx="5"/><rect x="-15" y="-48" width="13" height="48" rx="4"/><rect x="2" y="-48" width="13" height="48" rx="4"/></g>`;
-  return `<div class="saut__cadre"><svg class="saut" viewBox="0 0 1000 460" role="img" aria-label="Schéma du saut : un saut pris au bord monte de Hauteur du saut ; un saut pris 0,115 seconde après le bord part encore, et va un peu plus loin.">
+  return `<div class="saut__cadre"><svg class="saut" viewBox="0 0 1000 460" role="img" aria-label="Schéma du saut : une touche pressée 0,115 seconde après le bord de la plateforme déclenche encore le saut, qui monte un peu moins haut et atteint l’arrivée.">
     <path class="saut__sol" d="M0 ${Y0}H${X0}V460H0Z"/><path class="saut__sol" d="M${(x2 - 34).toFixed(1)} ${Y0}H1000V460H${(x2 - 34).toFixed(1)}Z"/>
     <rect class="saut__zone" x="${X0}" y="46" width="${(tard * U).toFixed(1)}" height="414"/>
     <polyline class="saut__un" points="${arc(0, 0, 50, duree1)}"/><polyline class="saut__chute" points="${arc(0, 0, 0, T)}"/><polyline class="saut__deux" points="${arc(tard, -chute, v2, duree2)}"/>
     ${perso(130, Y0, 'est-pale')}${perso(X0 - 4, Y0)}${perso(X0 + tard * U, Y0 + chute * U, 'est-tard')}
     <path class="saut__cote" d="M${(X0 + C * 0.2548 * U).toFixed(1)} ${sommet.toFixed(1)}V${Y0}"/>
-    <text x="${(X0 + C * 0.2548 * U + 14).toFixed(1)}" y="322">Hauteur du saut</text>
     <text class="est-tard" x="${X0 + 6}" y="32">0,115 s</text>
     <text class="est-sol" x="24" y="${Y0 + 42}">Plateforme</text><text class="est-sol" x="${(x2 - 12).toFixed(1)}" y="${Y0 + 42}">Arrivée</text>
   </svg></div>
