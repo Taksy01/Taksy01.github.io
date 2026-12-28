@@ -1,11 +1,15 @@
-// La scène de Shape Madness : trois ennemis, le canon et ses tirs, figés. Le canon se tourne vers le pointeur ; l'ennemi visé réagit.
+// La scène de Shape Madness : trois ennemis, le canon et ses tirs, figés dans la page. Le canon se tourne vers le pointeur,
+// où qu'il soit dans la fiche ; l'ennemi visé réagit.
 import { $, $$ } from '../coeur/outils.js';
 import { gsap, reduit } from '../coeur/page.js';
 
 const LIMITE = 84; // le canon ne tire pas derrière lui, en degrés
 const TIRS = 9;
 
-export function animerScene(el) {
+let ecoute = null;
+
+export function animerScene(el, fiche) {
+  ecoute?.abort(); // la fiche d'avant
   if (!el) {
     return;
   }
@@ -14,6 +18,7 @@ export function animerScene(el) {
   tirs.innerHTML = Array.from({ length: TIRS }, () => '<img src="./jeu/ball.webp" alt="" draggable="false" />').join('');
   const balles = [...tirs.children];
   const ennemis = $$('.scene__ennemi', el);
+  ecoute = new AbortController();
   const etat = { a: 0 };
   let vise = null;
 
@@ -32,9 +37,9 @@ export function animerScene(el) {
       const [x, y] = centre(e);
       const loin = (x - cx) * dir[0] + (y - cy) * dir[1];
       const ecart = Math.abs((x - cx) * dir[1] - (y - cy) * dir[0]);
-      const rayon = e.offsetWidth * 0.42;
+      const rayon = e.offsetWidth * 0.54;
       if (loin > 0 && ecart < rayon && loin < fin) {
-        fin = loin - Math.sqrt(rayon * rayon - ecart * ecart);
+        fin = loin - Math.sqrt(rayon * rayon - ecart * ecart) + rayon * 0.3;
         touche = e;
       }
     });
@@ -44,7 +49,11 @@ export function animerScene(el) {
     balles.forEach((b, i) => {
       const d = canon.offsetWidth * 1.12 + i * pas;
       b.style.transform = `translate(-50%, ${(-d).toFixed(1)}px)`;
-      b.style.opacity = d < fin ? 1 : 0;
+      // et s'effacent avant de sortir de la scène
+      const haut = cy + dir[1] * d;
+      const large = cx + dir[0] * d;
+      const bord = Math.min(haut, large, el.offsetWidth - large);
+      b.style.opacity = d < fin ? Math.max(0, Math.min(1, bord / 60)).toFixed(2) : 0;
     });
     ennemis.forEach((e) => e.classList.toggle('est-vise', e === touche));
   };
@@ -55,8 +64,11 @@ export function animerScene(el) {
     vise = [((ev.clientX - b.left) * k) / el.offsetWidth, ((ev.clientY - b.top) * k) / el.offsetHeight];
     tourner(angle(vise[0] * el.offsetWidth, vise[1] * el.offsetHeight));
   };
-  el.addEventListener('pointermove', suivre);
-  el.addEventListener('pointerdown', suivre);
+  // la souris : dans toute la fiche ; le doigt : sur la scène, pour ne pas bouger pendant qu'on fait défiler
+  const { signal } = ecoute;
+  fiche.addEventListener('pointermove', (ev) => ev.pointerType === 'mouse' && suivre(ev), { signal });
+  el.addEventListener('pointerdown', suivre, { signal });
+  el.addEventListener('pointermove', (ev) => ev.pointerType !== 'mouse' && suivre(ev), { signal });
   // au départ, et quand la taille change : le pentagone, ou le dernier point visé
   new ResizeObserver(() => {
     if (el.offsetWidth) {

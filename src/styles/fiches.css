@@ -1198,17 +1198,17 @@
   background: var(--red-hot);
 }
 
-/* la scène de Shape Madness : les dessins du jeu, sur son fond */
+/* la scène de Shape Madness : les dessins du jeu, posés directement sur la page */
 .gp__schema:has(.scene) {
-  overflow: hidden;
-  background: radial-gradient(60% 90% at 50% 60%, #242635, #14151d 60%, #0d0e13);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   padding: 0;
 }
 .scene {
-  --t: clamp(62px, 8.4vw, 118px);
+  --t: clamp(66px, 10vw, 146px);
   position: relative;
-  height: clamp(320px, 35vw, 480px);
-  cursor: crosshair;
+  height: clamp(330px, 36vw, 520px);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -1228,19 +1228,19 @@
 }
 .scene__ennemi--triangle {
   --r: -14deg;
-  left: 15%;
-  top: 40%;
+  left: 6%;
+  top: 42%;
 }
 .scene__ennemi--square {
   --r: 18deg;
-  --t: clamp(55px, 7.5vw, 105px);
-  left: 37%;
-  top: 13%;
+  --t: clamp(59px, 9vw, 130px);
+  left: 31%;
+  top: 8%;
 }
 .scene__ennemi--pentagon {
   --r: 9deg;
-  left: 70%;
-  top: 22%;
+  left: 76%;
+  top: 16%;
 }
 /* la barre de vie du jeu, qui n'apparaît que sur un ennemi touché */
 .scene__ennemi i {
@@ -1275,7 +1275,7 @@
 .scene__canon {
   position: absolute;
   left: calc(50% - var(--t) * 0.36);
-  bottom: 12%;
+  bottom: 4%;
   width: calc(var(--t) * 0.72);
   height: calc(var(--t) * 0.72);
 }

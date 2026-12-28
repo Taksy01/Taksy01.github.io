@@ -28,7 +28,7 @@ export function dessinerGrand(e, imageProjet) {
 
 // les vagues : la barre survolée, touchée ou atteinte au clavier se lit au-dessus du graphique
 export function animerGrand(racine) {
-  animerScene($('[data-scene]', racine));
+  animerScene($('[data-scene]', racine), racine.closest('.pv'));
   const lue = $('[data-vague-lue]', racine);
   if (!lue) {
     return;
