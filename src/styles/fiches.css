@@ -1138,11 +1138,6 @@
 .saut__perso.est-tard {
   fill: var(--red-hot);
 }
-.saut__cote {
-  stroke: var(--slate-3);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 5;
-}
 .saut text {
   fill: #f4f6f8;
   font-family: var(--f-text);
