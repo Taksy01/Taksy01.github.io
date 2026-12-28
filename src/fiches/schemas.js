@@ -32,39 +32,59 @@ const vagues = () => `<div class="vagues">
 </div>`;
 
 // Le saut, à l'échelle : 16 unités par seconde à la course, 50 au départ du saut, gravité 196,2. U pixels par unité.
-// Seuls les personnages sont réduits (0,68), pour ne pas se cacher l'un l'autre.
+// Seuls les personnages sont réduits (0,7), pour ne pas se cacher l'un l'autre.
+// La scène est en 3D, vue de côté : a, vers l'avant ; h, la hauteur ; p, vers le fond. La profondeur part en biais, vers le haut à droite.
 const U = 42;
-const rect = (a, h, l, e, tourner = (q) => q) => `M${[[a, h], [a + l, h], [a + l, h + e], [a, h + e]].map(tourner).map(([x, y]) => `${(x * U).toFixed(1)} ${(-y * U).toFixed(1)}`).join('L')}Z`;
-// La silhouette du personnage du jeu, de profil, avec ses vraies mesures et sa foulée : k, d'une jambe (-1) à l'autre (1)
-const silhouette = (k) => {
-  const bas = -0.45 * (1 - Math.cos(0.75 * k));
-  const pivot = (angle, h0) => ([a, h]) => [a * Math.cos(angle) - (h - h0) * Math.sin(angle), h0 + a * Math.sin(angle) + (h - h0) * Math.cos(angle)];
-  // deux morceaux articulés : le second (genou, coude) tourne au bout du premier
-  const membre = (haut, e, l1, l2, r1, r2) => {
-    const un = pivot(r1, haut), deux = pivot(r2, haut - l1);
-    return rect(-e / 2, haut - l1 - 0.1, e, l1 + 0.1, un) + rect(-e / 2, haut - l1 - l2, e, l2 + 0.1, (q) => un(deux(q)));
+const FUITE = [0.24, 0.12]; // peu de profondeur : ça reste une vue de côté
+const plan = ([a, h, p]) => [(a + p * FUITE[0]) * U, -(h + p * FUITE[1]) * U];
+const trace = (pts) => `M${pts.map((q) => plan(q).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
+// les trois faces qu'on voit d'un pavé : le côté, le dessus, l'avant ; tourner : la pose de ce qui le porte
+const FACES = [['cote', [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]], ['dessus', [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]]], ['avant', [[1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0]]], ['dessous', [[0, 0, 0], [0, 0, 1], [1, 0, 1], [1, 0, 0]]], ['dos', [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]]]];
+const pave = ([a0, h0, p0], [a1, h1, p1], tourner = (q) => q) => FACES.map(([nom, coins]) => {
+  const pts = coins.map(([a, h, p]) => tourner([a ? a1 : a0, h ? h1 : h0, p ? p1 : p0]));
+  const e = pts.map(plan);
+  const aire = e.reduce((t, [x, y], k) => { const [x2, y2] = e[(k + 1) % 4]; return t + x * y2 - x2 * y; }, 0);
+  return aire < -1 ? [nom, trace(pts)] : null;
+}).filter(Boolean);
+// Le personnage du jeu, avec ses vraies mesures. pose : l'angle de chaque cuisse, genou, bras et coude (près de nous, puis loin)
+const corps = ({ cuisses, genoux, bras, coudes, baisse = 0 }) => {
+  const pivot = (angle, h0) => ([a, h, p]) => [a * Math.cos(angle) - (h - h0) * Math.sin(angle), h0 + a * Math.sin(angle) + (h - h0) * Math.cos(angle), p];
+  const membre = (haut, p, l, e, [h1, d1], [h2, d2], pli, r1, r2) => {
+    const un = pivot(r1, haut);
+    const deux = (q) => un(pivot(r2, haut - pli)(q));
+    const b = (c, h) => [[-e / 2, haut - c - h / 2, p - l / 2], [e / 2, haut - c + h / 2, p + l / 2]];
+    const sans = (faces, nom) => faces.filter(([n]) => n !== nom); // les deux bouts qui se touchent
+    return [...sans(pave(...b(pli + d2, h2), deux), 'dessus'), ...sans(pave(...b(d1, h1), un), 'dessous')];
   };
-  const d = [
-    membre(2 + bas, 0.46, 1, 0.9, 0.75 * k, -0.1), membre(2 + bas, 0.46, 1, 0.9, -0.75 * k, -0.35),
-    membre(3.75 + bas, 0.25, 0.9, 0.95, -0.8 * k, 0.25), membre(3.75 + bas, 0.25, 0.9, 0.95, 0.8 * k, 0.25),
-    rect(-0.29, 1.9 + bas, 0.58, 1.95), rect(-0.42, 4.22 + bas, 0.84, 0.82),
-  ];
-  return `<path d="${d.join('')}"/>`;
+  const y = -baisse;
+  const jambe = (k) => membre(2 + y, k ? 0.37 : -0.37, 0.68, 0.7, [1.1, 0.53], [1.1, 0.45], 1, cuisses[k], genoux[k]);
+  const unBras = (k) => membre(3.82 + y, k ? 0.97 : -0.97, 0.42, 0.48, [1.08, 0.44], [1.14, 0.47], 0.9, bras[k], coudes[k]);
+  const torse = pave([-0.37, 2 + y, -0.73], [0.37, 4 + y, 0.73]);
+  const tete = pave([-0.5, 4 + y, -0.5], [0.5, 5 + y, 0.5]);
+  // une seule couleur, en deux tons : le côté, et ce qui part dans la profondeur ; le bras et la jambe du fond sont tout entiers dans le second
+  const peindre = (faces, loin) => {
+    const d = (cote) => faces.filter(([nom]) => (nom === 'cote') === cote).map(([, t]) => t).join('');
+    return loin ? `<path class="p-ombre" d="${d(true)}${d(false)}"/>` : `<path class="p-trait" d="${d(true)}${d(false)}"/><path class="p-ombre" d="${d(false)}"/><path class="p-cote" d="${d(true)}"/>`;
+  };
+  return peindre(unBras(1), true) + peindre(jambe(1), true) + peindre(jambe(0)) + peindre([...torse, ...tete]) + peindre(unBras(0));
 };
+// la foulée de l'animation du jeu : k, d'une jambe (-1) à l'autre (1)
+const foulee = (k) => ({ cuisses: [0.75 * k, -0.75 * k], genoux: [-0.1, -0.3], bras: [-0.7 * k, 0.7 * k], coudes: [0.2, 0.2], baisse: 0.45 * (1 - Math.cos(0.75 * k)) });
 
 const saut = () => {
   const G = 196.2, C = 16, T = 0.115;
-  const arc = (a, h, v0, fin) => Array.from({ length: 41 }, (_, k) => { const t = (fin * k) / 40; return `${((a + C * t) * U).toFixed(1)},${(-(h + v0 * t - (G / 2) * t * t) * U).toFixed(1)}`; }).join(' ');
+  const arc = (a, h, v0, fin) => Array.from({ length: 41 }, (_, k) => { const t = (fin * k) / 40; return plan([a + C * t, h + v0 * t - (G / 2) * t * t, 0]).map((v) => v.toFixed(1)).join(); }).join(' ');
   const chute = (G / 2) * T * T, tard = C * T, v2 = Math.sqrt(2500 + G * chute);
   const duree1 = 100 / G, duree2 = (v2 + Math.sqrt(v2 * v2 - 2 * G * chute)) / G, bord = C * duree1 - 0.7;
-  const perso = (a, h, k, cl = '') => `<g class="saut__perso ${cl}" transform="translate(${(a * U).toFixed(1)} ${(-h * U).toFixed(1)}) scale(0.68)">${silhouette(k)}</g>`;
-  return `<div class="saut__cadre"><svg class="saut" viewBox="-330 -330 1000 430" role="img" aria-label="Schéma du saut, vu de côté : une touche pressée 0,115 seconde après le bord de la plateforme déclenche encore le saut, qui monte un peu moins haut et atteint la plateforme suivante.">
-    <path class="saut__sol" d="M-330 0H0V100H-330Z"/><path class="saut__sol" d="M${(bord * U).toFixed(1)} 0H670V100H${(bord * U).toFixed(1)}Z"/>
-    <rect class="saut__zone" x="0" y="-290" width="${(tard * U).toFixed(1)}" height="390"/>
+  const perso = (a, h, pose, cl = '') => `<g class="saut__perso ${cl}" transform="translate(${plan([a, h, 0]).map((v) => v.toFixed(1)).join(' ')}) scale(0.7)">${corps(pose)}</g>`;
+  const sol = (a0, a1) => pave([a0, -3, -2], [a1, 0, 2]).map(([nom, d]) => `<path class="s-${nom}" d="${d}"/>`).join('');
+  const nom = (a) => `<text class="est-sol" x="${(plan([a, 0, -2])[0] + 22).toFixed(1)}" y="${(plan([0, 0, -2])[1] + 42).toFixed(1)}">Plateforme</text>`;
+  return `<div class="saut__cadre"><svg class="saut" viewBox="-330 -330 1000 446" role="img" aria-label="Schéma du saut, vu de côté : une touche pressée 0,115 seconde après le bord de la plateforme déclenche encore le saut, qui monte un peu moins haut et atteint la plateforme suivante.">
+    <rect class="saut__zone" x="0" y="-290" width="${(tard * U).toFixed(1)}" height="290"/>
+    <g class="saut__sol">${sol(-7.2, 0)}${sol(bord, 15.2)}</g>
     <polyline class="saut__un" points="${arc(0, 0, 50, duree1)}"/><polyline class="saut__chute" points="${arc(0, 0, 0, T)}"/><polyline class="saut__deux" points="${arc(tard, -chute, v2, duree2)}"/>
-    ${perso(-4.2, 0, -0.8, 'est-pale')}${perso(0, 0, 0.8)}${perso(tard, -chute, -0.8, 'est-tard')}
-    <text class="est-tard" x="6" y="-304">0,115 s</text>
-    <text class="est-sol" x="-306" y="42">Plateforme</text><text class="est-sol" x="${(bord * U + 22).toFixed(1)}" y="42">Plateforme</text>
+    ${perso(-4.2, 0, foulee(0.8), 'est-pale')}${perso(0, 0, foulee(0.8))}${perso(tard, -chute, foulee(0.8), 'est-tard')}
+    <text class="est-tard" x="6" y="-304">0,115 s</text>${nom(-7.2)}${nom(bord)}
   </svg></div>
   <ul class="saut__cle"><li><i></i>Touche pressée au bord</li><li class="est-tard"><i></i>Touche pressée 0,115 s trop tard</li></ul>`;
 };

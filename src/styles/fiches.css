@@ -1126,8 +1126,14 @@
   height: auto;
   margin: 0 auto;
 }
-.saut__sol {
+.saut__sol path {
   fill: #1c222c;
+}
+.saut__sol .s-dessus {
+  fill: #323a47;
+}
+.saut__sol .s-avant {
+  fill: #13171d;
 }
 .saut__zone {
   fill: #ff6a4e1f;
@@ -1147,19 +1153,36 @@
 .saut__chute {
   stroke-dasharray: 2 8;
 }
-/* une silhouette unie ; le trait arrondit ses angles */
+/* une couleur par personnage, en deux tons ; un fin trait sombre détache le bras du corps */
 .saut__perso {
-  fill: #f4f6f8;
-  stroke: #f4f6f8;
-  stroke-width: 8;
-  stroke-linejoin: round;
+  --ton: #f4f6f8;
+  --ombre: #b4bcc8;
 }
 .saut__perso.est-tard {
-  fill: var(--red-hot);
-  stroke: var(--red-hot);
+  --ton: var(--red-hot);
+  --ombre: #c24229;
 }
 .saut__perso.est-pale {
-  opacity: 0.2;
+  opacity: 0.22;
+}
+.saut__perso path {
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.p-trait {
+  fill: #14171c;
+  stroke: #14171c;
+}
+.saut__perso .p-trait {
+  stroke-width: 4;
+}
+.p-cote {
+  fill: var(--ton);
+  stroke: var(--ton);
+}
+.p-ombre {
+  fill: var(--ombre);
+  stroke: var(--ombre);
 }
 .saut text {
   fill: #f4f6f8;
