@@ -1306,11 +1306,8 @@
   color: var(--slate-2);
   font-size: clamp(14px, 1.3vw, 19px);
 }
-.gp__qui header {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: baseline;
-  gap: 16px 24px;
+.gp__qui header p {
+  margin-top: 16px;
 }
 .gp__roles {
   display: grid;
@@ -1345,9 +1342,6 @@
   .pv__chiffres--trait dd {
     font-size: clamp(30px, calc(40vw / var(--n) - 8px), 90px);
     -webkit-text-stroke-width: 2px;
-  }
-  .gp__qui header {
-    grid-template-columns: minmax(0, 1fr);
   }
   .gp__paire {
     grid-template-columns: minmax(0, 1fr);

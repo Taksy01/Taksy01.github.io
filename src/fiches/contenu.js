@@ -32,11 +32,11 @@ const TEXTES = [
       { titre: 'Des armes qui ont chacune leur style', vue: 2, texte: ['Le canon peut devenir un laser ou un railgun, provoquer des explosions ou lancer des météores.', 'Certaines armes visent un seul ennemi, d’autres touchent tout un groupe.'] },
       { titre: 'Une difficulté qui monte par étapes', schema: 'vagues', texte: 'J’ai composé les cinquante vagues d’ennemis une par une, en alternant les moments difficiles et les moments plus calmes.' },
     ],
-    par: 'Un projet réalisé seul, pendant le BUT Informatique.',
+    par: 'Un projet réalisé seul, pendant mon BUT Informatique.',
     qui: [
       ['Conception', ['Les règles du jeu, les ennemis, les treize canons et l’équilibrage des vagues.']],
       ['Interface', ['Les menus et les éléments affichés pendant la partie, créés avec Canva.']],
-      ['Code', ['Le développement complet du jeu en Kotlin, sur Android Studio.']],
+      ['Code', ['J’ai développé tout le jeu en Kotlin, sur Android Studio.']],
     ],
   },
   {
