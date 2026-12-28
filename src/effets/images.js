@@ -9,10 +9,11 @@ const apresChargement = (fn) => { if (document.readyState === 'complete') setTim
 
 export function creerImages() {
   const toile = document.createElement('canvas'); toile.width = toile.height = 1;      // elle grandit au besoin : recopier une toile trop grande coûte cher
-  const gl = toile.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }), p = gl && creerProgramme(gl, VS_IMAGE, FS_IMAGE, 'images'); if (!p) return null;
-  let { u } = p, temps = 0, perdu = false; const vues = new Set(), attente = [], anisotropie = gl.getExtension('EXT_texture_filter_anisotropic');
+  const gl = toile.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }), p = gl && creerProgramme(gl, VS_IMAGE, FS_IMAGE, 'images');
+  // perdu : pas de WebGL, dès le départ ou en cours de route. Les peintures sont alors posées telles quelles, sans effets
+  let u = p?.u, temps = 0, perdu = !p; const vues = new Set(), attente = [], anisotropie = p && gl.getExtension('EXT_texture_filter_anisotropic');
   const installer = ({ programme }) => { gl.useProgram(programme); poserTriangle(gl); gl.uniform1i(u.uTex, 0); };
-  installer(p);
+  if (p) installer(p);
   // le navigateur a coupé le contexte (trop de pages ouvertes, carte graphique en veille…) : les peintures restent affichées, sans
   // leurs effets, et tout revient s'il le rend
   toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); perdu = true; for (const v of vues) if (v.pret) v.secourir(); });
@@ -23,7 +24,7 @@ export function creerImages() {
 
   // canvas : où dessiner ; hote : la zone qui réagit au pointeur ; pas : taille des pastilles de l'apparition
   function ajouter(canvas, src, { hote = canvas, cachee = true, pas = 7 } = {}) {
-    const v = { canvas, c2: canvas.getContext('2d'), pas, texture: gl.createTexture(), taille: [1, 1], pret: false, reveal: cachee ? 0 : 1, survol: 0, viseSurvol: 0, souris: [0.5, 0.5], viseSouris: [0.5, 0.5], visible: false, sale: true, vitesse: 0, echelle: 1, graine: Math.random() * 50, file: [] };
+    const v = { canvas, c2: canvas.getContext('2d'), pas, texture: p && gl.createTexture(), taille: [1, 1], pret: false, reveal: cachee ? 0 : 1, survol: 0, viseSurvol: 0, souris: [0.5, 0.5], viseSouris: [0.5, 0.5], visible: false, sale: true, vitesse: 0, echelle: 1, graine: Math.random() * 50, file: [] };
     let demande = null; const lire = async () => { const im = new Image(); im.src = src; try { await im.decode(); return im; } catch { return null; } };
     v.recharger = async () => { const im = await lire(); if (im) attente.push(() => envoyer(im)); else demande = null; };      // ratée : elle sera redemandée
     v.charger = () => (demande ||= v.recharger());

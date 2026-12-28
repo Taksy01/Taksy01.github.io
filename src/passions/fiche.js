@@ -23,8 +23,8 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
     p.innerHTML = `<div class="wrap fp__corps">
       <dl class="pv__meta">${e.meta.map(([a, b]) => `<div><dt class="mono">${a}</dt><dd>${ech(b)}</dd></div>`).join('')}</dl>
       <p class="pv__intro">${ech(e.intro)}</p>
-      <div class="pv__cols"><div class="pv__text">${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}</div><ul class="pv__points">${e.points.map((q) => `<li>${ech(q)}</li>`).join('')}</ul></div>
-      <figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure></div>
+      ${e.body.length || e.points.length ? `<div class="pv__cols${e.points.length ? '' : ' pv__cols--une'}"><div class="pv__text">${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}</div><ul class="pv__points">${e.points.map((q) => `<li>${ech(q)}</li>`).join('')}</ul></div>` : ''}
+      ${e.figure.length ? `<figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure>` : ''}</div>
       <button type="button" class="fp__suite" style="--suite: ${['#ff6a4e', '#74d3e6', '#ffb54d'][(n + 1) % 3]}"><span class="mono">Passion suivante</span><b>${ech(s.title)}</b></button>`;
     $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p)));
     return p;

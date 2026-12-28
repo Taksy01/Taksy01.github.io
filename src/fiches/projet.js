@@ -13,6 +13,8 @@ import { creerLoupe } from './loupe.js';
 import { creerZoom } from './zoom.js';
 import { dessinerFiche } from './dessin.js';
 
+// sans WebGL, pas de plongée dans les pixels : la fiche apparaît simplement
+const SANS_ZOOM = { etat: { z: 1, zMax: 1, reveal: 0, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 }, dessiner() {}, preparerTitre() {}, preparerImages() {}, reglerPage() {} };
 // les icônes des langages, dans public/icons
 const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql' };
 
@@ -28,7 +30,7 @@ export function creerFiches({ images, fichePassion }) {
   const boutonFermer = $('[data-pv-close]', racine);
   const toileZoom = $('.pv__zoom', racine);
   const champ = (e) => $(`[data-pv-${e}]`, racine);
-  const zoom = creerZoom(toileZoom);
+  const zoom = creerZoom(toileZoom) || SANS_ZOOM;
   const loupe = creerLoupe(racine);
   const medias = {};
   const sources = {};
@@ -77,6 +79,8 @@ export function creerFiches({ images, fichePassion }) {
         t.appendChild(n);
         t.classList.add('pv__m--video');
         medias[e.id] = { wrap: t, video: n, poster: r };
+      } else if (!e.tex) {
+        medias[e.id] = { wrap: t };                                     // une passion, quand sa propre fiche n'a pas pu démarrer
       } else {
         const i = document.createElement('canvas');
         t.appendChild(i);
@@ -144,6 +148,9 @@ export function creerFiches({ images, fichePassion }) {
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');
     champ('figcap').innerHTML = baliser(e.figCap || '');
+    racine.classList.toggle('sans-texte', !e.body?.length && !e.points?.length);
+    racine.classList.toggle('sans-points', !e.points?.length);
+    racine.classList.toggle('sans-schema', !e.figure?.length);
     champ('extra').innerHTML = '';
     const r = t[(n + 1) % t.length];
     $('.pv__next .mono', racine).textContent = SUIVANT[e.group] || 'Suivant';
@@ -828,7 +835,7 @@ export function creerFiches({ images, fichePassion }) {
   }));
   const ouvrir = (n, r = true, i = {}) => {
     const a = FICHES.find((e) => e.id === n);
-    if (!a || occupe || !zoom) {
+    if (!a || occupe) {
       return;
     }
     if (a.group === 'passions' && fichePassion) {
@@ -854,6 +861,9 @@ export function creerFiches({ images, fichePassion }) {
     }
     if (mode === 'pixels' && !sources[a.group]) {
       mode = 'title';
+    }
+    if (zoom === SANS_ZOOM && (mode === 'pixels' || mode === 'title')) {
+      mode = 'reduced';
     }
     avantFocus = document.activeElement;
     empile = r;

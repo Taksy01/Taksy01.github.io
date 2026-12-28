@@ -63,7 +63,7 @@ const ETAPES = [
   () => { site.pieces.push(creerCompetences({ section: $('#competences'), lenis, images: [tex('mat-fluide'), tex('mat-verre')], hauteur: hauteurEcran, reduit })); },
   () => { site.mur = monterProjets({ fiches: site.fiches }); },
   () => monterDossiers({ images: site.images }),
-  () => { if (site.atelier) creerCarrousel({ section: $('#passions'), atelier: site.atelier }); },
+  () => { if (site.atelier) creerCarrousel({ section: $('#passions'), atelier: site.atelier }); else $('#passions').classList.add('sans-scene'); },
   monterFormulaire,
   () => creerEffetsPage({ debut: site.fin }),
   () => {

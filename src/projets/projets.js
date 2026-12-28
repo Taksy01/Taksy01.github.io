@@ -10,9 +10,16 @@ const duree = (s) => `${deuxChiffres(Math.floor(s / 60))}:${deuxChiffres(Math.fl
 export function monterProjets({ fiches }) {
   const section = $('#projets'), dans = (n) => $(`[data-mur${n}]`, section), canvas = dans(''), legende = $('.mur__cap', section), [nom, sous, genre, compteur, bouton] = ['-name', '-sub', '-ci', '-tc', '-open'].map(dans);
   let mur = null;
+  // sans WebGL : une image fixe par projet à la place de la vidéo, et les mêmes onglets
+  let fixe = null, choisi = 0;
+  function montrerFixe(n) {
+    if (!fixe) { fixe = new Image(); fixe.className = 'mur__fixe'; fixe.alt = ''; canvas.after(fixe); section.dataset.env = 'black'; $('.mur__tc', section).style.display = 'none'; }
+    const p = PROJETS[choisi = n]; fixe.src = `${VIDEO}${p.id}.jpg`; genre.textContent = p.kind; nom.textContent = p.name; sous.textContent = p.sub;
+    onglets.forEach((b, i) => b.setAttribute('aria-selected', String(i === n)));
+  }
   const onglets = PROJETS.map((p, n) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mur__chip'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.innerHTML = `<i>0${n + 1}</i>${p.name}<b></b>`;
-    b.addEventListener('click', (e) => { e.stopPropagation(); mur?.sauter(n); }); dans('-chips').append(b); return b;
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (mur) mur.sauter(n); else montrerFixe(n); }); dans('-chips').append(b); return b;
   });
   const barres = onglets.map((b) => $('b', b)), avance = barres.map(() => ''); let temps = '';
   mur = creerMur({
@@ -38,6 +45,8 @@ export function monterProjets({ fiches }) {
       swap(fiche) { const n = PROJETS.findIndex((p) => p.id === fiche.id); if (n >= 0) mur.aller(mur.debutDe(n) + 2.6); mur.pause(true); },
     });
     bouton.addEventListener('click', (e) => fiches.ouvrir(PROJETS[mur.projet].id, true, { el: canvas, at: e.detail ? [e.clientX, e.clientY] : null })); bouton.dataset.cursor = 'Entrer';
+  } else {
+    montrerFixe(0); bouton.addEventListener('click', () => fiches.ouvrir(PROJETS[choisi].id, true, { el: canvas })); bouton.dataset.cursor = 'Entrer';
   }
   gsap.fromTo($$('.mur__top > *, .mur__chip', section), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05, clearProps: 'opacity,transform', scrollTrigger: { trigger: canvas, start: 'top 70%' } });
   return mur;

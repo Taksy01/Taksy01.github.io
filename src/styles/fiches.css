@@ -710,3 +710,29 @@
     right: calc(50% - 60px);
   }
 }
+
+/* ---- ce qui n'a pas encore de texte n'est pas montré (sansTrous, dans fiches/outils.js) */
+.sans-texte .pv__cols,
+.sans-schema .pv__fig,
+.pv[data-group="passions"] .pv__media {
+  display: none;
+}
+.sans-points .pv__cols,
+.pv__cols--une {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sans-points .pv__points,
+.pv__cols--une .pv__points {
+  display: none;
+}
+/* ce qui n'est pas encore écrit ne laisse pas de vide */
+.pv__cols:has(.pv__text:empty) {
+  grid-template-columns: minmax(0, 640px);
+}
+.pv__text:empty {
+  display: none;
+}
+.fp__corps .pv__meta:empty,
+.fp__corps .pv__intro:empty {
+  display: none;
+}

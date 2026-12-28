@@ -5,7 +5,9 @@
 // existent aussi en <id>-<n>-grand.webp (2560 × 1600), pour le zoom.
 // langages : affichés en grand, avec leur icône (LANGAGES, dans projet.js).
 // Dans meta, une valeur en liste est une suite de liens : [['Code', 'https://…']].
-export const FICHES = [
+import { sansTrous } from './outils.js';
+
+const TEXTES = [
   {
     id: 'shape-madness',
     group: 'projets',
@@ -268,12 +270,13 @@ export const FICHES = [
     title: 'Musique',
     pitch: 'Ce que j’écoute au quotidien.',
     meta: [
+      ['Projet lié', 'Musicode, un catalogue musical'],
       ['En boucle', '[Artistes, albums]'],
       ['Genres', '[Genres]'],
       ['Écoute', '[Casque, vinyle, plateforme…]'],
       ['Joue de', '[Instrument, ou rien]'],
     ],
-    intro: '[Une phrase sur la place de la musique au quotidien : en codant, en transport, en concert.]',
+    intro: 'La musique est aussi le sujet d’un de mes projets : Musicode, un catalogue de morceaux que chacun range dans sa bibliothèque et note. [Une phrase sur la place de la musique au quotidien.]',
     body: ['[Ce que j’écoute en ce moment.]', '[Un album qui a compté.]', '[Un concert, un festival.]'],
     points: ['[Morceau du moment]', '[Album de chevet]', '[Concert marquant]'],
     figure: ['[MORCEAU 1]', '[MORCEAU 2]', '[MORCEAU 3]'],
@@ -291,13 +294,14 @@ export const FICHES = [
       ['Plateforme', '[PC, console…]'],
       ['Fabriqués', 'Shape Madness, Deepvale, Poly Rush'],
     ],
-    intro: 'Jouer m’a donné envie d’en faire : trois des projets de ce site sont des jeux. [Une phrase sur ce que j’aime dans un jeu.]',
+    intro: 'Jouer m’a donné envie d’en faire : la plupart des projets de ce site sont des jeux. [Une phrase sur ce que j’aime dans un jeu.]',
     body: [
       '[Les jeux qui m’ont marqué.]',
       '[Ce que je regarde quand je joue : le rythme, les sensations, la lumière…]',
       'Fabriquer les miens : un canon sur Android, une vallée à miner, des parcours au chrono.',
+      'En Terminale, j’ai programmé CyberShotMan, un jeu de tir en Python. Sa suite, réalisée en équipe à l’IUT, se joue sur Wii.',
     ],
-    points: ['[Jeu préféré]', '[Jeu du moment]', 'Trois jeux faits maison'],
+    points: ['[Jeu préféré]', '[Jeu du moment]', 'Shape Madness, sur Android', 'Deepvale et Poly Rush, dans le navigateur', 'CyberShotMan 2, sur Wii'],
     figure: ['JOUER', 'COMPRENDRE', 'FABRIQUER'],
     figCap: 'FIG. JEUX VIDÉO — DE JOUEUR À DÉVELOPPEUR',
   },
@@ -334,7 +338,8 @@ export const FICHES = [
     ],
     intro:
       "Je développe et je maintiens les applications métier de l'usine : l'appli d'appel d'AGV, et la reprise d'outils WinForms reliés à Oracle et Access.",
-    body: ['[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
+    body: [
+      '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
     points: ["Appli d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
     figure: ['BESOIN', 'DÉVELOPPEMENT', 'ATELIER', 'MISE EN SERVICE'],
     figCap: 'FIG. VALEO — UNE MISSION, DU BESOIN À L’ATELIER',
@@ -353,8 +358,8 @@ export const FICHES = [
       ['Parcours', '[Parcours ou spécialité]'],
     ],
     intro: "Trois ans de BUT Informatique à Laval : les cours, les projets de groupe, puis l'alternance chez Valeo pour mettre tout ça en pratique.",
-    body: ['[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
-    points: ['3ᵉ année en alternance', '[Projet marquant]', '[Matière préférée]'],
+    body: ['Une bonne partie des projets de ce site viennent de cette formation, seul ou en équipe : Shape Madness, Musicode, Morpion, Le Sabot de Vénus et CyberShotMan 2.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
+    points: ['3ᵉ année en alternance', 'Nuit de l’Info 2024 : première place sur un défi', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
     figure: ['BUT 1', 'BUT 2', 'BUT 3', 'DIPLÔME'],
     figCap: 'FIG. BUT INFORMATIQUE — 2024 → 2027',
   },
@@ -371,10 +376,11 @@ export const FICHES = [
       ['Année', '2023'],
       ['Spécialités', '[Spécialités]'],
     ],
-    intro: '[Une phrase sur le lycée et ce qui a mené à l’informatique.]',
+    intro: 'En Terminale, j’ai programmé CyberShotMan, un petit jeu de tir en Python. [Une phrase sur le lycée et ce qui a mené à l’informatique.]',
     body: ['[À compléter.]'],
     points: ['[Mention]', '[Spécialités]'],
     figure: ['[SECONDE]', '[PREMIÈRE]', '[TERMINALE]'],
     figCap: 'FIG. BAC — [À COMPLÉTER]',
   },
 ];
+export const FICHES = TEXTES.map(sansTrous);
