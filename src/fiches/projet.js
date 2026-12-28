@@ -9,6 +9,7 @@ import { angleDe, elanDe, incliner } from '../dossiers/dossiers.js';
 import { brouiller, couperLettres } from '../effets/texte.js';
 import { FICHES } from './contenu.js';
 import { MODES, baliser, couperLignes, tenirTitre } from './outils.js';
+import { animerGrand, dessinerGrand } from './grands.js';
 import { creerLoupe } from './loupe.js';
 import { creerZoom } from './zoom.js';
 import { dessinerFiche } from './dessin.js';
@@ -143,7 +144,8 @@ export function creerFiches({ images, fichePassion }) {
     champ('body').innerHTML = (e.body || []).map((e) => `<p>${baliser(e)}</p>`).join('');
     champ('points').innerHTML = (e.points || []).map((e) => `<li>${baliser(e)}</li>`).join('');
     champ('vedette').innerHTML = e.vues ? imageProjet(e, 1, e.title) : '';
-    champ('dossier').innerHTML = e.vues ? dessinerDossier(e) : '';
+    champ('dossier').innerHTML = e.parties ? dessinerGrand(e, imageProjet) : e.vues ? dessinerDossier(e) : '';
+    animerGrand(champ('dossier'));
     champ('flow').innerHTML = (e.figure || [])
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');

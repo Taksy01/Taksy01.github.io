@@ -17,26 +17,23 @@ const TEXTES = [
     pitch: 'Un canon, 50 vagues de formes à repousser et des améliorations complètement folles.',
     langages: ['Kotlin'],
     meta: [
-      ['Type', 'Jeu mobile Android'],
-      ['Cadre', 'BUT Informatique — IUT de Laval'],
-      ['Année', '[Année]'],
+      ['Cadre', 'BUT Informatique, IUT de Laval'],
+      ['Année', '2026'],
       ['Outils', 'Android Studio'],
+      ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
-    intro:
-      'Un jeu de tir pour Android : on tient le téléphone, on le penche pour viser, et le canon tire sur 50 vagues de triangles, de carrés et de pentagones qui descendent. Les diamants ramassés achètent les améliorations.',
-    body: [
-      'On vise en penchant le téléphone : le gyroscope oriente le canon. Chaque vague est plus dense que la précédente, jusqu’à remplir l’écran.',
-      'Les diamants achètent trois améliorations (dégâts, vitesse, recharge). À chaque niveau, on choisit une classe — tireur d’élite, mitrailleuse, lourd — qui évolue ensuite en laser, railgun, blaster, gatling, barrage, splitter, collecteur, météore ou orbite.',
-      'Développement, interface et expérience : tout est de moi. Fait dans le cadre du BUT Informatique, à l’IUT de Laval. [Ce que j’en retiens.]',
+    intro: 'Le téléphone se tient à plat et sert de viseur : le faire pivoter fait tourner le canon. Des triangles, des carrés et des pentagones descendent du haut de l’écran, et il faut tenir cinquante vagues.',
+    chiffres: [['50', 'vagues d’ennemis'], ['13', 'canons différents'], ['120', 'améliorations à acheter']],
+    parties: [
+      { titre: 'Une partie', vue: 1, texte: ['Le canon tire seul, le joueur ne fait que viser. Chaque ennemi détruit peut lâcher des diamants.', 'Ces diamants s’échangent en pleine partie contre des dégâts, de la vitesse ou de la cadence. Le prix monte à chaque achat : il faut choisir quoi renforcer en premier.'] },
+      { titre: 'Deux choix qui changent la partie', schema: 'canons', texte: 'Le joueur choisit une famille de canon après la vague 10, puis l’une de ses trois évolutions après la vague 20. Ces choix sont définitifs : neuf fins de partie sont possibles.' },
+      { titre: 'Neuf armes de fin de partie', vue: 2, texte: ['Chaque évolution a son propre comportement : rayon continu, tirs en éventail, balles explosives, météore ou éclair.', 'Les plus puissantes tirent lentement : le météore frappe cinq fois plus fort, mais cinq fois moins souvent que le canon de départ.'] },
+      { titre: 'Cinquante vagues, réglées une par une', schema: 'vagues', texte: 'Le type d’ennemi et le délai entre deux apparitions sont fixés un à un. Les vagues très denses alternent avec des vagues courtes. Un géant détruit se sépare en trois ennemis.' },
     ],
-    points: [
-      'Visée au gyroscope',
-      '50 vagues, des diamants et trois améliorations',
-      'Une dizaine de classes qui évoluent',
-      'Développement, UI et UX : Alexandre Tricot',
+    qui: [
+      ['Moi', ['Tout le jeu : les règles, l’équilibrage des vagues et des canons, l’interface et le code en Kotlin.']],
+      ['Emprunté', ['La musique vient de Celeste Strawberry Jam. Elle est créditée dans le jeu.']],
     ],
-    figure: ['VAGUE', 'TIR', 'DIAMANTS', 'AMÉLIORATIONS', 'CLASSE'],
-    figCap: 'FIG. SHAPE MADNESS — LA BOUCLE DE JEU',
   },
   {
     id: 'deepvale',
@@ -47,27 +44,38 @@ const TEXTES = [
     pitch: 'Un jeu de minage incrémental, jouable en multijoueur, avec des mécaniques assez complexes.',
     langages: ['JavaScript'],
     meta: [
-      ['Type', 'Jeu de minage incrémental et multijoueur, navigateur'],
       ['Cadre', 'Projet personnel'],
       ['Année', '2026'],
-      ['Outils', 'three.js'],
+      ['Outils', 'three.js, Node.js'],
     ],
-    intro:
-      'Un jeu de minage incrémental et multijoueur, en vue isométrique, qui se joue dans le navigateur. On frappe des champs de cristaux, on revend la récolte, on prend des quêtes chez les villageois et on ouvre de nouvelles zones : la vallée, puis le volcan, puis la montagne sacrée.',
-    body: [
-      'Le monde est en 3D, avec three.js, vu en isométrique ; un mode « pixels » le ramène à une image basse résolution.',
-      'L’interface entière est dessinée en pixels sur un canevas basse résolution agrandi sans lissage ; le HTML ne sert qu’aux lecteurs d’écran, au clavier et aux zones tactiles. Sur téléphone, des boutons ronds en bas à droite : miner, sauter, courir, agir.',
-      'Établi pour fabriquer des objets, compagnons, compétences. [Où en est le projet.]',
+    intro: 'Un jeu de minage dans le navigateur, seul ou à plusieurs. On récolte des cristaux, on les vend, on s’équipe et on ouvre des zones de plus en plus riches, de la vallée de départ à la montagne sacrée.',
+    chiffres: [['5', 'zones à explorer'], ['12', 'compétences'], ['8', 'joueurs par serveur']],
+    parties: [
+      {
+        titre: 'Cinq zones, de plus en plus riches',
+        texte: 'Chaque passage s’ouvre une fois pour toutes, contre des pièces. Plus le joueur s’éloigne du camp, plus les champs rapportent : au sommet, une case donne 4,2 fois plus de cristaux que dans la vallée.',
+        zones: [
+          { nom: 'La vallée', prix: 'Départ', vue: 5 },
+          { nom: 'Les hautes terres d’érables', prix: '2 500 pièces', vue: 6 },
+          { nom: 'La mine aux champignons', prix: 'Accès par les hautes terres', vue: 7 },
+          { nom: 'La caverne du volcan', prix: '120 000 pièces', vue: 8 },
+          { nom: 'La montagne sacrée', prix: '600 000 pièces', vue: 9 },
+        ],
+      },
+      { titre: 'Miner, puis lancer un sort', vue: 1, texte: ['Chaque outil frappe un motif de cases différent. Les compétences s’ajoutent à la pioche : quatre sont équipées à la fois, sur douze.', 'Les trois plus puissantes se forgent au sommet de la montagne. Ici, un météore qui frappe trois fois tout ce qu’il touche.'] },
+      {
+        paire: [
+          { titre: 'Une base à construire', vue: 2, texte: 'L’établi, la table d’enchantement et le nid montent de niveau avec les matériaux trouvés dans les champs. L’établi ouvre 31 recettes.' },
+          { titre: 'Des charms à tirer et à fusionner', vue: 3, texte: 'La table donne un bonus au hasard, du plus courant (une chance sur deux) au plus rare (une sur deux mille). Trois identiques en forment un plus fort.' },
+        ],
+      },
+      { titre: 'Le même monde pour tous', vue: 4, texte: ['Les joueurs d’un serveur partagent les champs : une case minée par l’un l’est pour les autres. Certaines compétences renforcent aussi les joueurs proches.', 'Le serveur recalcule chaque récolte, ce qui empêche de s’inventer des ressources.'] },
     ],
-    points: [
-      'Incrémental et multijoueur',
-      'Monde 3D isométrique',
-      'Interface dessinée entièrement en pixels',
-      'Quêtes, établi, compagnons, compétences',
-      'Jouable au clavier et au tactile',
+    qui: [
+      ['Moi', ['Toutes les mécaniques de jeu : les zones et leur prix, les outils, les compétences, les raretés, les quêtes, le rythme de progression.', 'La direction artistique aussi : j’ai fourni des icônes et des images de référence, puis testé, corrigé ou refusé chaque version.']],
+      ['L’IA', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes : moteur, effets, interface et serveur.', 'Elle a aussi simulé des parties entières, du joueur occasionnel au joueur acharné, pour vérifier l’équilibrage que je visais.']],
+      ['Un second développeur', ['Depuis décembre 2026, il corrige l’anti-triche et a ajouté les derniers niveaux de la table d’enchantement.']],
     ],
-    figure: ['MINER', 'VENDRE', 'QUÊTES', 'FABRIQUER', 'NOUVELLE ZONE'],
-    figCap: 'FIG. DEEPVALE — DE LA VALLÉE AU VOLCAN',
   },
   {
     id: 'polyrush',
@@ -78,26 +86,28 @@ const TEXTES = [
     pitch: 'Un jeu de parcours en speedrun : défiez vos amis et décrochez la première place.',
     langages: ['JavaScript'],
     meta: [
-      ['Type', 'Jeu de parcours et de speedrun, navigateur'],
       ['Cadre', 'Projet personnel'],
       ['Année', '2026'],
       ['Outils', 'three.js, Firebase'],
+      ['Liens', [['Jouer', 'https://polyrush.github.io'], ['Code', 'https://github.com/PolyRush/polyrush.github.io']]],
     ],
-    intro:
-      'Un jeu de parcours en 3D, pensé pour le speedrun, qui se joue dans le navigateur, sur polyrush.github.io. Chaque niveau a son classement, chronométré au millième : le but est de battre ses amis et de prendre la première place.',
-    body: [
-      'Un niveau de la semaine s’ajoute aux parcours, avec son propre classement.',
-      'Un TAS intégré cherche le meilleur chemin possible en rejouant la vraie physique du jeu dans plusieurs fils de calcul : il sert de référence pour chaque niveau.',
-      'Un éditeur de niveaux, des comptes Firebase (e-mail ou Google), un pseudo unique, et une vérification des temps contre la triche.',
+    intro: 'Un jeu de parcours en 3D dans le navigateur, dans l’esprit des obbys de Roblox. Le but est d’aller du départ à l’arrivée plus vite que les autres, au millième de seconde.',
+    chiffres: [['10', 'niveaux officiels'], ['1', 'nouveau niveau chaque lundi'], ['1 000', 'points pour le meilleur temps']],
+    parties: [
+      { titre: 'Courir, sauter, grimper', vue: 1, texte: ['Tapis roulants, blocs mobiles, échelles et murs à contourner en plein saut. Les niveaux s’ouvrent un par un, et les trois derniers sont nettement plus durs.', 'Le meilleur temps d’un niveau vaut 1 000 points, les autres une part proportionnelle. Leur somme fait le classement général.'] },
+      { titre: 'Un saut exigeant, mais juste', schema: 'saut', texte: 'Le jeu accepte un saut pris jusqu’à 0,115 seconde après le bord, et retient un appui donné un peu trop tôt. Une erreur infime ne fait pas perdre une bonne course.' },
+      {
+        paire: [
+          { titre: 'Un éditeur de niveaux', vue: 2, texte: 'Blocs, tapis, plateformes mobiles, taille de la salle : un niveau se construit et se teste au même endroit. Huit des dix niveaux officiels en viennent.' },
+          { titre: 'Le niveau 10', vue: 3, texte: 'Le plus vaste du jeu : 243 blocs, contre une cinquantaine en moyenne pour les autres. Il s’ouvre après le niveau 7, avec le 8 et le 9.' },
+        ],
+      },
+      { titre: 'Des temps et des niveaux vérifiés', schema: 'controles', texte: 'Un classement n’a d’intérêt que si les temps sont vrais. Chaque course est donc rejouée avec la physique du jeu, et chaque niveau généré est terminé par un robot avant d’être publié.' },
     ],
-    points: [
-      'Chrono au millième, niveau de la semaine',
-      'Un classement par niveau, une première place à prendre',
-      'TAS : le meilleur chemin, calculé par la physique',
-      'Éditeur de niveaux et comptes joueurs',
+    qui: [
+      ['Moi', ['Toutes les mécaniques de jeu : les sensations du saut et de la course, les obstacles, les niveaux, les points, les règles du classement.', 'J’ai aussi testé chaque version et décidé de ce qui restait, jusqu’au volume des sons.']],
+      ['L’IA', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes : moteur physique, éditeur, générateur de niveaux, comptes et anti-triche.']],
     ],
-    figure: ['COURSE', 'CHRONO', 'CLASSEMENT', 'PREMIÈRE PLACE'],
-    figCap: 'FIG. POLY RUSH — D’UNE COURSE AU CLASSEMENT',
   },
   {
     id: 'rngworld',
