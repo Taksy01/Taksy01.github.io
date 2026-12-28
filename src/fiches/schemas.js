@@ -4,7 +4,7 @@ const canon = (id, nom, effet) => `<div class="canons__un"><img src="./canons/${
 
 const FAMILLES = [
   [['sniper', 'Sniper', 'dégâts doublés'], [['laser', 'Laser', 'rayon continu'], ['railgun', 'Railgun', 'rayon instantané, dégâts × 5'], ['blaster', 'Blaster', 'balles explosives']]],
-  [['machinegun', 'Machine Gun', 'cadence doublée'], [['gatling', 'Gatling', 'rafale continue'], ['barrage', 'Barrage', 'cinq bouches à la suite'], ['splitter', 'Splitter', 'trois tirs en éventail']]],
+  [['machinegun', 'Machine Gun', 'cadence doublée'], [['gatling', 'Gatling', 'rafale continue'], ['barrage', 'Barrage', 'cinq canons'], ['splitter', 'Splitter', 'trois tirs en éventail']]],
   [['heavy', 'Heavy', 'gros tirs qui traversent'], [['reflector', 'Reflector', 'balles qui rebondissent'], ['meteor', 'Meteor', 'un météore, dégâts × 5'], ['orbit', 'Orbit', 'trois satellites par tir']]],
 ];
 const canons = () => `<div class="canons">
@@ -97,4 +97,11 @@ const visee = () => {
   return `<svg class="visee" viewBox="0 20 1000 240" role="img" aria-label="Schéma de la visée : quand le joueur fait tourner son téléphone à plat, le canon tourne avec lui.">${tel(170, -1)}${tel(500, 0)}${tel(830, 1)}</svg>`;
 };
 
-export const SCHEMAS = { canons, vagues, saut, visee };
+// La scène : les vrais dessins du jeu, posés comme dans une partie. Le canon suit le pointeur (scene.js)
+const ENNEMIS = [['triangle', 'triangle'], ['square', 'carré'], ['pentagon', 'pentagone']];
+const scene = () => `<div class="scene" data-scene role="img" aria-label="Un canon tire vers un triangle, un carré et un pentagone.">
+  ${ENNEMIS.map(([id]) => `<div class="scene__ennemi scene__ennemi--${id}"><img src="./jeu/${id}.webp" alt="" draggable="false" decoding="async" /><i><b></b></i></div>`).join('')}
+  <div class="scene__canon"><div class="scene__tirs"></div><img src="./canons/base.webp" alt="" draggable="false" decoding="async" /></div>
+</div>`;
+
+export const SCHEMAS = { canons, vagues, saut, visee, scene };

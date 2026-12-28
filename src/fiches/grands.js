@@ -1,5 +1,6 @@
 // Le corps de la fiche d'un gros projet : trois chiffres, puis des parties (une image, deux images, un schéma ou les zones), puis qui a fait quoi.
 import { $, $$ } from '../coeur/outils.js';
+import { animerScene } from './scene.js';
 import { SCHEMAS, lireVague } from './schemas.js';
 
 const textes = (t) => [].concat(t).map((p) => `<p>${p}</p>`).join('');
@@ -21,12 +22,13 @@ export function dessinerGrand(e, imageProjet) {
   };
   return `<dl class="pv__chiffres">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
     <div class="gp">${e.parties.map(partie).join('')}
-      <section class="gp__qui"><h3>Répartition du travail</h3><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4 class="mono">${titre}</h4>${textes(t)}</div>`).join('')}</div></section>
+      ${e.qui ? `<section class="gp__qui"><h3>Réalisation</h3><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div></section>` : ''}
     </div>${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
 }
 
 // les vagues : la barre survolée, touchée ou atteinte au clavier se lit au-dessus du graphique
 export function animerGrand(racine) {
+  animerScene($('[data-scene]', racine));
   const lue = $('[data-vague-lue]', racine);
   if (!lue) {
     return;

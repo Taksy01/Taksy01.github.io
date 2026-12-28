@@ -14,26 +14,24 @@ const TEXTES = [
     video: 'shape-madness',
     kind: 'Jeu mobile',
     title: 'Shape Madness',
-    pitch: 'Un jeu de tir sur Android : le joueur vise en faisant pivoter son téléphone.',
+    pitch: 'Un jeu de tir sur Android dans lequel on vise en tournant son téléphone.',
     langages: ['Kotlin'],
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],
+      ['Réalisation', 'Seul'],
       ['Année', '2026'],
       ['Outils', 'Android Studio'],
       ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
-    intro: 'Shape Madness est un jeu de tir sur téléphone. Des formes géométriques avancent vers un canon, et il faut les détruire avant qu’elles ne le touchent. J’ai voulu un jeu simple à comprendre, dans lequel on devient de plus en plus fort et où l’on a envie de relancer une partie.',
-    chiffres: [['50', 'vagues d’ennemis'], ['13', 'canons'], ['120', 'améliorations à acheter']],
+    intro: 'Shape Madness est un jeu de tir sur téléphone. Des formes géométriques avancent vers un canon, et il faut les détruire avant qu’elles ne le touchent.',
+    chiffres: [['50', 'vagues d’ennemis'], ['13', 'types de canons'], ['3', 'types d’ennemis']],
     parties: [
-      { titre: 'On vise en tournant le téléphone', schema: 'visee', texte: 'Le joueur tient son téléphone à plat et le fait tourner pour orienter le canon. Les tirs partent tout seuls : il n’y a qu’une chose à faire, viser.' },
-      { titre: 'On devient plus fort pendant la partie', vue: 1, texte: ['Les ennemis détruits laissent des diamants, qui servent à améliorer le canon sans quitter la partie.', 'C’est le cœur du jeu : au début, chaque ennemi demande un effort ; plus tard, le canon en détruit des dizaines.'] },
-      { titre: 'Chaque partie peut être différente', schema: 'canons', texte: 'À deux moments de la partie, le joueur choisit comment son canon évolue. Il n’obtient qu’une seule arme finale sur neuf. J’ai voulu que l’on ait envie de rejouer pour essayer les autres.' },
-      { titre: 'Des armes qui ont chacune leur style', vue: 2, texte: ['Laser, tirs en éventail, explosions, météore : chaque arme se joue et se ressent autrement.', 'Les plus puissantes tirent moins souvent. Aucune ne doit rendre les autres inutiles.'] },
-      { titre: 'Une difficulté qui monte par étapes', schema: 'vagues', texte: 'J’ai composé les cinquante vagues d’ennemis une par une. Les moments difficiles alternent avec des moments plus calmes, pour que le joueur puisse souffler.' },
-    ],
-    qui: [
-      ['Ma contribution', ['J’ai réalisé l’ensemble du jeu : les mécaniques, l’équilibrage des vagues et des armes, l’interface et le développement en Kotlin.']],
-      ['Musique', ['La musique provient de Celeste Strawberry Jam et figure dans les crédits du jeu.']],
+      { titre: 'Trois types d’ennemis', schema: 'scene', texte: 'Les triangles sont les plus rapides et les pentagones les plus résistants. Quand un ennemi touche le canon, le joueur perd de la vie.' },
+      { titre: 'Comment on vise ?', schema: 'visee', texte: 'Le joueur tient son téléphone à plat et le fait tourner. Le canon suit le mouvement et tire automatiquement.' },
+      { titre: 'Un gameplay qui évolue', vue: 1, texte: ['Les ennemis détruits laissent des diamants, qui servent à améliorer le canon.', 'Plus on avance dans la partie, plus les ennemis arrivent en masse.'] },
+      { titre: 'Chaque partie peut être différente', schema: 'canons', texte: 'À deux moments de la partie, le joueur choisit comment son canon évolue. Il n’obtient qu’une seule arme finale sur neuf, il faut donc rejouer pour découvrir les autres.' },
+      { titre: 'Des armes qui ont chacune leur style', vue: 2, texte: ['Le canon peut devenir un laser ou un railgun, provoquer des explosions ou lancer des météores.', 'Certaines armes visent un seul ennemi, d’autres touchent tout un groupe.'] },
+      { titre: 'Une difficulté qui monte par étapes', schema: 'vagues', texte: 'J’ai composé les cinquante vagues d’ennemis une par une, en alternant les moments difficiles et les moments plus calmes.' },
     ],
   },
   {
@@ -49,11 +47,11 @@ const TEXTES = [
       ['Année', '2026'],
       ['Outils', 'three.js, Node.js'],
     ],
-    intro: 'Deepvale est un jeu en ligne dans lequel on récolte des cristaux pour gagner des pièces. J’ai voulu créer un jeu addictif : on commence avec presque rien, on devient de plus en plus riche et on se compare aux autres joueurs.',
+    intro: 'Deepvale est un jeu en ligne dans lequel on récolte des cristaux pour gagner des pièces. J’ai voulu créer un jeu addictif, où l’on commence avec presque rien, où l’on devient de plus en plus riche et où l’on se compare aux autres joueurs.',
     chiffres: [['5', 'zones'], ['12', 'compétences'], ['8', 'joueurs par serveur']],
     parties: [
       { titre: 'Récolter, vendre, s’améliorer', vue: 11, texte: ['Le joueur casse des cristaux, les vend, puis achète de meilleurs outils qui lui permettent d’en casser encore plus.', 'Tout le jeu repose sur cette boucle. Elle se comprend en quelques secondes, et chaque achat donne envie du suivant.'] },
-      { titre: 'La compétition entre joueurs', vue: 10, texte: ['Un classement affiche les joueurs les plus riches. On le voit dès que l’on arrive dans le jeu.', 'C’est ce qui donne un but à long terme : dépasser un ami, puis le suivant.'] },
+      { titre: 'La compétition entre joueurs', vue: 10, texte: ['Un classement affiche les joueurs les plus riches. On le voit dès que l’on arrive dans le jeu.', 'Chacun a donc toujours quelqu’un à dépasser.'] },
       {
         titre: 'Un monde à découvrir petit à petit',
         texte: 'Le joueur commence dans une vallée et débloque la suite avec ses pièces. J’ai donné à chaque zone une ambiance très différente, pour qu’il ait envie de voir la prochaine.',
@@ -70,15 +68,14 @@ const TEXTES = [
       {
         paire: [
           { titre: 'Une base à construire', vue: 2, texte: 'Le joueur améliore aussi sa propre base. Certaines constructions continuent pendant que le jeu est fermé, ce qui donne une raison de revenir le lendemain.' },
-          { titre: 'Une part de hasard', vue: 3, texte: 'Une table donne des bonus au hasard. La plupart sont courants, quelques-uns sont très rares : on a toujours envie de retenter sa chance.' },
+          { titre: 'Une part de hasard', vue: 3, texte: 'Une table donne des bonus au hasard. La plupart sont courants, quelques-uns sont très rares, ce qui donne envie de retenter sa chance.' },
         ],
       },
       { titre: 'Un jeu auquel on joue ensemble', vue: 4, texte: ['Jusqu’à huit joueurs partagent le même monde. Ils se voient, discutent et récoltent aux mêmes endroits.', 'Certaines compétences aident aussi les joueurs autour de soi, pour encourager à jouer en groupe.'] },
     ],
     qui: [
-      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : les zones et leurs prix, les outils, les compétences, les probabilités, les quêtes et le rythme de progression.', 'J’ai également dirigé l’aspect visuel, fourni des icônes et des images de référence, puis testé et validé les versions successives.']],
-      ['Intelligence artificielle', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes. Cela concerne le moteur, les effets, l’interface et le serveur.', 'L’équilibrage que j’ai défini a été contrôlé par des parties simulées.']],
-      ['Second développeur', ['Depuis décembre 2026, un second développeur intervient sur l’anti-triche. Il a aussi ajouté deux niveaux à la table d’enchantement.']],
+      ['Conception', ['J’ai imaginé toutes les mécaniques du jeu, des zones aux quêtes, et réglé son équilibrage.', 'J’ai aussi dirigé l’aspect visuel et testé le jeu tout au long du projet.']],
+      ['Code', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes.', 'Depuis décembre 2026, un second développeur participe aussi au projet.']],
     ],
   },
   {
@@ -87,7 +84,7 @@ const TEXTES = [
     video: 'polyrush',
     kind: 'Jeu web',
     title: 'Poly Rush',
-    pitch: 'Un jeu de parcours en 3D : atteindre l’arrivée plus vite que les autres joueurs.',
+    pitch: 'Un jeu de parcours en 3D où il faut atteindre l’arrivée plus vite que les autres.',
     langages: ['JavaScript'],
     meta: [
       ['Cadre', 'Projet personnel'],
@@ -95,12 +92,12 @@ const TEXTES = [
       ['Outils', 'three.js, Firebase'],
       ['Liens', [['Jouer', 'https://polyrush.github.io'], ['Code', 'https://github.com/PolyRush/polyrush.github.io']]],
     ],
-    intro: 'Poly Rush est un jeu de parcours en 3D : il faut atteindre l’arrivée le plus vite possible, sans tomber. J’ai voulu un jeu dans lequel on se dit toujours que l’on peut faire mieux, et où l’on recommence pour battre son temps ou celui d’un ami.',
+    intro: 'Poly Rush est un jeu de parcours en 3D dans lequel il faut atteindre l’arrivée le plus vite possible, sans tomber. J’ai voulu un jeu dans lequel on se dit toujours que l’on peut faire mieux, et où l’on recommence pour battre son temps ou celui d’un ami.',
     chiffres: [['10', 'niveaux'], ['1', 'nouveau niveau par semaine'], ['0,001 s', 'de précision au chronomètre']],
     parties: [
       { titre: 'Des niveaux vastes, avec plusieurs chemins', vue: 1, texte: ['Le trajet n’est pas imposé. Chacun peut suivre le chemin le plus évident, ou chercher un raccourci plus risqué.', 'Les joueurs trouvent donc eux-mêmes leurs solutions. Quand quelqu’un fait un très bon temps, les autres veulent comprendre par où il est passé.'] },
       { titre: 'La compétition entre joueurs', vue: 4, texte: ['Chaque niveau a son classement, et chaque progrès rapporte des points, même loin de la première place.', 'Un nouveau niveau sort toutes les semaines, pour que la compétition ne s’arrête pas.'] },
-      { titre: 'Un jeu tolérant', schema: 'saut', texte: 'Quand on va vite, on appuie souvent un peu trop tard. J’ai donc laissé une petite marge : juste après le bord, le saut fonctionne encore. Le joueur ne s’en rend pas compte, mais il se sent moins puni par le jeu.' },
+      { titre: 'Un jeu tolérant', schema: 'saut', texte: 'Quand on va vite, on appuie souvent un peu trop tard. J’ai donc laissé une petite marge, et le saut fonctionne encore juste après le bord. Le joueur ne s’en rend pas compte, mais il se sent moins puni par le jeu.' },
       {
         paire: [
           { titre: 'Une difficulté progressive', vue: 3, texte: 'Les niveaux se débloquent un par un. Les premiers servent à prendre le personnage en main, les derniers demandent beaucoup de précision.' },
@@ -109,8 +106,8 @@ const TEXTES = [
       },
     ],
     qui: [
-      ['Ma contribution', ['J’ai conçu l’ensemble des mécaniques de jeu : le comportement du saut et de la course, les obstacles, les niveaux, les points et les règles du classement.', 'J’ai testé les versions successives et choisi les réglages conservés.']],
-      ['Intelligence artificielle', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes. Cela concerne le moteur physique, l’éditeur, le générateur de niveaux, les comptes et l’anti-triche.']],
+      ['Conception', ['J’ai imaginé toutes les mécaniques du jeu et construit la plupart des niveaux.', 'J’ai choisi chaque réglage en jouant, comme la tolérance du saut.']],
+      ['Code', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes.']],
     ],
   },
   {
@@ -201,10 +198,10 @@ const TEXTES = [
     chiffres: [['24 h', 'pour tout développer'], ['6', 'outils à sa disposition'], ['2', 'modèles d’IA pris en charge']],
     detail: 2,
     vues: [
-      ['2', 'La demande', 'La question est transmise en temps réel au serveur. L’assistant sélectionne l’outil adapté : restaurants, spas, menus, météo, recherche web ou création d’un client.'],
+      ['2', 'La demande', 'La question est transmise en temps réel au serveur. L’assistant sélectionne ensuite l’outil adapté, par exemple pour les restaurants, les spas, les menus ou la météo.'],
       ['3', 'Le personnage', 'L’assistant est représenté par un personnage, affiché à côté de chaque réponse.'],
     ],
-    note: 'Le système de l’hôtel n’est plus en ligne : les réponses visibles sur les images sont des exemples.',
+    note: 'Le système de l’hôtel n’est plus en ligne. Les réponses visibles sur les images sont des exemples.',
   },
   {
     id: 'sabot-de-venus',
@@ -272,7 +269,7 @@ const TEXTES = [
     detail: 3,
     vues: [
       ['2', 'Une partie', 'La carte défile autour du personnage. La barre verte indique la vie, la rouge le chargeur.'],
-      ['3', 'Les personnages', 'Trois mages et trois ennemis : le squelette, l’escargot et le blob.'],
+      ['3', 'Les personnages', 'Le jeu propose trois mages et trois ennemis, le squelette, l’escargot et le blob.'],
       ['4', 'Le premier CyberShotMan', 'Le jeu d’origine, que j’avais programmé en Python en classe de Terminale.'],
     ],
     note: 'Les écrans de la version Wii ont été recomposés à partir du code et des images du jeu. Les équipements et le boss prévus au départ n’ont pas été terminés.',
@@ -290,7 +287,7 @@ const TEXTES = [
       ['Écoute', '[Casque, vinyle, plateforme…]'],
       ['Joue de', '[Instrument, ou rien]'],
     ],
-    intro: 'La musique est aussi le sujet d’un de mes projets : Musicode, un catalogue de morceaux que chacun range dans sa bibliothèque et note. [Une phrase sur la place de la musique au quotidien.]',
+    intro: 'La musique est aussi le sujet d’un de mes projets, Musicode, un catalogue de morceaux que chacun range dans sa bibliothèque et note. [Une phrase sur la place de la musique au quotidien.]',
     body: ['[Ce que j’écoute en ce moment.]', '[Un album qui a compté.]', '[Un concert, un festival.]'],
     points: ['[Morceau du moment]', '[Album de chevet]', '[Concert marquant]'],
     figure: ['[MORCEAU 1]', '[MORCEAU 2]', '[MORCEAU 3]'],
@@ -312,7 +309,7 @@ const TEXTES = [
     body: [
       '[Les jeux qui m’ont marqué.]',
       '[Ce que je regarde quand je joue : le rythme, les sensations, la lumière…]',
-      'J’ai conçu trois jeux complets : un jeu de tir sur Android, un jeu de minage en ligne et un jeu de parcours chronométré.',
+      'J’ai conçu trois jeux complets, un jeu de tir sur Android, un jeu de minage en ligne et un jeu de parcours chronométré.',
       'En Terminale, j’ai programmé CyberShotMan, un jeu de tir en Python. Sa suite, réalisée en équipe à l’IUT, se joue sur Wii.',
     ],
     points: ['[Jeu préféré]', '[Jeu du moment]', 'Shape Madness, sur Android', 'Deepvale et Poly Rush, dans le navigateur', 'CyberShotMan 2, sur Wii'],
@@ -351,7 +348,7 @@ const TEXTES = [
       ['Équipe', 'Seul développeur, équipe de trois'],
     ],
     intro:
-      "Je développe et je maintiens les applications métier de l'usine : l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
+      "Je développe et je maintiens les applications métier de l'usine, comme l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
     body: [
       '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
     points: ["Application d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
@@ -372,8 +369,8 @@ const TEXTES = [
       ['Parcours', '[Parcours ou spécialité]'],
     ],
     intro: "Le BUT Informatique se déroule en trois ans, avec des cours, des projets de groupe et une alternance chez Valeo.",
-    body: ['Une partie des projets présentés sur ce site a été réalisée pendant cette formation, seul ou en équipe : Shape Madness, Musicode, Morpion, Le Sabot de Vénus et CyberShotMan 2.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
-    points: ['3ᵉ année en alternance', 'Nuit de l’Info 2024 : première place sur un défi', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
+    body: ['Une partie des projets présentés sur ce site a été réalisée pendant cette formation, seul ou en équipe. Il s’agit de Shape Madness, Musicode, Morpion, Le Sabot de Vénus et CyberShotMan 2.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
+    points: ['3ᵉ année en alternance', 'Première place sur un défi de la Nuit de l’Info 2024', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
     figure: ['BUT 1', 'BUT 2', 'BUT 3', 'DIPLÔME'],
     figCap: 'FIG. BUT INFORMATIQUE — 2024 → 2027',
   },
