@@ -850,6 +850,28 @@
   color: var(--slate-3);
 }
 
+/* les réglages : une grille de titres et de textes, séparés par un filet */
+.gp__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 44px) 24px;
+  margin: 0;
+}
+.gp__details div {
+  border-top: 1px solid var(--line-d);
+  padding-top: 20px;
+}
+.gp__details dt {
+  color: #f4f6f8;
+  font-weight: 600;
+}
+.gp__details dd {
+  margin: 8px 0 0;
+  max-width: 34em;
+  color: var(--slate-3);
+  text-wrap: pretty;
+}
+
 /* les schémas */
 .gp__schema {
   border-radius: 18px;
@@ -1249,6 +1271,9 @@
   }
 }
 @media (width<=760px) {
+  .gp__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .gp__paire {
     grid-template-columns: minmax(0, 1fr);
     gap: 64px;
