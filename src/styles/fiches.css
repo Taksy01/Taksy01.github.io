@@ -1126,10 +1126,17 @@
   height: auto;
   margin: 0 auto;
 }
-.saut__sol {
+.saut__sol path {
   fill: #1c222c;
-  stroke: #c9d2dd59;
+  stroke: #0b0d11;
   stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.saut__sol .s-dessus {
+  fill: #39424f;
+}
+.saut__sol .s-avant {
+  fill: #12161c;
 }
 .saut__zone {
   fill: #ff6a4e1f;
@@ -1149,14 +1156,47 @@
 .saut__chute {
   stroke-dasharray: 2 8;
 }
+/* trois tons par personnage : le côté, le dessus et l'avant, éclairés d'en haut à droite */
 .saut__perso {
-  fill: #dfe5ec;
-}
-.saut__perso.est-pale {
-  opacity: 0.22;
+  --cote: #c3cad4;
+  --haut: #fff;
+  --face: #e9edf2;
+  --ombre: #8d96a3;
 }
 .saut__perso.est-tard {
-  fill: var(--red-hot);
+  --cote: #e2533a;
+  --haut: #ffa08c;
+  --face: #ff7d64;
+  --ombre: #a5341f;
+}
+.saut__perso.est-pale {
+  opacity: 0.28;
+}
+.saut__perso path {
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.saut__perso .p-trait {
+  fill: #0b0d11;
+  stroke: #0b0d11;
+  stroke-width: 4;
+}
+.p-cote {
+  fill: var(--cote);
+  stroke: var(--cote);
+}
+.p-dessus {
+  fill: var(--haut);
+  stroke: var(--haut);
+}
+.p-avant {
+  fill: var(--face);
+  stroke: var(--face);
+}
+.p-dessous,
+.p-dos {
+  fill: var(--ombre);
+  stroke: var(--ombre);
 }
 .saut text {
   fill: #f4f6f8;
