@@ -19,7 +19,7 @@ const TEXTES = [
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],
       ['Année', '2026'],
-      ['Outils', 'Android Studio'],
+      ['Outils', 'Android Studio, Canva'],
       ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
     intro: 'Shape Madness est un jeu de tir sur téléphone. Des formes géométriques avancent vers un canon, et il faut les détruire avant qu’elles ne le touchent.',
@@ -32,11 +32,11 @@ const TEXTES = [
       { titre: 'Des armes qui ont chacune leur style', vue: 2, texte: ['Le canon peut devenir un laser ou un railgun, provoquer des explosions ou lancer des météores.', 'Certaines armes visent un seul ennemi, d’autres touchent tout un groupe.'] },
       { titre: 'Une difficulté qui monte par étapes', schema: 'vagues', texte: 'J’ai composé les cinquante vagues d’ennemis une par une, en alternant les moments difficiles et les moments plus calmes.' },
     ],
-    par: 'J’ai réalisé ce jeu seul, pendant mon BUT Informatique.',
+    par: 'Un projet réalisé seul, pendant le BUT Informatique.',
     qui: [
-      ['Conception', ['J’ai imaginé les règles du jeu, les ennemis et les treize canons.']],
-      ['Interface', ['J’ai conçu les menus et tout ce que le joueur voit à l’écran.']],
-      ['Code', ['J’ai développé le jeu en Kotlin, sur Android Studio.']],
+      ['Conception', ['Les règles du jeu, les ennemis, les treize canons et l’équilibrage des vagues.']],
+      ['Interface', ['Les menus et les éléments affichés pendant la partie, créés avec Canva.']],
+      ['Code', ['Le développement complet du jeu en Kotlin, sur Android Studio.']],
     ],
   },
   {
@@ -79,7 +79,7 @@ const TEXTES = [
       { titre: 'Un jeu auquel on joue ensemble', vue: 4, texte: ['Jusqu’à huit joueurs partagent le même monde. Ils se voient, discutent et récoltent aux mêmes endroits.', 'Certaines compétences aident aussi les joueurs autour de soi, pour encourager à jouer en groupe.'] },
     ],
     qui: [
-      ['Conception', ['J’ai imaginé toutes les mécaniques du jeu, des zones aux quêtes, et réglé son équilibrage.', 'J’ai aussi dirigé l’aspect visuel et testé le jeu tout au long du projet.']],
+      ['Conception', ['Toutes les mécaniques du jeu viennent de moi, des zones aux quêtes, ainsi que l’équilibrage.', 'La direction visuelle et les tests ont été menés tout au long du projet.']],
       ['Code', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes.', 'Depuis décembre 2026, un second développeur participe aussi au projet.']],
     ],
   },
@@ -111,7 +111,7 @@ const TEXTES = [
       },
     ],
     qui: [
-      ['Conception', ['J’ai imaginé toutes les mécaniques du jeu et construit la plupart des niveaux.', 'J’ai choisi chaque réglage en jouant, comme la tolérance du saut.']],
+      ['Conception', ['Toutes les mécaniques du jeu et la plupart des niveaux viennent de moi.', 'Chaque réglage a été choisi en jouant, comme la tolérance du saut.']],
       ['Code', ['Le code a été écrit par Claude, l’IA d’Anthropic, à partir de mes consignes.']],
     ],
   },
