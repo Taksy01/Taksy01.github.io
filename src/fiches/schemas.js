@@ -1,5 +1,5 @@
 // Les schémas des trois gros projets. Tous viennent du code des jeux : les canons et les vagues de Shape Madness,
-// les réglages de saut et les deux chaînes de contrôle de Poly Rush.
+// les réglages de saut de Poly Rush.
 const canon = (id, nom, effet) => `<div class="canons__un"><img src="./canons/${id}.webp" alt="" loading="lazy" decoding="async" /><p><b>${nom}</b><span>${effet}</span></p></div>`;
 
 const FAMILLES = [
@@ -89,7 +89,12 @@ const saut = () => {
   <ul class="saut__cle"><li><i></i>Touche pressée au bord</li><li class="est-tard"><i></i>Touche pressée 0,115 s trop tard</li></ul>`;
 };
 
-const chaine = (titre, etapes, refus) => `<div class="chaine"><b>${titre}</b><ol>${etapes.map((e) => `<li>${e}</li>`).join('')}</ol><p>${refus}</p></div>`;
-const controles = () => `<div class="chaines">${chaine('Temps d’un joueur', ['Course terminée', 'Enregistrement envoyé', 'Course rejouée', 'Classement'], 'Un temps qui ne correspond pas à la course rejouée est supprimé.')}${chaine('Niveau de la semaine', ['Génération', 'Test par un robot', 'Recherche de raccourcis', 'Mise en ligne le lundi'], 'Un niveau qui comporte un raccourci trop important est rejeté.')}</div>`;
+// La visée : le téléphone tourne à plat, le canon tourne avec lui
+const visee = () => {
+  const fleche = (sens) => `<path class="visee__fleche" transform="scale(${sens} 1)" d="M-52 -112A150 150 0 0 1 52 -112M38 -124L53 -112L36 -103"/>`;
+  const tel = (x, sens) => `<g transform="translate(${x} 150)">${sens ? fleche(sens) : ''}<g transform="rotate(${sens * 13})"><rect class="visee__tel" x="-142" y="-78" width="284" height="156" rx="22"/><rect class="visee__ecran" x="-132" y="-68" width="264" height="136" rx="13"/>
+    <g transform="translate(0 42) rotate(${sens * 22})"><circle class="visee__balle" cy="-58" r="4.5"/><circle class="visee__balle" cy="-76" r="4.5"/><circle class="visee__balle" cy="-94" r="4.5"/><image href="./canons/base.webp" x="-20" y="-53" width="40" height="70"/></g></g></g>`;
+  return `<svg class="visee" viewBox="0 20 1000 240" role="img" aria-label="Schéma de la visée : quand le joueur fait tourner son téléphone à plat, le canon tourne avec lui.">${tel(170, -1)}${tel(500, 0)}${tel(830, 1)}</svg>`;
+};
 
-export const SCHEMAS = { canons, vagues, saut, controles };
+export const SCHEMAS = { canons, vagues, saut, visee };

@@ -1,4 +1,4 @@
-// Le corps de la fiche d'un gros projet : trois chiffres, puis des parties (une image, deux images, un schéma, les zones ou une liste de réglages), puis qui a fait quoi.
+// Le corps de la fiche d'un gros projet : trois chiffres, puis des parties (une image, deux images, un schéma ou les zones), puis qui a fait quoi.
 import { $, $$ } from '../coeur/outils.js';
 import { SCHEMAS, lireVague } from './schemas.js';
 
@@ -14,9 +14,7 @@ export function dessinerGrand(e, imageProjet) {
     if (p.vue) {
       return `<figure class="gp__large${cote++ % 2 ? ' gp__large--droite' : ''}">${image(p.vue, p.titre)}<figcaption><h3>${p.titre}</h3>${textes(p.texte)}</figcaption></figure>`;
     }
-    const corps = p.details
-      ? `<dl class="gp__details">${p.details.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`
-      : p.zones
+    const corps = p.zones
       ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b><span class="mono">${z.prix}</span></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
     return `<section class="gp__partie"><header><h3>${p.titre}</h3><div>${textes(p.texte)}</div></header>${corps}</section>`;
