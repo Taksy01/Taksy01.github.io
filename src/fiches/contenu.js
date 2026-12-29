@@ -141,7 +141,7 @@ const TEXTES = [
       ['Liens', [['Code', 'https://github.com/sami-hajadi/Musicode_td22_01']]],
     ],
     intro: 'Musicode est un site musical. On y parcourt un catalogue de morceaux, on les ajoute à sa bibliothèque et on leur donne une note.',
-    chiffres: [['4', 'développeurs'], ['0 à 5', 'pour noter un morceau']],
+    but: 'Musicode a été réalisé à quatre, dans le cadre du cours de développement web du BUT. Le projet servait à apprendre à créer un site complet en PHP, relié à une base de données, dans lequel chaque utilisateur a son compte et retrouve ses propres données.',
     detail: 3,
     vues: [
       ['2', 'La bibliothèque', 'Chaque utilisateur retrouve ses morceaux et peut changer ses notes à tout moment.'],

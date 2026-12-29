@@ -120,10 +120,12 @@ export function creerFiches({ images, fichePassion }) {
   // le corps d'un petit projet : quelques chiffres, puis ses images, une grande suivie de deux petites
   const dessinerDossier = (e) => {
     const deux = e.vues.length > 2 ? [1, 2] : [];
-    const chiffres = e.chiffres.map(([valeur, legende]) => `<div><dd>${valeur}</dd><dt>${legende}</dt></div>`).join('');
+    const bloc = (titre, texte) => `<section class="pv__role"><h3 class="mono">${titre}</h3><p>${texte}</p></section>`;
+    // en tête : à quoi servait le projet, ou quelques chiffres
+    const tete = e.but ? bloc('Le but du projet', e.but) : `<dl class="pv__chiffres" style="--n: ${e.chiffres.length}">${e.chiffres.map(([valeur, legende]) => `<div><dd>${valeur}</dd><dt>${legende}</dt></div>`).join('')}</dl>`;
     const vues = e.vues.map(([n, titre, texte], i) => `<figure class="pv__vue${deux.includes(i) ? '' : ' pv__vue--large'}">${imageProjet(e, n, titre, 'loading="lazy" ')}<figcaption><b>${titre}</b><p>${texte}</p></figcaption></figure>`).join('');
-    const role = e.role || e.par ? `<section class="pv__role"><h3 class="mono">${e.role ? 'Mon rôle' : 'Réalisation'}</h3><p>${e.role || e.par}</p></section>` : '';
-    return `<dl class="pv__chiffres" style="--n: ${e.chiffres.length}">${chiffres}</dl><div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
+    const role = e.role || e.par ? bloc(e.role ? 'Mon rôle' : 'Réalisation', e.role || e.par) : '';
+    return `${tete}<div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
   };
   const remplir = (e) => {
     loupe.finir();
