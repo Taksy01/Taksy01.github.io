@@ -362,30 +362,23 @@
   cursor: pointer;
   overflow: hidden;
 }
-.jp__volets button span {
+.jp__titre {
   position: absolute;
-  left: 50%;
-  bottom: 26px;
-  translate: -50% 8px;
-  padding: 9px 15px;
-  max-width: calc(100% - 24px);
-  box-sizing: border-box;
-  border-radius: 99px;
-  background: rgb(10 11 14 / 0.78);
-  color: #fff;
-  font-size: 15px;
-  line-height: 1.25;
-  width: max-content;
-  text-align: center;
-  opacity: 0;
-  transition:
-    opacity 0.25s,
-    translate 0.4s var(--ease-out);
-}
-.jp__volets button.ici span {
-  opacity: 1;
+  bottom: calc(21% - 52px);
   translate: -50% 0;
-  transition-delay: 0.16s;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: #ece6da;
+  color: var(--encre);
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.jp__titre.ici {
+  opacity: 1;
 }
 .jp__volets button:focus-visible {
   outline: 2px solid #fff;
@@ -394,20 +387,16 @@
 /* sans WebGL : le même paravent, à plat */
 .jp--css .jp__volets {
   position: absolute;
-  inset: 30px var(--margin) 40px;
+  inset: 30px var(--margin) 21%;
   display: flex;
   border: 5px solid #2a120d;
   outline: 1px solid var(--or);
 }
 .jp--css .jp__volets button {
   position: relative;
-  flex: var(--part) 1 0;
+  flex: 1 1 0;
   background-size: cover;
   border-left: 2px solid #2a120d;
-  transition: flex-grow 0.6s var(--ease-out);
-}
-.jp--css .jp__volets button.ici {
-  flex-grow: 7;
 }
 .jp__volets.bouge {
   pointer-events: none;
@@ -473,7 +462,7 @@
   background: var(--motif-vagues-papier) 50% 0 / 48px 36px;
 }
 .jp__langue::before {
-  mask-image: radial-gradient(60% 80% at 0 100%, #000, transparent 75%);
+  mask-image: radial-gradient(50% 46% at 0 52%, #000, transparent 100%);
 }
 .jp__langue .wrap {
   display: grid;
@@ -589,12 +578,11 @@
   color: inherit;
 }
 
-/* ---- la nuit de Sensō-ji */
+/* ---- le paysage */
 .jp__fin {
   position: relative;
-  height: clamp(400px, 88vh, 900px);
-  background: #05060b;
-  color: #f4ead8;
+  height: clamp(420px, 56.25vw, 100vh);
+  background: var(--papier);
 }
 .jp__fin img,
 .jp__fin canvas {
@@ -602,38 +590,21 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.jp__fin img {
+  display: none;
   object-fit: cover;
+  object-position: 34% 50%;
+}
+.jp--css .jp__fin img {
+  display: block;
 }
 .jp__fin canvas {
   opacity: 0;
-  transition: opacity 1.2s;
+  transition: opacity 0.9s;
 }
 .jp__fin canvas.pret {
   opacity: 1;
-}
-.jp__fin::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 46%;
-  background: linear-gradient(transparent, var(--ink));
-}
-.jp__fin p {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 30px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 17px;
-  line-height: 1.4;
-}
-.jp__fin p span {
-  font-size: 34px;
-  line-height: 1;
-  color: #ffb36b;
 }
 .fp__page--japon .fp__suite {
   border-top: 0;
@@ -767,6 +738,9 @@
   }
 }
 @media (max-width: 760px) {
+  .jp__fin {
+    height: min(132vw, 88vh);
+  }
   .jp__estampe {
     aspect-ratio: 1;
   }
