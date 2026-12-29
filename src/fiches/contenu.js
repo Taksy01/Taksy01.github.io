@@ -93,7 +93,7 @@ const TEXTES = [
     chiffres: [['10', 'niveaux'], ['1', 'niveau de la semaine']],
     parties: [
       { titre: 'Des niveaux vastes, avec plusieurs chemins', vue: 1, texte: ['Un niveau est un grand décor rempli de plateformes, avec un départ et une arrivée. Entre les deux, le joueur passe par où il veut.', 'Il existe donc plusieurs chemins, et trouver le plus rapide fait partie du jeu.'] },
-      { titre: 'La compétition entre joueurs', vue: 4, texte: 'Chaque niveau a son classement, et les joueurs gagnent des points selon leur place. Tous ces points forment ensuite un classement général.' },
+      { titre: 'La compétition entre joueurs', vue: 4, texte: ['Chaque niveau a son classement, et les joueurs gagnent des points selon leur place. Tous ces points forment ensuite un classement général.', 'Le jeu est très compétitif. Tout le monde veut la première place, quitte à recommencer le même niveau pendant des heures.'] },
       { titre: 'Un jeu tolérant', schema: 'saut', texte: 'En speedrun, c’est-à-dire quand on joue pour le meilleur temps, on saute souvent au dernier moment. Le joueur a donc une petite marge et peut encore sauter pendant 0,115 s après avoir quitté la plateforme. Cela rend le jeu moins punitif et plus agréable.' },
       {
         paire: [
