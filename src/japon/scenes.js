@@ -80,8 +80,7 @@ const PANNEAU = `${TETE}
 in vec2 vUv, vImg, vPli, vEcran; uniform sampler2D uPhoto; uniform float uPret, uReflet, uVif; uniform vec2 uLampe;
 void main(){
   float larg = vPli.y, a = vPli.x, bx = min(vUv.x, 1.0 - vUv.x) * larg, by = min(vUv.y, 1.0 - vUv.y), b = min(bx, by), aa = fwidth(b) + 1e-5;
-  vec2 g = vImg * vec2(9.0, 6.0); float f = h1(floor(g) + 3.0); vec3 feuille = vec3(0.62, 0.43, 0.19) * (0.62 + 0.34 * f + 0.5 * (fbm(g * 3.0) - 0.5)); feuille *= 0.86 + 0.14 * smoothstep(0.0, 0.05, min(fract(g.x), fract(g.y)));
-  vec3 c = mix(feuille, texture(uPhoto, vImg).rgb, uPret);
+  vec3 c = mix(vec3(0.075, 0.070, 0.085), texture(uPhoto, vImg).rgb, uPret);
   c *= 0.955 + 0.09 * fbm(vImg * vec2(420.0, 260.0));                                      // le grain du washi
   float lum = 0.60 + 0.46 * cos(a - 0.42), ombre = 1.0 - 0.42 * abs(sin(a)) * exp(-bx * 16.0);
   vec2 d = (vEcran - uLampe) * vec2(uTaille.x / uTaille.y, 1.0); float lampe = exp(-dot(d, d) * 5.0);
@@ -130,9 +129,40 @@ void main(){
   vec4 a = couche(uA, uRa, uAa, uFondA, p), b = couche(uB, uRb, uAb, uFondB, p); b.rgb = mix(b.rgb, vec3(0.022, 0.018, 0.026) * b.a, encre * 0.96); vec4 c = mix(a, b, m); c.rgb *= 1.0 - aureole * 0.5; c = max(c, vec4(0.0, 0.0, 0.0, aureole * 0.4 * step(0.001, uT))); sortie = c;
 }`;
 
+// Un kanji au pinceau. La carte (encre.webp) dit, pour chaque point, où il est dans le caractère : distance au bord de l'encre,
+// place le long du trait, place en travers, numéro du trait. Le reste est ici : les poils, l'encre qui s'épuise, le papier qui boit.
+const PINCEAU = `${TETE}
+uniform sampler2D uCarte; uniform float uNum, uAge, uGraine; uniform float uDebut[12], uDuree[12], uLong[12];
+ivec2 place(ivec2 c, int bas){ return ivec2(clamp(c.x, 0, 319) + int(uNum) * 320, clamp(c.y, 0, 319) + bas * 320); }
+int trait(ivec2 c){ return int(texelFetch(uCarte, place(c, 1), 0).r * 255.0 / 16.0); }
+void main(){
+  vec2 u = vec2(gl_FragCoord.x, uTaille.y - gl_FragCoord.y) / uTaille, b = u * 117.0;
+  b += (vec2(bruit(b * 0.9 + uGraine), bruit(b * 0.9 + 40.0 + uGraine)) - 0.5) * 0.9;                 // la main n'est jamais parfaitement droite
+  vec2 q = b / 117.0 * 320.0 - 0.5; ivec2 c = ivec2(floor(q)); vec2 f = fract(q); int n = trait(c + ivec2(step(0.5, f)));
+  // entre quatre points de la carte, on ne mélange que ceux du même trait
+  vec2 m = vec2(0.0); float sd = 0.0, poids = 0.0;
+  for (int i = 0; i < 4; i++) { ivec2 o = ivec2(i & 1, i >> 1); vec3 t = texelFetch(uCarte, place(c + o, 0), 0).rgb; float w = mix(1.0 - f.x, f.x, float(o.x)) * mix(1.0 - f.y, f.y, float(o.y)); sd += w * t.r; if (trait(c + o) == n) { m += w * t.gb; poids += w; } }
+  sd = (sd - 0.5) * 16.0; m /= max(poids, 1e-3); float L = uLong[n], s = m.x * 2.0 - 0.5, d = (m.y - 0.5) * 28.0, id = float(n) * 7.3 + uGraine, l = s * L;
+  // où en est le pinceau sur ce trait
+  float p = clamp((uAge - uDebut[n]) / uDuree[n], 0.0, 1.0); p = mix(p, p * p * (3.0 - 2.0 * p), 0.7); float commence = step(uDebut[n], uAge);
+  float poils = bruit(vec2(d * 1.7 + id, l * 0.035 + id)), fins = bruit(vec2(d * 4.2 - id, l * 0.09)), tete = -9.0 + p * (L + 22.0), passe = tete - l + 3.5 * (poils - 0.5) - 0.030 * d * d;
+  float la = commence * smoothstep(0.0, 1.2, passe), age = max(uAge - uDebut[n] - uDuree[n] * clamp((l + 9.0) / (L + 22.0), 0.0, 1.0), 0.0);
+  // l'encre s'épuise : les poils s'écartent vers la fin du trait et le papier reparaît
+  float sec = smoothstep(0.34, 1.02, s + 0.22 * (h1(vec2(id, 3.0)) - 0.5)) * smoothstep(22.0, 60.0, L), vif = sec * (0.55 + 0.45 * h1(vec2(id, 9.0)));
+  float manque = smoothstep(0.02, 0.16, poils * 0.62 + fins * 0.38 - mix(0.0, 0.47, vif)); manque = mix(1.0, manque, smoothstep(0.02, 0.3, vif)); manque = max(manque, 0.86 * smoothstep(1.4, 0.2, abs(sd - 0.7)) * step(0.5, bruit(vec2(l * 0.25, id))) * step(0.0, sd));
+  // le bord : franc là où l'encre est grasse, râpé là où elle manque, puis bu par les fibres
+  float fibres = fbm(b * vec2(1.1, 1.9) + uGraine), boit = 1.0 - exp(-age * 1.6), bord = sd + (bruit(b * 2.2 + id) - 0.5) * 0.6 + (fins - 0.5) * 2.2 * vif + boit * (0.25 + 0.75 * smoothstep(0.50, 0.72, fibres));
+  float corps = smoothstep(-0.12, 0.38, bord) * manque, halo = 0.34 * boit * exp(-max(-sd, 0.0) * 1.05) * smoothstep(0.36, 0.66, fibres) * step(sd, 0.6) * (1.0 - vif);
+  // la densité : plus noire au bord et là où le pinceau s'est posé, plus légère au milieu
+  float flaque = smoothstep(2.6, 0.2, sd), pose = exp(-max(l, 0.0) * 0.16), nuance = 0.91 + 0.09 * flaque + 0.08 * pose - 0.13 * smoothstep(0.42, 0.75, fbm(b * 0.16 + id)) - 0.05 * (1.0 - fins) - 0.08 * vif; nuance *= 0.94 + 0.10 * bruit(b * 5.5);
+  float mouille = exp(-age * 1.7), a = clamp(corps * mix(nuance, 0.98, mouille * 0.8), 0.0, 1.0); a = max(a, halo * (1.0 - corps)) * la;
+  vec3 encre = mix(vec3(0.050, 0.043, 0.050), vec3(0.105, 0.082, 0.076), smoothstep(0.95, 0.55, nuance)); encre += vec3(0.36, 0.38, 0.42) * mouille * corps * smoothstep(0.62, 0.80, bruit(vec2(d * 0.7 + id, l * 0.16))) * smoothstep(0.6, 2.4, sd) * 0.55;       // l'encre encore mouillée brille
+  sortie = vec4(encre * a, a);
+}`;
+
 export async function creerScenes(vivante = () => true) {
   const gl = document.createElement('canvas').getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return null;
-  const P = await creerProgrammes(gl, { estampe: [VS_PLEIN, ESTAMPE], fond: [VS_PLEIN, FOND], clair: [VS_PLEIN, CLAIR], flou: [VS_PLEIN, FLOU], final: [VS_PLEIN, FINAL], nuit: [VS_PLEIN, NUIT], encre: [VS_PLEIN, ENCRE], lucioles: [LUCIOLES.vs, LUCIOLES.fs], panneau: [VS_PANNEAU, PANNEAU] });
+  const P = await creerProgrammes(gl, { estampe: [VS_PLEIN, ESTAMPE], fond: [VS_PLEIN, FOND], clair: [VS_PLEIN, CLAIR], flou: [VS_PLEIN, FLOU], final: [VS_PLEIN, FINAL], nuit: [VS_PLEIN, NUIT], encre: [VS_PLEIN, ENCRE], pinceau: [VS_PLEIN, PINCEAU], lucioles: [LUCIOLES.vs, LUCIOLES.fs], panneau: [VS_PANNEAU, PANNEAU] });
   if (!P || !vivante()) { rendreContexte(gl); return null; }
   // trois jeux de sommets : le triangle plein écran, les panneaux, les lucioles
   const vaPlein = gl.createVertexArray(); gl.bindVertexArray(vaPlein); poserTriangle(gl);
@@ -147,7 +177,7 @@ export async function creerScenes(vivante = () => true) {
   let fini = false;
   function photo(nom) {
     let e = photos.get(nom); if (e) return e; e = { tex: vide, pret: 0, la: false, w: 1, h: 1 }; photos.set(nom, e);
-    fetch(`${PHOTOS}${nom}.webp`).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b)).then((im) => { if (fini) im.close(); else file.push([e, im]); }).catch(() => { photos.delete(nom); });
+    fetch(`${PHOTOS}${nom}.webp`).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => { if (fini) im.close(); else file.push([e, im]); }).catch(() => { photos.delete(nom); });
     return e;
   }
   function recevoir(dt) {
@@ -206,6 +236,8 @@ export async function creerScenes(vivante = () => true) {
     encre(c2, w, h, { a, b, t, origine }) {
       surEcran(w, h); gl.disable(gl.BLEND); lier(P.encre, w, h); const u = P.encre.u; tex(u.uA, 0, a.photo?.tex ?? vide); tex(u.uB, 1, b.photo?.tex ?? vide); gl.uniform4f(u.uRa, ...a.rect); gl.uniform4f(u.uRb, ...b.rect); gl.uniform1f(u.uAa, a.photo?.la ? 1 : 0); gl.uniform1f(u.uAb, b.photo?.la ? 1 : 0); gl.uniform1f(u.uFondA, a.fond); gl.uniform1f(u.uFondB, b.fond); gl.uniform1f(u.uT, t); gl.uniform2f(u.uOrigine, ...origine); triangle(); recopier(c2, w, h);
     },
+    // n : le kanji ; age : secondes depuis le premier coup de pinceau ; rythme : { debut, duree, long } par trait
+    pinceau(c2, w, h, carte, n, age, rythme) { surEcran(w, h); gl.disable(gl.BLEND); lier(P.pinceau, w, h); const u = P.pinceau.u; tex(u.uCarte, 0, carte.tex); gl.uniform1f(u.uNum, n); gl.uniform1f(u.uAge, age); gl.uniform1f(u.uGraine, n * 13.7 + 2.0); gl.uniform1fv(u.uDebut, rythme.debut); gl.uniform1fv(u.uDuree, rythme.duree); gl.uniform1fv(u.uLong, rythme.long); triangle(); recopier(c2, w, h); },
     detruire() { fini = true; rendreContexte(gl); photos.clear(); jeux.clear(); },
   };
 }

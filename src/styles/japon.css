@@ -408,6 +408,31 @@
 .jp--css .jp__volets button.ici {
   flex-grow: 7;
 }
+.jp__volets.bouge {
+  pointer-events: none;
+}
+.jp__textes {
+  display: grid;
+}
+.jp__textes > * {
+  grid-area: 1 / 1;
+  align-self: start;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 0.2s,
+    translate 0.2s,
+    visibility 0s 0.2s;
+}
+.jp__textes > .ici {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 0.5s 0.3s,
+    translate 0.7s var(--ease-out) 0.3s;
+}
 .jp__ville {
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
@@ -476,15 +501,30 @@
   width: 100%;
   height: auto;
 }
-.jp__signe image {
-  filter: contrast(1.12) brightness(0.86) saturate(1.12);
+.jp__feuille {
+  position: relative;
+  aspect-ratio: 1;
+  /* la feuille d'exercice : un carré et ses axes en pointillés */
+  background:
+    repeating-linear-gradient(90deg, rgb(200 51 31 / 0.34) 0 5px, transparent 5px 10px) 50% 50% / 100% 1px no-repeat,
+    repeating-linear-gradient(rgb(200 51 31 / 0.34) 0 5px, transparent 5px 10px) 50% 50% / 1px 100% no-repeat,
+    rgb(251 246 234 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(200 51 31 / 0.42);
+}
+.jp__feuille canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+.jp--gl .jp__feuille svg text {
+  visibility: hidden;
 }
 .jp__signe text {
+  fill: var(--encre);
   font-family: "Yuji", "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-size: 104px;
-}
-.jp__fantome {
-  fill: rgb(27 21 18 / 0.08);
 }
 .jp__signe mask path {
   fill: none;
@@ -524,12 +564,9 @@
   }
 }
 .jp__sens {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
+  display: grid;
+  gap: 1px;
   padding-top: 10px;
-  border-top: 1px solid rgb(27 21 18 / 0.22);
   font-size: 16px;
   line-height: 1.35;
 }
@@ -703,6 +740,15 @@
 }
 
 @media (max-width: 1120px) {
+  .jp__villes {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-inline: calc(var(--margin) + var(--rail) + 16px) var(--margin);
+  }
+  .jp__villes button {
+    padding: 0 16px;
+    gap: 9px;
+  }
   .jp__langue .wrap {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
@@ -732,6 +778,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+    padding-inline: var(--margin);
   }
   .jp__villes button {
     justify-content: center;

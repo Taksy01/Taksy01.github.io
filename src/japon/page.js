@@ -18,13 +18,14 @@ const carte = `<div class="jp__carte" aria-hidden="true"><svg viewBox="0 0 ${TAI
   <path class="jp__route" d="${route}" pathLength="1"/></svg>
   ${ETAPES.map((e) => `<span class="jp__point" data-place="${ETIQ[e.id][0]}" data-point="${e.id}" style="left:${(VILLES[e.id][0] / TAILLE[0] * 100).toFixed(2)}%;top:${(VILLES[e.id][1] / TAILLE[1] * 100).toFixed(2)}%"><i></i><b>${e.ville}</b></span>`).join('')}</div>`;
 
-const signe = (k, i) => `<li class="jp__signe" data-kanji="${i}">
-  <svg viewBox="0 0 109 109" aria-hidden="true"><defs>
-    <mask id="jp-m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><text x="54.5" y="54.5" dominant-baseline="central" text-anchor="middle" fill="#fff" stroke="#fff" stroke-width="1.4">${k.kanji}</text></mask>
-    <mask id="jp-t${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109">${k.traits.map(([, d], j) => `<path d="${d}" pathLength="1" style="--j:${j}"/>`).join('')}<rect width="109" height="109" fill="#fff" class="jp__tout"/></mask></defs>
-    <text class="jp__fantome" x="54.5" y="54.5" dominant-baseline="central" text-anchor="middle">${k.kanji}</text>
-    <g mask="url(#jp-t${i})"><g mask="url(#jp-m${i})"><rect width="109" height="109" fill="#1b1512"/><image data-href="${PHOTOS}${k.photo}-m.webp" x="${-(k.x * 109 * 1.7752 - 54.5).toFixed(1)}" y="0" width="${(109 * 1.7752).toFixed(1)}" height="109" preserveAspectRatio="xMidYMid slice"/></g></g></svg>
+// le SVG sert sans WebGL ; sinon le pinceau est dessiné dans le canvas
+const signe = (k, i) => `<li class="jp__signe" data-kanji="${i}"><div class="jp__feuille">
+  <svg viewBox="0 0 109 109" role="img" aria-label="Le kanji ${k.kanji}"><defs>
+    <mask id="jp-t${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109">${k.traits.map((d, j) => `<path d="${d}" pathLength="1" style="--j:${j}"/>`).join('')}<rect width="109" height="109" fill="#fff" class="jp__tout"/></mask></defs>
+    <text x="54.5" y="54.5" dominant-baseline="central" text-anchor="middle" mask="url(#jp-t${i})">${k.kanji}</text></svg><canvas aria-hidden="true"></canvas></div>
   <span class="jp__sens"><b>${k.sens}</b><span>${[k.kun, k.on].filter(Boolean).join(', ')}</span></span></li>`;
+// le rythme de la main : chaque trait dure selon sa longueur, avec un court temps entre deux
+const RYTHMES = KANJIS.map((k) => { const debut = new Float32Array(12), duree = new Float32Array(12), long = new Float32Array(12); let t = 0; k.longs.forEach((l, i) => { debut[i] = t; duree[i] = 0.16 + l * 0.0068; long[i] = l; t += duree[i] + 0.09; }); return { debut, duree, long, fin: t }; });
 
 const html = (e) => `
   <section class="jp__papier jp__ouverture"><div class="wrap">
@@ -41,31 +42,30 @@ const html = (e) => `
       <canvas data-jp-paravent aria-hidden="true"></canvas>
       <div class="jp__volets" data-jp-volets></div>
     </div>
-    <div class="wrap jp__ville" id="jp-ville" role="tabpanel" data-jp-ville></div>
+    <div class="wrap jp__textes" id="jp-ville" role="tabpanel" data-jp-ville>${ETAPES.map((s) => `<div class="jp__ville"><h4>${s.ville}<span>${s.dates}</span></h4><p>${s.texte}</p></div>`).join('')}</div>
   </section>
   <section class="jp__papier jp__langue" aria-labelledby="jp-langue"><div class="wrap">
     <div class="jp__colonne"><h3 id="jp-langue"><span lang="ja" aria-hidden="true">言葉</span>La langue</h3>
       <p class="jp__intro">J’apprends le japonais seul, un peu tous les jours.</p>
       <p>J’ai commencé par les deux alphabets, puis la grammaire. Aujourd’hui, je connais plus de 800 kanjis. Je les révise avec Anki, une application de mémorisation, et je regarde des vidéos en japonais sans sous-titres.</p>
-      <p>Un kanji est un signe qui porte un sens. En voici six, chacun rempli avec une photo du voyage.</p></div>
+      <p>Un kanji est un signe qui porte un sens. En voici six, écrits dans l’ordre des traits.</p></div>
     <ul class="jp__signes">${KANJIS.map(signe).join('')}</ul>
     <p class="jp__credit">Ordre des traits, <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>, CC BY-SA 3.0</p>
   </div></section>
-  <section class="jp__fin"><img src="${PHOTOS}sensoji-m.webp" data-grande="${PHOTOS}sensoji.webp" alt="Le temple Sensō-ji et sa pagode, éclairés la nuit" loading="lazy" decoding="async"><canvas data-jp-nuit aria-hidden="true"></canvas><p class="wrap"><span lang="ja" aria-hidden="true">夜</span>Sensō-ji, à Tokyo, le 7 août vers 20 heures</p></section>`;
+  <section class="jp__fin"><img src="${PHOTOS}sensoji-m.webp" data-grande="${PHOTOS}sensoji.webp" alt="Le temple Sensō-ji et sa pagode, éclairés la nuit" loading="lazy" decoding="async"><canvas data-jp-nuit aria-hidden="true"></canvas><p class="wrap"><span lang="ja" aria-hidden="true">夜</span>Sensō-ji, à Tokyo, le 7&nbsp;août vers 20&nbsp;heures</p></section>`;
 
 export function monterJapon(hote, e, { racine, fp }) {
   const boite = document.createElement('div'); boite.className = 'jp'; boite.innerHTML = html(e); hote.classList.add('fp__page--japon'); hote.prepend(boite);
   const q = (n) => $(`[data-jp-${n}]`, boite), cEst = q('estampe'), cPar = q('paravent'), cNuit = q('nuit'), scene = q('scene'), volets = q('volets'), ville = q('ville'), onglets = $$('[data-etape]', boite);
   const ctx = new Map([cEst, cPar, cNuit].map((c) => [c, c.getContext('2d')]));
-  let W3 = null, vivant = true, lance = false, voulu = 0, etape = -1, actif = -1, ouv = reduit ? 1 : 0, cible = 1, larg = [], boutons = [], lampe = [0.2, 0.3], but = [0.2, 0.3], temps = 0, passe = 0, dernEst = -1, sale = true;
+  let W3 = null, vivant = true, lance = false, voulu = 0, etape = -1, actif = -1, ouv = reduit ? 1 : 0, larg = [], base = 0, sortant = null, pass = 1, sensP = 1, attend = 0, boutons = [], lampe = [0.2, 0.3], but = [0.2, 0.3], temps = 0, passe = 0, dernEst = -1, sale = true;
   const vus = new Set(), visio = creerVisionneuse(fp, TOUTES, () => W3);
 
   /* ---- les étapes */
   function choisir(n, direct) {
     voulu = n; onglets.forEach((b, i) => { b.setAttribute('aria-selected', i === n); b.tabIndex = i === n ? 0 : -1; }); $$('[data-point]', boite).forEach((p, i) => p.classList.toggle('ici', i === n)); boite.style.setProperty('--etape', n);
-    const s = ETAPES[n]; ville.setAttribute('aria-labelledby', `jp-o${n}`);
-    ville.innerHTML = `<h4>${s.ville}<span>${s.dates}</span></h4><p>${s.texte}</p>`;
-    if (direct || !W3 || reduit) { deplier(n); ouv = 1; cible = 1; sale = true; } else if (n !== etape) cible = 0; else cible = 1;
+    ville.setAttribute('aria-labelledby', `jp-o${n}`); [...ville.children].forEach((e, i) => e.classList.toggle('ici', i === n)); attend = 0; sale = true;
+    if (direct || !W3 || reduit) { deplier(n); if (reduit) ouv = 1; }
   }
   function deplier(n) {
     etape = n; actif = matchMedia('(hover: none)').matches && ETAPES[n].photos.length > 1 ? 0 : -1; larg = [];
@@ -92,45 +92,68 @@ export function monterJapon(hote, e, { racine, fp }) {
 
   /* ---- ce qu'on voit, ce qu'on charge */
   const oeil = new IntersectionObserver((l) => { for (const x of l) { if (x.isIntersecting) vus.add(x.target); else vus.delete(x.target); } sale = true; }, { root: racine, rootMargin: '10% 0px' }); [cEst, cPar, cNuit].forEach((c) => oeil.observe(c));
-  const arrive = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { arrive.unobserve(x.target); if (x.target.matches('[data-kanji]')) { const im = $('image', x.target); im.setAttribute('href', im.dataset.href); const n = signes.indexOf(x.target); setTimeout(() => tracer(x.target), 120 * (n % 3)); } else x.target.classList.add('vu'); } }, { root: racine, threshold: 0.35 });
+  let dernier = 0;                                         // chacun attend que le précédent soit bien lancé
+  const arrive = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { arrive.unobserve(x.target); const n = signes.indexOf(x.target); if (n < 0) { x.target.classList.add('vu'); continue; } const t = performance.now() / 1000; dernier = Math.max(dernier + 0.7, t + 0.15); ecrits[n].age = t - dernier; if (!W3 && boite.classList.contains('jp--css')) tracer(x.target); } }, { root: racine, threshold: 0.35 });
   signes.forEach((b) => { if (reduit) b.classList.add('pose'); arrive.observe(b); }); arrive.observe($('.jp__carte', boite));
 
   /* ---- le paravent : des panneaux en zigzag, chaque charnière à sa profondeur */
   const finesse = (w, h, max) => Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(max / (w * h)));
   function toile(c, max) { const w = c.clientWidth, h = c.clientHeight, k = finesse(w, h, max), a = Math.round(w * k), b = Math.round(h * k); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } return [a, b, k, w, h]; }
+  const photosDe = (n) => ETAPES[n].photos.map((p) => W3.photo(`${p.nom}-m`));
+  // la largeur de chaque panneau : selon le format de la photo ; celle qu'on vise prend la place des autres
+  function partage(photos, W, ph, vise) {
+    const tout = photos.reduce((a, p) => a + p.r, 0), tot = Math.min(W * (W < 700 ? 0.95 : 0.92), ph * 1.05 * tout), parts = photos.map((p) => Math.max(p.r, tout / photos.length * 0.62)), somme = parts.reduce((a, b) => a + b, 0); if (vise < 0) return parts.map((q) => tot * q / somme);
+    const seul = Math.max(Math.min(ph * photos[vise].r, tot * (W < 700 ? 0.64 : 0.6)), tot * parts[vise] / somme); return parts.map((q, i) => (i === vise ? seul : (tot - seul) * q / (somme - parts[vise])));
+  }
+  const creux = (n) => mix(0.15, 0.27, borne((9 - n) / 7)), passage = (x) => x * x * x * (x * (x * 6 - 15) + 10);
+  // changer de ville : la nouvelle se déplie d'un côté pendant que l'ancienne se replie de l'autre, d'un seul geste
+  function avancerParavent(dt) {
+    if (ouv < 1) { if (ouv || photosDe(etape).every((p) => p.pret === 1) || (attend += dt) > 2.5) ouv = Math.min(1, ouv + dt / 1.1); return; }
+    if (pass < 1) { pass = Math.min(1, pass + dt / (voulu === etape ? 1.05 : 0.55)); if (pass === 1) sortant = null; return; }
+    if (voulu === etape) return; if (!photosDe(voulu).every((p) => p.pret === 1) && (attend += dt) < 2.5) return;
+    const n0 = ETAPES[etape].photos.length, n1 = ETAPES[voulu].photos.length; sensP = voulu > etape ? 1 : -1; sortant = { photos: ETAPES[etape].photos, larg: [...larg], base }; base += sensP > 0 ? n0 : -n1; attend = 0; pass = 0; deplier(voulu);
+  }
   function dessinerParavent(dt) {
-    const [w, h, , W, H] = toile(cPar, 2.1e6), s = ETAPES[etape], ph = H * 0.66, sol = H * 0.79, n = s.photos.length, tot = Math.min(W * (W < 700 ? 0.95 : 0.92), ph * 1.05 * s.photos.reduce((a, p) => a + p.r, 0)), v = reduit ? 1 : 1 - Math.exp(-dt * 7.5);
-    // une photo par panneau, large selon son format ; celle qu'on vise prend la place des autres
-    const moy = s.photos.reduce((a, p) => a + p.r, 0) / n, parts = s.photos.map((p) => Math.max(p.r, moy * 0.62)), somme = parts.reduce((a, b) => a + b, 0), reste = somme - (actif >= 0 ? parts[actif] : 0);
-    const seul = actif >= 0 ? Math.max(Math.min(ph * s.photos[actif].r, tot * (W < 700 ? 0.64 : 0.6)), tot * parts[actif] / somme) : 0;
-    parts.forEach((q, i) => { const c = actif < 0 ? tot * q / somme : i === actif ? seul : (tot - seul) * q / reste; larg[i] = larg[i] === undefined ? c : mix(larg[i], c, v); });
-    const o = ouv * ouv * (3 - 2 * ouv), serre = mix(0.14, 1, o), prof = ph * mix(0.42, mix(0.15, 0.27, borne((9 - n) / 7)), o), D = ph * 3.4, yh = sol - ph * 0.5, somL = larg.reduce((a, b) => a + b, 0) * serre, gr = [], pts = [], ref = []; let x = -somL / 2;
-    const pt = (X, u, z, iu, iv, a, r, miroir, hautBas) => { const e = D / (D + z), base = yh + (sol - yh) * e, y = hautBas ? base : miroir ? base + ph * e : base - ph * e; return [(W / 2 + X * e) / W * 2 - 1, 1 - y / H * 2, 0, 1 / e, u, hautBas ? 1 : 0, iu, iv, a, r]; };
-    s.photos.forEach((p, i) => {
-      const lw = larg[i] * serre, asp = lw / ph, k = Math.min(1, asp / p.r), kv = Math.min(1, p.r / asp), u0 = borne(p.x - k / 2, 0, 1 - k), v0 = (1 - kv) * 0.45, de = pts.length;
-      const z0 = (i % 2) * prof, z1 = ((i + 1) % 2) * prof, a = Math.atan2(z1 - z0, lw), r = Math.hypot(lw, prof) / ph;
-      for (const m of [0, 1]) { const A = pt(x, 0, z0, u0, v0, a, r, m, 0), B = pt(x + lw, 1, z1, u0 + k, v0, a, r, m, 0), C = pt(x, 0, z0, u0, v0 + kv, a, r, m, 1), E = pt(x + lw, 1, z1, u0 + k, v0 + kv, a, r, m, 1); (m ? ref : pts).push(A, C, B, B, C, E); }
-      gr.push({ de, n: pts.length - de, photo: W3.photo(`${p.nom}-m`), vif: mix(0.12, actif >= 0 && actif !== i ? 0.74 : 1, o) });
-      const b = boutons[i], g = W / 2 + x; Object.assign(b.style, { left: `${g.toFixed(1)}px`, width: `${lw.toFixed(1)}px`, top: `${(sol - ph).toFixed(1)}px`, height: `${ph.toFixed(1)}px` }); x += lw;
-    });
-    lampe = lampe.map((a, i) => mix(a, but[i], reduit ? 1 : 1 - Math.exp(-dt * 4)));
+    const [w, h, , W, H] = toile(cPar, 2.1e6), s = ETAPES[etape], ph = H * 0.66, sol = H * 0.79, v = reduit ? 1 : 1 - Math.exp(-dt * 7.5), e = passage(pass), o = passage(ouv);
+    partage(s.photos, W, ph, actif).forEach((c, i) => { larg[i] = larg[i] === undefined ? c : mix(larg[i], c, v); });
+    const serre = mix(0.10, 1, o), prof = ph * mix(0.34, sortant ? mix(creux(sortant.photos.length), creux(s.photos.length), e) + 0.05 * Math.sin(Math.PI * e) : creux(s.photos.length), o), D = ph * 3.4, yh = sol - ph * 0.5, gr = [], pts = [], ref = [];
+    const neufs = s.photos.map((p, i) => ({ p, l: larg[i] * e * serre, j: base + i, b: boutons[i], vif: actif >= 0 && actif !== i ? 0.74 : 1 })), vieux = sortant ? sortant.photos.map((p, i) => ({ p, l: sortant.larg[i] * (1 - e), j: sortant.base + i, vif: 1 })) : [], suite = sensP > 0 ? [...vieux, ...neufs] : [...neufs, ...vieux];
+    let x = -suite.reduce((a, q) => a + q.l, 0) / 2;
+    const pt = (X, u, z, iu, iv, a, r, miroir, hautBas) => { const f = D / (D + z), bas = yh + (sol - yh) * f, y = hautBas ? bas : miroir ? bas + ph * f : bas - ph * f; return [(W / 2 + X * f) / W * 2 - 1, 1 - y / H * 2, 0, 1 / f, u, hautBas ? 1 : 0, iu, iv, a, r]; };
+    for (const { p, l, j, b, vif } of suite) {
+      if (l > 0.3) {
+        const asp = l / ph, k = Math.min(1, asp / p.r), kv = Math.min(1, p.r / asp), u0 = borne(p.x - k / 2, 0, 1 - k), v0 = (1 - kv) * 0.45, de = pts.length, pair = Math.abs(j) % 2, z0 = pair * prof, z1 = (1 - pair) * prof, a = Math.atan2(z1 - z0, l), r = Math.hypot(l, prof) / ph;
+        for (const m of [0, 1]) { const A = pt(x, 0, z0, u0, v0, a, r, m, 0), B = pt(x + l, 1, z1, u0 + k, v0, a, r, m, 0), C = pt(x, 0, z0, u0, v0 + kv, a, r, m, 1), E = pt(x + l, 1, z1, u0 + k, v0 + kv, a, r, m, 1); (m ? ref : pts).push(A, C, B, B, C, E); }
+        gr.push({ de, n: 6, photo: W3.photo(`${p.nom}-m`), vif: vif * mix(0.2, 1, o) });
+      }
+      if (b) Object.assign(b.style, { left: `${(W / 2 + x).toFixed(1)}px`, width: `${l.toFixed(1)}px`, top: `${(sol - ph).toFixed(1)}px`, height: `${ph.toFixed(1)}px` }); x += l;
+    }
+    volets.classList.toggle('bouge', pass < 1 || ouv < 1); lampe = lampe.map((a, i) => mix(a, but[i], reduit ? 1 : 1 - Math.exp(-dt * 4)));
     W3.paravent(ctx.get(cPar), w, h, { lune: [w * (W < 700 ? 0.5 : 0.74), h * 0.42], sol: h * 0.775, ech: h, lampe, sommets: new Float32Array([...pts, ...ref].flat()), total: pts.length, groupes: gr });
+  }
+
+  /* ---- les kanjis : une fois vus, ils s'écrivent l'un après l'autre, puis l'encre sèche et on n'y touche plus */
+  const ecrits = signes.map((b) => ({ c: $('canvas', b), x: $('canvas', b).getContext('2d'), age: null, fini: false }));
+  function ecrire(dt) {
+    if (!ecrits.some((q) => q.age !== null && !q.fini)) return; const carte = W3.photo('encre'); if (!carte.la) return;
+    ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;
     if (W3.perdu()) { sansWebgl(); return; }
     W3.recevoir(dt); visio.dessiner(dt); if (visio.couvre()) return;
     if (!reduit) temps += dt; W3.avancer(temps); if (reduit && !sale && !W3.occupe()) return; sale = false;
-    if (vus.has(cPar)) { if (ouv !== cible) { ouv = borne(ouv + Math.sign(cible - ouv) * dt / (cible ? 0.95 : 0.42)); if (!ouv && !cible) { deplier(voulu); cible = 1; } } dessinerParavent(dt); }
+    if (vus.has(cPar)) { avancerParavent(dt); dessinerParavent(dt); if (ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
+    ecrire(dt);
     if (vus.has(cEst) && (dernEst < 0 || temps - dernEst > 0.07)) { dernEst = temps; const [w, h] = toile(cEst, 1.1e6); W3.estampe(ctx.get(cEst), w, h); cEst.classList.add('pret'); }
     if (vus.has(cNuit)) { const p = W3.photo('sensoji'), [w, h] = toile(cNuit, 1.8e6); if (p.la) { W3.nuit(ctx.get(cNuit), w, h, p, [0.5 + 0.18 * Math.sin(temps * 0.21), 0.45]); cNuit.classList.add('pret'); } }
   };
-  function sansWebgl() { W3 = null; boite.classList.remove('jp--gl'); boite.classList.add('jp--css'); boutons.forEach((b) => b.removeAttribute('style')); deplier(voulu); fin.src = fin.dataset.grande; }
+  function sansWebgl() { W3 = null; boite.classList.remove('jp--gl'); boite.classList.add('jp--css'); boutons.forEach((b) => b.removeAttribute('style')); deplier(voulu); ecrits.forEach((q, i) => { if (q.age !== null) signes[i].classList.add('pose'); }); fin.src = fin.dataset.grande; }
   choisir(0, true); requestAnimationFrame(image);
-  const surTaille = () => { sale = true; dernEst = -1; }; addEventListener('resize', surTaille);
+  const surTaille = () => { sale = true; dernEst = -1; ecrits.forEach((q) => { if (q.fini) q.fini = false; }); }; addEventListener('resize', surTaille);
   return {
     // appelé quand l'ouverture de la fiche est finie : la compilation ne gêne plus rien
-    async eclairer() { if (lance) return; lance = true; const w = await import('./scenes.js').then((m) => m.creerScenes(() => vivant)).catch(() => null); if (!vivant) { w?.detruire(); return; } if (!w) { sansWebgl(); return; } W3 = w; ouv = reduit ? 1 : 0; cible = 1; boite.classList.add('jp--gl'); deplier(voulu); sale = true; dernEst = -1; },
+    async eclairer() { if (lance) return; lance = true; const w = await import('./scenes.js').then((m) => m.creerScenes(() => vivant)).catch(() => null); if (!vivant) { w?.detruire(); return; } if (!w) { sansWebgl(); return; } W3 = w; ouv = reduit ? 1 : 0; pass = 1; sortant = null; boite.classList.add('jp--gl'); deplier(voulu); sale = true; dernEst = -1; },
     detruire() { vivant = false; oeil.disconnect(); arrive.disconnect(); removeEventListener('resize', surTaille); visio.detruire(); W3?.detruire(); W3 = null; },
   };
 }
