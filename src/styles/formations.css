@@ -1,0 +1,419 @@
+/* Les schémas des fiches du lycée et du BUT (fiches/formations.js) */
+.gp__schema :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gp__schema h4 {
+  margin: 0;
+  color: #f4f6f8;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.d-axe,
+.d-trait,
+.d-vif {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.d-axe {
+  stroke: #c9d2dd40;
+  stroke-width: 1.5px;
+}
+.d-trait {
+  stroke: #c9d2dd;
+  stroke-width: 1.75px;
+}
+.d-vif {
+  stroke: var(--red-hot);
+  stroke-width: 2.5px;
+}
+.d-pointille {
+  stroke-dasharray: 3 6;
+}
+.d-plein {
+  fill: var(--red-hot);
+}
+.d-noeud {
+  fill: #5d6a7c;
+}
+.d-fond {
+  fill: #0a0b0e;
+  stroke: #c9d2dd59;
+  stroke-width: 1.5px;
+}
+.d-curseur {
+  animation: d-curseur 1.1s steps(1) infinite;
+}
+@keyframes d-curseur {
+  50% {
+    opacity: 0;
+  }
+}
+.d-pendule {
+  transform-origin: 80px 14px;
+  animation: d-pendule 1.5s ease-in-out infinite alternate;
+}
+@keyframes d-pendule {
+  from {
+    transform: rotate(36deg);
+  }
+  to {
+    transform: rotate(-36deg);
+  }
+}
+/* le tracé se dessine, reste, puis s'efface dans le même sens */
+/* sans vector-effect : il fausse la longueur du tracé, qui se dessinait en morceaux */
+.d-trace {
+  vector-effect: none;
+  stroke-dasharray: 1 1;
+  animation: d-trace 6s ease-in-out infinite;
+}
+@keyframes d-trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  35%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d-curseur,
+  .d-pendule,
+  .d-trace {
+    animation: none;
+  }
+}
+
+/* ---- lycée : les spécialités */
+.spe {
+  display: grid;
+  gap: 16px;
+}
+.spe__tete,
+.spe__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(32px, 9vw, 140px) minmax(0, 1fr);
+  align-items: center;
+}
+.gp .spe__tete {
+  max-width: none;
+  margin-bottom: 4px;
+  color: var(--slate-3);
+}
+.spe__tete span:last-child {
+  grid-column: 3;
+}
+.spe__carte {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  border-radius: 14px;
+  background: linear-gradient(#1a1f28, #121419);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 0 0 1px #c9d2dd1a;
+  padding: clamp(12px, 1.4vw, 20px);
+}
+.spe__dessin {
+  flex: none;
+  width: clamp(96px, 13vw, 184px);
+}
+.spe__carte p {
+  display: grid;
+  gap: 4px;
+}
+.spe__carte b {
+  color: #f4f6f8;
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.spe__carte span {
+  color: var(--slate-3);
+}
+.spe__lien {
+  position: relative;
+  height: 2px;
+  background: var(--red-hot);
+}
+.spe__lien::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--red-hot);
+  border-width: 2px 2px 0 0;
+  transform: translate(-1px, -50%) rotate(45deg);
+}
+/* la physique s'arrête en Première */
+.spe__ligne--fin .spe__lien {
+  background: linear-gradient(90deg, #c9d2dd66, #c9d2dd00);
+}
+.spe__ligne--fin .spe__lien::after {
+  display: none;
+}
+
+/* ---- la NSI */
+.nsi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 44px) clamp(20px, 2.4vw, 36px);
+}
+.nsi__cadre {
+  display: grid;
+  place-items: center;
+  height: clamp(190px, 19vw, 260px);
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(#1a1f28, #121419);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 0 0 1px #c9d2dd1a;
+  padding: 20px;
+}
+.nsi h4 {
+  margin-bottom: 6px;
+}
+.nsi__code {
+  margin: 0;
+  color: #dfe5ec;
+  font: 500 clamp(12px, 1.25vw, 17px) / 1.8 var(--f-mono);
+}
+.nsi__code i {
+  font-style: normal;
+}
+.nsi__code .k {
+  color: var(--red-hot);
+}
+.nsi__code .n {
+  color: #ffc46b;
+}
+.nsi__graphe {
+  width: min(100%, 400px);
+  max-height: 100%;
+}
+.nsi__table {
+  width: min(100%, 320px);
+  font-size: 15px;
+  border-collapse: collapse;
+  color: var(--slate-2);
+}
+.nsi__table :is(th, td) {
+  border-bottom: 1px solid #c9d2dd26;
+  padding: clamp(5px, 0.62vw, 9px) 14px;
+  text-align: left;
+  line-height: 1.5;
+}
+.nsi__table :is(th, td):last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nsi__table th {
+  color: var(--slate-3);
+  font-weight: 500;
+}
+.nsi__table .est-lue {
+  background: #ff6a4e24;
+  box-shadow: inset 3px 0 var(--red-hot);
+  color: #f4f6f8;
+}
+.nsi__page {
+  width: min(100%, 300px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f6f8;
+}
+.gp .nsi__page > p {
+  display: flex;
+  gap: 6px;
+  max-width: none;
+  background: #d5dce5;
+  padding: 9px 12px;
+}
+.nsi__page p i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8d9aab;
+}
+.nsi__page div {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+.nsi__page b {
+  color: var(--ink);
+  font: 800 20px/1 var(--f-display);
+}
+.nsi__page span {
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+  background: #cbd3dd;
+}
+.nsi__page span + span {
+  width: 64%;
+}
+.nsi__page em {
+  margin-top: 4px;
+  border-radius: 6px;
+  background: var(--red);
+  color: #fff;
+  font: 600 13px/1 var(--f-text);
+  padding: 8px 14px;
+}
+
+/* ---- BUT : les trois années */
+.ans > ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+}
+.ans__un {
+  display: flex;
+  flex-direction: column;
+}
+.ans h4 {
+  font-size: clamp(19px, 1.7vw, 25px);
+}
+.gp .ans__un > p {
+  margin: 4px 0 18px;
+  color: var(--slate-3);
+}
+.ans__un ul {
+  display: grid;
+  gap: 12px;
+}
+.ans__un ul li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 12px;
+  background: linear-gradient(#1a1f28, #121419);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 0 0 1px #c9d2dd1a;
+  padding: 8px;
+  color: #f4f6f8;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ans__un img {
+  flex: none;
+  width: clamp(76px, 8.4vw, 128px);
+  height: auto;
+  border-radius: 7px;
+}
+.ans__vide {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 120px;
+  border: 1px dashed #c9d2dd40;
+  border-radius: 12px;
+  color: var(--slate-2);
+}
+.ans__vide i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red-hot);
+  box-shadow: 0 0 0 6px #ff6a4e2e;
+}
+/* l'alternance commence en deuxième année : la barre part de la deuxième colonne */
+.ans__alternance {
+  margin-top: 24px;
+  margin-left: calc((100% + clamp(16px, 2vw, 32px)) / 3);
+}
+.gp .ans__alternance p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  max-width: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #8e1712, #e2382a);
+  color: #fff;
+  padding: 14px 18px;
+}
+.ans__alternance b {
+  font-weight: 600;
+}
+
+/* ---- BUT : les six compétences */
+.comp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.comp li {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  border-radius: 14px;
+  background: linear-gradient(#1a1f28, #121419);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 0 0 1px #c9d2dd1a;
+  padding: clamp(18px, 2vw, 28px);
+}
+.comp__dessin {
+  width: clamp(56px, 5.4vw, 80px);
+}
+.comp h4 {
+  margin-bottom: 6px;
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+
+@media (width<=900px) {
+  .ans > ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .ans__alternance {
+    margin-left: 0;
+  }
+  .comp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width<=760px) {
+  .spe__carte {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .spe__dessin {
+    width: 100%;
+    max-width: 150px;
+  }
+  .spe__carte b {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .spe__carte span {
+    font-size: 13px;
+  }
+  .nsi,
+  .comp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comp li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}

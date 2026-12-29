@@ -112,7 +112,12 @@ export function creerFiches({ images, fichePassion }) {
     return `${deuxChiffres(t.indexOf(e) + 1)} / ${deuxChiffres(t.length)} · ${e.kind}`;
   };
   const SUIVANT = { projets: 'Projet suivant', dossiers: 'Projet suivant', parcours: 'Étape suivante' };
+  // n : le numéro d'une image de la fiche, ou « musicode-1 » pour celle d'un autre projet
   const imageProjet = (e, n, titre, attributs = '') => {
+    if (typeof n === 'string') {
+      const [, id, k] = n.match(/^(.+)-(\d+)$/);
+      return imageProjet(FICHES.find((f) => f.id === id), +k, titre, attributs);
+    }
     const src = `${CAPTURES}${e.id}-${n}`;
     return `<button class="pv__image" data-loupe data-titre="${titre}"${n <= (e.detail || 0) ? ` data-grand="${src}-grand.webp"` : ''} aria-label="Agrandir l’image : ${titre}"><img src="${src}.webp" alt="" width="1600" height="1000" decoding="async" ${attributs}/><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></i></button>`;
   };

@@ -343,18 +343,26 @@ const TEXTES = [
     tex: 'iut-a89ef942',
     kind: 'Formation',
     title: 'IUT de Laval',
-    pitch: 'BUT Informatique, en troisième année, en alternance.',
     meta: [
       ['Diplôme', 'BUT Informatique'],
       ['Lieu', 'IUT de Laval'],
       ['Dates', '2024 – 2027'],
-      ['Parcours', '[Parcours ou spécialité]'],
+      ['Alternance', 'Valeo, depuis 2025'],
     ],
-    intro: "Le BUT Informatique se déroule en trois ans, avec des cours, des projets de groupe et une alternance chez Valeo.",
-    body: ['Une partie des projets présentés sur ce site a été réalisée pendant cette formation, seul ou en équipe. Il s’agit de Shape Madness, Musicode, Morpion et Le Sabot de Vénus.', '[Ce que j’y ai appris.]', '[Les projets marquants.]', '[Ce qui vient après le BUT.]'],
-    points: ['3ᵉ année en alternance', 'Première place sur un défi de la Nuit de l’Info 2024', '24h du Code 2025, au Mans', '[Projet marquant]', '[Matière préférée]'],
-    figure: ['BUT 1', 'BUT 2', 'BUT 3', 'DIPLÔME'],
-    figCap: 'FIG. BUT INFORMATIQUE — 2024 → 2027',
+    intro: 'Le BUT Informatique est un diplôme qui se prépare en trois ans après le bac. On y apprend à concevoir des logiciels, des sites et des applications, surtout à travers des projets.',
+    chiffres: [['3', 'ans de formation'], ['2', 'ans en alternance'], ['2', 'concours']],
+    parties: [
+      { titre: 'Trois années, de plus en plus concrètes', schema: 'annees', texte: 'La première année pose les bases. À partir de la deuxième, je partage mon temps entre l’IUT et l’usine Valeo de Laval, où je développe des applications.' },
+      { titre: 'Ce que l’on y apprend', schema: 'competences', texte: 'Le BUT Informatique repose sur six compétences. Elles sont les mêmes dans tous les IUT de France.' },
+      {
+        paire: [
+          { titre: 'Apprendre par les projets', vue: 'musicode-1', texte: 'Musicode est un site musical, réalisé à quatre. Il servait à apprendre à créer un site complet, relié à une base de données.' },
+          { titre: 'Mener un projet seul', vue: 'shape-madness-1', texte: 'Shape Madness est un jeu pour téléphone, que j’ai entièrement conçu et développé.' },
+        ],
+      },
+      { titre: 'La Nuit de l’Info', vue: 'nuit-info-1', texte: ['Chaque année, des étudiants de toute la France ont une nuit pour créer un site en équipe, sur un sujet dévoilé le soir même.', 'En 2024, mon équipe a remporté la première place sur l’un des défis.'] },
+      { titre: 'Les 24h du Code', vue: 'californyan-1', texte: ['Ce concours de programmation se déroule au Mans, pendant vingt-quatre heures.', 'En 2025, mon équipe y a créé Californyan, un assistant qui répond aux clients d’un hôtel.'] },
+    ],
   },
   {
     id: 'bac',
@@ -362,18 +370,25 @@ const TEXTES = [
     tex: 'reaumur-af154bdc',
     kind: 'Diplôme',
     title: 'Baccalauréat',
-    pitch: 'Au lycée Réaumur, à Laval.',
     meta: [
       ['Diplôme', 'Baccalauréat général'],
       ['Lieu', 'Lycée Réaumur, Laval'],
       ['Année', '2024'],
-      ['Spécialités', '[Spécialités]'],
+      ['Spécialités', 'Mathématiques et NSI'],
     ],
-    intro: 'En Terminale, j’ai programmé CyberShotMan, un petit jeu de tir en Python, puis sa suite sur Wii, en équipe de six. [Une phrase sur le lycée et ce qui a mené à l’informatique.]',
-    body: ['[À compléter.]'],
-    points: ['[Mention]', '[Spécialités]'],
-    figure: ['[SECONDE]', '[PREMIÈRE]', '[TERMINALE]'],
-    figCap: 'FIG. BAC — [À COMPLÉTER]',
+    intro: 'J’ai passé un bac général au lycée Réaumur, à Laval. J’y ai suivi la spécialité informatique pendant deux ans, et j’y ai créé mes premiers jeux vidéo.',
+    chiffres: [['2', 'ans de spécialité informatique'], ['2', 'jeux créés']],
+    parties: [
+      { titre: 'Le choix des spécialités', schema: 'specialites', texte: 'En Première, chaque élève choisit trois spécialités, puis il en garde deux en Terminale. J’ai conservé les mathématiques et la NSI, la spécialité consacrée à l’informatique.' },
+      { titre: 'Qu’est-ce que la NSI ?', schema: 'nsi', texte: 'NSI signifie Numérique et sciences informatiques. Cette spécialité donne les bases du métier de développeur, et une partie des cours est réservée à des projets.' },
+      {
+        paire: [
+          { titre: 'Un premier jeu, réalisé seul', vue: 'cybershotman-4', texte: 'CyberShotMan est un petit jeu de tir, que j’ai programmé en Python en Terminale.' },
+          { titre: 'Une suite sur Wii, à six', vue: 'cybershotman-2', texte: 'CyberShotMan 2 est un jeu de survie, que nous avons développé à six pour la console de Nintendo.' },
+        ],
+      },
+    ],
+    note: 'L’image du jeu Wii a été recomposée à partir du code et des dessins du jeu.',
   },
 ];
 export const FICHES = TEXTES.map(sansTrous);

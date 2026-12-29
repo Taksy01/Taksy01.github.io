@@ -796,13 +796,15 @@
 }
 
 /* ---- la fiche d'un gros projet : la vidéo, trois chiffres, des parties illustrées, puis qui a fait quoi (grands.js, schemas.js) */
-[data-group="projets"] .pv__dossier {
+[data-group="projets"] .pv__dossier,
+[data-group="parcours"] .pv__dossier:not(:empty) {
   display: block;
 }
 [data-group="projets"] :is(.pv__cols, .pv__fig) {
   display: none;
 }
-[data-group="projets"] .pv__intro {
+[data-group="projets"] .pv__intro,
+[data-group="parcours"] .pv__intro:has(~ .pv__dossier:not(:empty)) {
   max-width: 30em;
   margin-bottom: 0;
   text-wrap: pretty;
