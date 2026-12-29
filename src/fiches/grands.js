@@ -24,7 +24,7 @@ export function dessinerGrand(e, imageProjet) {
   };
   return `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}; --signes: ${e.chiffres.reduce((t, [v]) => t + v.length, 0)}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
     <div class="gp">${e.parties.map(partie).join('')}
-      ${e.qui ? `<section class="gp__qui"><header><h3>Réalisation</h3>${e.par ? `<p>${e.par}</p>` : ''}</header><div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div></section>` : ''}
+      ${e.qui ? `<section class="gp__qui"><header><h3>Réalisation</h3>${e.par ? `<p>${e.par}</p>` : ''}</header>${e.qui.length ? `<div class="gp__roles">${e.qui.map(([titre, t]) => `<div><h4>${titre}</h4>${textes(t)}</div>`).join('')}</div>` : ''}</section>` : ''}
     </div>${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
 }
 

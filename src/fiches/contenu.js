@@ -65,7 +65,7 @@ const TEXTES = [
           { nom: 'La montagne sacrée', vue: 9 },
         ],
       },
-      { titre: 'Des objets à fabriquer', schema: 'craft', texte: 'Les matériaux récoltés vont dans l’inventaire, puis servent à fabriquer des objets à l’atelier. Il faut souvent plusieurs étapes, comme pour cette faux.' },
+      { titre: 'Des objets à fabriquer', schema: 'craft', texte: 'Les matériaux récoltés vont dans l’inventaire, puis servent à fabriquer des objets à l’atelier. Voici un exemple d’outil de fin de jeu, très difficile à obtenir.' },
       { titre: 'Des quêtes à suivre', vue: 12, texte: ['C’est ce qui rend le jeu vraiment intéressant. Les quêtes donnent de vrais objectifs au joueur, avec une récompense à chaque fois.', 'Dans ce type de jeu, c’est le plus important.'] },
       {
         paire: [
@@ -76,10 +76,8 @@ const TEXTES = [
       { titre: 'Un monde partagé', film: 'deepvale-ensemble', texte: ['On peut jouer jusqu’à huit dans le même monde.', 'Le jeu a aussi des mécaniques coopératives, donc on progresse plus vite en jouant à plusieurs.'] },
       { titre: 'La compétition entre joueurs', vue: 10, texte: 'Un classement affiche les meilleurs joueurs. Ce qui rend le jeu addictif, c’est surtout l’envie de doubler les autres.' },
     ],
-    qui: [
-      ['Direction du projet', ['Les idées, les mécaniques et les choix du jeu viennent de moi. J’ai dirigé le projet du début à la fin.']],
-      ['Développement', ['Le code a été entièrement écrit par une IA, à partir de mes demandes.']],
-    ],
+    qui: [],
+    par: 'C’est moi qui ai imaginé le jeu et pris toutes les décisions. Le code, lui, a été entièrement fait par une IA.',
   },
   {
     id: 'polyrush',
@@ -107,10 +105,8 @@ const TEXTES = [
         ],
       },
     ],
-    qui: [
-      ['Direction du projet', ['Les idées, les mécaniques et la plupart des niveaux viennent de moi. J’ai dirigé le projet du début à la fin.']],
-      ['Développement', ['Le code a été entièrement écrit par une IA, à partir de mes demandes.']],
-    ],
+    qui: [],
+    par: 'C’est moi qui ai imaginé le jeu et pris toutes les décisions. Le code, lui, a été entièrement fait par une IA.',
   },
   {
     id: 'rngworld',
