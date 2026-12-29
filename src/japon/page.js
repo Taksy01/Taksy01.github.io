@@ -139,19 +139,19 @@ export function monterJapon(hote, e, { racine, fp }) {
     if (!ecrits.some((q) => q.age !== null && !q.fini)) return; const carte = W3.photo('encre'); if (!carte.la) return;
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
-  /* ---- le paysage : la souris promène une lampe et déplace un peu le regard ; sans elle, la lampe flâne toute seule */
+  /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et fait tourner le soleil */
   const petit = matchMedia('(max-width: 760px)').matches, CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], ciel: ['paysage-ciel'] };
-  const vue = { oeil: [0, 0], lampe: [-0.12, 0.02], souris: null, avant: null, pret: 0, fin: 1, lent: 0 }; let calques = null;
+  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], souris: null, avant: null, pret: 0, fin: 1, lent: 0 }; let calques = null;
   const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {
     calques ??= Object.fromEntries(Object.entries(CALQUES).map(([n, a]) => [n, W3.photo(...a)])); if (!Object.values(calques).every((c) => c.la)) return;
     const [w, h] = toile(cNuit, 1.6e6 * vue.fin), A = w / h, F = 16 / 9, z = 0.975, large = A < F ? [z * A / F, z] : [z, z * F / A], cadre = [mix(0.5, 0.415, borne((F - A) / 0.9)), mix(0.5, 0.51, borne((A - F) / 0.4)), ...large], m = vue.souris, k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v));
-    const flane = [cadre[0] + large[0] * 0.27 * Math.sin(temps * 0.17 + 2.6), 0.56 + 0.10 * Math.sin(temps * 0.23)], ou = m ? [cadre[0] + m[0] * large[0], cadre[1] + m[1] * large[1]] : flane, but2 = [(ou[0] - 0.5) * F, 0.5 - ou[1]], regard = m ? [m[0] * 2, m[1] * 2] : [0.5 * Math.sin(temps * 0.11), 0.2 * Math.sin(temps * 0.09)];
     vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 23 && vue.fin > 0.3) { vue.fin *= 0.62; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
-    vue.lampe = vue.lampe.map((a, i) => mix(a, but2[i], k(m ? 4.2 : 1.1))); vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = reduit ? 1 : Math.min(1, vue.pret + dt / 1.4);
+    const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = reduit ? 1 : Math.min(1, vue.pret + dt / 1.4);
+    const s = [-0.56 + vue.oeil[0] * 0.62, 0.56 - vue.oeil[1] * 0.34, 0.61], l = Math.hypot(...s), soleil = s.map((a) => a / l);
     // le pinceau suit la souris ; sur un téléphone, il peint aussi tout seul en flânant
-    const lib = [(vue.lampe[0] / F + 0.5 - cadre[0]) / large[0] + 0.5, (0.5 - vue.lampe[1] - cadre[1]) / large[1] + 0.5], bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
-    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.14 : 0.19, pas: dt }); cNuit.classList.add('pret');
+    vue.pinceau = [0.5 + 0.30 * Math.sin(temps * 0.31 + 2.6), 0.50 + 0.20 * Math.sin(temps * 0.47)]; const lib = vue.pinceau, bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
+    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, soleil, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.14 : 0.19, pas: dt }); cNuit.classList.add('pret');
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;
