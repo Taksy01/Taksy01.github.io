@@ -14,14 +14,14 @@ export function petite(src) {
 }
 const CANONS = ['base', 'sniper', 'laser', 'railgun', 'blaster', 'machinegun', 'gatling', 'barrage', 'splitter', 'heavy', 'reflector', 'meteor', 'orbit'];
 const DEEPVALE = ['vial', 'berry', 'extractP', 'glue', 'surgeP', 'obsidian', 'edge', 'tonicSwift', 'tonicKeen', 'sunstone', 'elixir', 'whiteCore', 'purpleFlame'];
-const LANGAGES = ['kotlin', 'javascript', 'html', 'css', 'php', 'sql', 'java', 'cplusplus', 'threejs-blanc', 'nodejs', 'firebase-flamme', 'androidstudio', 'canva'];
+const LANGAGES = ['kotlin', 'javascript', 'html', 'css', 'php', 'sql', 'java', 'cplusplus', 'threejs-blanc', 'nodejs', 'firebase-flamme'];
 export function chargerPetites() {
   const page = $$('img').map((im) => {
     im.loading = 'eager';
     im.decoding = 'sync';
     return im.decode().catch(() => {});
   });
-  const fiches = [...CANONS.map((n) => `./canons/${n}.webp`), ...['triangle', 'square', 'pentagon', 'ball', 'diamond'].map((n) => `./jeu/${n}.webp`), ...DEEPVALE.map((n) => `./deepvale/${n}.png`), './deepvale/faux.webp', ...LANGAGES.map((n) => `./icons/${n}.svg`)];
+  const fiches = [...CANONS.map((n) => `./canons/${n}.webp`), ...['triangle', 'square', 'pentagon', 'ball', 'diamond'].map((n) => `./jeu/${n}.webp`), ...DEEPVALE.map((n) => `./deepvale/${n}.png`), './deepvale/faux.webp', './icons/androidstudio.webp', './icons/canva.webp', ...LANGAGES.map((n) => `./icons/${n}.svg`)];
   return Promise.all([...page, ...fiches.map((s) => petite(s).pret)]);
 }
 

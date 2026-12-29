@@ -18,7 +18,7 @@ import { dessinerFiche } from './dessin.js';
 // sans WebGL, pas de plongée dans les pixels : la fiche apparaît simplement
 const SANS_ZOOM = { etat: { z: 1, zMax: 1, reveal: 0, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 }, dessiner() {}, preparerTitre() {}, preparerImages() {}, reglerPage() {} };
 // les icônes des langages, dans public/icons
-const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql', 'three.js': 'threejs-blanc', 'Node.js': 'nodejs', Firebase: 'firebase-flamme', 'Android Studio': 'androidstudio', Canva: 'canva' };
+const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql', 'three.js': 'threejs-blanc', 'Node.js': 'nodejs', Firebase: 'firebase-flamme', 'Android Studio': 'androidstudio.webp', Canva: 'canva.webp' };
 const OUTILS = ['three.js', 'Node.js', 'Firebase', 'Android Studio', 'Canva'];
 
 // images : le moteur des peintures ; fichePassion : la fiche des passions, qui a sa propre mise en scène
@@ -141,7 +141,7 @@ export function creerFiches({ images, fichePassion }) {
     champ('pitch').innerHTML = baliser(e.pitch || '');
     champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
     champ('langages').innerHTML = e.langages
-      ? `<span class="mono">${e.langages.some((l) => OUTILS.includes(l)) ? 'Technologies' : e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l]}.svg" alt="" decoding="sync" /><b>${l}</b></li>`).join('')}</ul>`
+      ? `<span class="mono">${e.langages.some((l) => OUTILS.includes(l)) ? 'Technologies' : e.langages.length > 1 ? 'Langages' : 'Langage'}</span><ul>${e.langages.map((l) => `<li><img src="${ICONES}${LANGAGES[l].includes('.') ? LANGAGES[l] : `${LANGAGES[l]}.svg`}" alt="" decoding="sync" /><b>${l}</b></li>`).join('')}</ul>`
       : '';
     champ('intro').innerHTML = baliser(e.intro);
     champ('body').innerHTML = (e.body || []).map((e) => `<p>${baliser(e)}</p>`).join('');
