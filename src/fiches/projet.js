@@ -122,8 +122,8 @@ export function creerFiches({ images, fichePassion }) {
     const deux = e.vues.length > 2 ? [1, 2] : [];
     const chiffres = e.chiffres.map(([valeur, legende]) => `<div><dd>${valeur}</dd><dt>${legende}</dt></div>`).join('');
     const vues = e.vues.map(([n, titre, texte], i) => `<figure class="pv__vue${deux.includes(i) ? '' : ' pv__vue--large'}">${imageProjet(e, n, titre, 'loading="lazy" ')}<figcaption><b>${titre}</b><p>${texte}</p></figcaption></figure>`).join('');
-    const role = e.role ? `<section class="pv__role"><h3 class="mono">Mon rôle</h3><p>${e.role}</p></section>` : '';
-    return `<dl class="pv__chiffres">${chiffres}</dl><div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
+    const role = e.role || e.par ? `<section class="pv__role"><h3 class="mono">${e.role ? 'Mon rôle' : 'Réalisation'}</h3><p>${e.role || e.par}</p></section>` : '';
+    return `<dl class="pv__chiffres" style="--n: ${e.chiffres.length}">${chiffres}</dl><div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
   };
   const remplir = (e) => {
     loupe.finir();
