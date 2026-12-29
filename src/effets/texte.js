@@ -31,9 +31,9 @@ export function couperMots(e) {
     [...e.childNodes].forEach((e) => {
       if (e.nodeType === 3) {
         const t = document.createDocumentFragment();
-        e.textContent.split(/(\s+)/).forEach((e) => {
+        e.textContent.split(/([^\S\u00a0]+)/).forEach((e) => {
           if (e) {
-            if (/^\s+$/.test(e)) {
+            if (/^[^\S\u00a0]+$/.test(e)) {
               t.appendChild(document.createTextNode(e));
             } else {
               const n = document.createElement('span');
@@ -57,11 +57,11 @@ export function couperLettres(e) {
     [...e.childNodes].forEach((e) => {
       if (e.nodeType === 3) {
         const t = document.createDocumentFragment();
-        e.textContent.split(/(\s+)/).forEach((e) => {
+        e.textContent.split(/([^\S\u00a0]+)/).forEach((e) => {
           if (!e) {
             return;
           }
-          if (/^\s+$/.test(e)) {
+          if (/^[^\S\u00a0]+$/.test(e)) {
             return t.appendChild(document.createTextNode(e));
           }
           const n = document.createElement('span');

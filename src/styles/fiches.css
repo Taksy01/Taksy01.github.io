@@ -313,6 +313,13 @@
   max-width: 1120px;
   margin: 0 auto;
 }
+/* même raison que dans competences.css : une transition, même de 0,01 ms, fausse la mesure des titres */
+@media (prefers-reduced-motion: reduce) {
+  .pv__title,
+  .pv__next b {
+    transition: none !important;
+  }
+}
 /* d'un projet au suivant : l'ancienne fiche qui s'en va, et les mots du titre en chemin */
 .pv__ancienne,
 .pv__passage {

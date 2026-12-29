@@ -3408,6 +3408,10 @@ body.warm .pfx__bar {
   font-stretch: 125%;
   line-height: 0.9;
 }
+.pv__next b > span {
+  display: block;
+  white-space: nowrap;
+}
 .pv__next:hover b {
   color: #f4f6f8;
   letter-spacing: -0.015em;

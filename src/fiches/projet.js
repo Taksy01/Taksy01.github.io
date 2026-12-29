@@ -126,6 +126,74 @@ export function creerFiches({ images, fichePassion }) {
     const role = e.role || e.par ? bloc(e.role ? 'Mon rôle' : 'Réalisation', e.role || e.par) : '';
     return `${tete}<div class="pv__vues">${vues}</div>${role}${e.note ? `<p class="pv__note">${e.note}</p>` : ''}`;
   };
+  // les mots d'un titre et leur place à l'écran (un titre peut tenir sur plusieurs lignes)
+  const motsDe = (e) => {
+    const mots = [];
+    const plage = document.createRange();
+    const textes = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    let dernier = null;
+    for (let t = textes.nextNode(); t; t = textes.nextNode()) {
+      for (let k = 0; k < t.length; k++) {
+        const c = t.data[k];
+        if (!c.trim()) {
+          dernier = null;
+          continue;
+        }
+        plage.setStart(t, k);
+        plage.setEnd(t, k + 1);
+        const p = plage.getBoundingClientRect();
+        if (!dernier || Math.abs(p.top - dernier.top) > p.height / 2) {
+          dernier = { texte: '', left: p.left, top: p.top, right: p.right, height: p.height };
+          mots.push(dernier);
+        }
+        dernier.texte += c;
+        dernier.right = p.right;
+      }
+    }
+    return mots;
+  };
+  // le titre d'une fiche : à la bonne taille, lettre par lettre et ligne par ligne
+  const poserTitre = (ou, e) => {
+    ou.innerHTML = `<span class="line-mask"><span>${baliser(e.title)}</span></span>`;
+    tenirTitre(ou);
+    couperLettres($('.line-mask > span', ou));
+    couperLignes(ou);
+  };
+  const motsParLigne = (e) => [...e.children].map((l) => { const m = motsDe(l); return m.at(-1).right - m[0].left; });
+  // le titre du projet suivant est coupé aux mêmes endroits qu'en haut de sa fiche : il pourra y monter tout entier
+  const couperSuivant = () => {
+    const e = FICHES.find((x) => x.id === champ('next').dataset.next);
+    if (!e) {
+      return;
+    }
+    const essai = champ('title').cloneNode(false);
+    essai.removeAttribute('id');
+    essai.removeAttribute('data-pv-title');
+    essai.style.cssText = `position:absolute;visibility:hidden;width:${champ('title').clientWidth}px`;
+    champ('title').after(essai);
+    poserTitre(essai, e);
+    const lignes = $$('.line-mask', essai).map((l) => l.textContent.trim());
+    essai.remove();
+    const titre = champ('next-title');
+    titre.style.fontSize = '';
+    titre.innerHTML = lignes.map((l) => `<span>${baliser(l)}</span>`).join(' ');
+    // une ligne trop longue pour l'écran : on réduit juste ce qu'il faut
+    const place = champ('next').clientWidth - 48;
+    const large = Math.max(...motsParLigne(titre));
+    if (place > 0 && large > place) {
+      titre.style.fontSize = `${(parseFloat(getComputedStyle(titre).fontSize) * place) / large}px`;
+    }
+  };
+  // la fenêtre change de largeur : les deux titres se recoupent, une fois la page posée
+  let largeur = 0;
+  new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (fiche && !occupe && defile.clientWidth !== largeur) {
+      largeur = defile.clientWidth;
+      champ('title').style.fontSize = '';
+      poserTitre(champ('title'), fiche);
+      couperSuivant();
+    }
+  }))).observe(defile);
   const remplir = (e) => {
     loupe.finir();
     const t = groupeDe(e);
@@ -134,11 +202,8 @@ export function creerFiches({ images, fichePassion }) {
     champ('n').__final = null;
     champ('n').textContent = `${deuxChiffres(n + 1)} / ${deuxChiffres(t.length)}`;
     champ('kind').innerHTML = baliser(e.kind);
-    champ('title').innerHTML = `<span class="line-mask"><span>${baliser(e.title)}</span></span>`;
     champ('title').style.fontSize = '';
-    tenirTitre(champ('title'));
-    couperLettres($('.line-mask > span', champ('title')));
-    couperLignes(champ('title'));
+    poserTitre(champ('title'), e);
     champ('pitch').innerHTML = baliser(e.pitch || '');
     champ('meta').innerHTML = e.meta.map(([e, t]) => `<div><dt class="mono">${e}</dt><dd>${Array.isArray(t) ? t.map(([nom, url]) => `<a class="pv__lien" href="${url}" target="_blank" rel="noopener">${nom} ↗</a>`).join('') : baliser(t)}</dd></div>`).join('');
     champ('langages').innerHTML = e.langages
@@ -161,8 +226,8 @@ export function creerFiches({ images, fichePassion }) {
     champ('extra').innerHTML = '';
     const r = t[(n + 1) % t.length];
     $('.pv__next .mono', racine).textContent = SUIVANT[e.group] || 'Suivant';
-    champ('next-title').innerHTML = baliser(r.title.replace('\u00a0', ' '));
     champ('next').dataset.next = r.id;
+    couperSuivant();
     defile.scrollTop = 0;
   };
   const elementsTete = () => $$('.pv__title .ch, .pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine);
@@ -987,32 +1052,6 @@ export function creerFiches({ images, fichePassion }) {
       fermerTitre(n);
     }
   };
-  // les mots d'un titre et leur place à l'écran (un titre peut tenir sur plusieurs lignes)
-  const motsDe = (e) => {
-    const mots = [];
-    const plage = document.createRange();
-    const textes = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    let dernier = null;
-    for (let t = textes.nextNode(); t; t = textes.nextNode()) {
-      for (let k = 0; k < t.length; k++) {
-        const c = t.data[k];
-        if (!c.trim()) {
-          dernier = null;
-          continue;
-        }
-        plage.setStart(t, k);
-        plage.setEnd(t, k + 1);
-        const p = plage.getBoundingClientRect();
-        if (!dernier || Math.abs(p.top - dernier.top) > p.height / 2) {
-          dernier = { texte: '', left: p.left, top: p.top, right: p.right, height: p.height };
-          mots.push(dernier);
-        }
-        dernier.texte += c;
-        dernier.right = p.right;
-      }
-    }
-    return mots;
-  };
   // d'un projet au suivant : le titre du bas de page glisse jusqu'à sa place en haut, l'ancienne fiche s'en va,
   // et l'image de la nouvelle monte derrière lui. Un seul mouvement, sans écran noir
   const passerA = (n) => {
@@ -1058,7 +1097,7 @@ export function creerFiches({ images, fichePassion }) {
     const places = motsDe(titre);
     const depuis = Math.max(120, innerHeight - media.getBoundingClientRect().top);
     const vedette = $('.pv__vedette .pv__image', defile);
-    const D = 1.1, E = 'power4.inOut', fin = 1.25;
+    const D = 1.1, E = 'power4.inOut';
     defile.style.overflow = 'hidden';
     partirEnDouceur();
     const t = gsap.timeline({
@@ -1066,7 +1105,7 @@ export function creerFiches({ images, fichePassion }) {
         ancienne.remove();
         calque.remove();
         defile.style.overflow = '';
-        gsap.set([media, vedette].filter(Boolean), { clearProps: 'transform,clipPath,willChange' });
+        gsap.set([media, vedette].filter(Boolean), { clearProps: 'transform,transformOrigin,clipPath,borderRadius,overflow' });
         occupe = false;
       },
     });
@@ -1080,23 +1119,16 @@ export function creerFiches({ images, fichePassion }) {
         return;
       }
       const arrivee = { x: a.left - de.left, y: a.top - de.top, scaleX: (a.right - a.left) / (de.right - de.left), scaleY: a.height / de.height };
-      // un mot qui change de ligne ne croise pas ses voisins : il s'efface, puis remonte à sa place
-      if (Math.round((a.top - places[0].top) / a.height) !== Math.round((de.top - mots[0].de.top) / de.height)) {
-        t.to(el, { opacity: 0, duration: 0.28, ease: 'power1.in' }, 0)
-          .set(el, { ...arrivee, y: arrivee.y + 0.35 * a.height }, 0.5)
-          .to(el, { y: arrivee.y, opacity: 1, duration: fin - 0.78, ease: 'power2.out' }, 0.78);
-      } else {
-        t.to(el, { ...arrivee, duration: D, ease: E }, 0);
-      }
+      t.to(el, { ...arrivee, duration: D, ease: E }, 0);
     });
-    t.fromTo(media, { opacity: 1, y: depuis, clipPath: 'inset(0% 2.5% 0% 2.5% round 32px)' }, { y: 0, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: D + 0.1, ease: E }, 0.06);
+    t.fromTo(media, { opacity: 1, clipPath: 'none', y: depuis, scale: 0.95, transformOrigin: '50% 0%', borderRadius: '32px 32px 0px 0px', overflow: 'hidden' }, { y: 0, scale: 1, borderRadius: '0px 0px 0px 0px', duration: D + 0.1, ease: E }, 0.06);
     if (vedette) {
       t.fromTo(vedette, { y: 90, scale: 0.94 }, { y: 0, scale: 1, duration: 1.15, ease: 'expo.out' }, 0.55);
     }
     t.fromTo($$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', defile), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, 0.75)
       .fromTo($$('.pv__body > *, .pv__next', defile), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 }, 0.9)
-      .add(() => { titre.style.visibility = ''; }, fin)
-      .to(calque, { opacity: 0, duration: 0.2, ease: 'none' }, fin);
+      .add(() => { titre.style.visibility = ''; }, D)
+      .to(calque, { opacity: 0, duration: 0.2, ease: 'none' }, D);
   };
   // le projet suivant se prépare dès qu'on voit son titre
   new IntersectionObserver(([v]) => {
