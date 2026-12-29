@@ -127,3 +127,55 @@
     content: none;
   }
 }
+
+/* les technologies, avec leur icône */
+.tb__technos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(20px, 2.2vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tb__technos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f4f6f8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tb__technos img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+/* quelques idées courtes, sur deux colonnes */
+.gp__points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 4vw, 64px) 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gp__points li {
+  padding-top: 22px;
+  border-top: 1px solid #c9d2dd33;
+}
+.gp__points h4 {
+  margin: 0 0 12px;
+  color: #f4f6f8;
+  font-family: var(--f-display);
+  font-size: clamp(19px, 1.7vw, 26px);
+  font-weight: 700;
+  font-stretch: 110%;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+@media (width<=760px) {
+  .gp__points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

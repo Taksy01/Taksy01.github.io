@@ -1,17 +1,21 @@
 // Le corps de la fiche d'un gros projet ou d'une formation : quelques chiffres (facultatifs), puis des parties (une image ou un film, deux images, un schéma ou les zones), puis qui a fait quoi.
 import { $, $$ } from '../coeur/outils.js';
-import { CAPTURES, reduit } from '../coeur/page.js';
+import { CAPTURES, ICONES, reduit } from '../coeur/page.js';
 import { animerScene } from './scene.js';
 import { SCHEMAS, lireVague } from './schemas.js';
 
 const textes = (t) => [].concat(t).map((p) => `<p>${p}</p>`).join('');
 
-// Un tableau. colonnes : les titres ; lignes : une liste de cases, la première nomme la ligne ; nombres : les colonnes à afficher en grand.
+// les technologies d'une case de tableau, avec leur icône (dans public/icons)
+const LOGOS = { 'VB.NET': 'vbnet.webp', 'C#': 'csharp.webp', WinForms: 'winforms.svg', WPF: 'wpf.svg', Oracle: 'base-donnees.svg', Access: 'access.svg', 'Visual Studio': 'visualstudio.webp', Bomgar: 'acces-distant.svg' };
+const technos = (noms) => `<ul class="tb__technos">${noms.map((n) => `<li><img src="${ICONES}${LOGOS[n]}" alt="" decoding="async" />${n}</li>`).join('')}</ul>`;
+
+// Un tableau. colonnes : les titres ; lignes : une liste de cases (un texte ou une liste de technologies), la première nomme la ligne ; nombres : les colonnes à afficher en grand.
 // Sur téléphone, chaque ligne devient un bloc et data-nom rappelle le titre de la colonne.
 const tableau = ({ colonnes, lignes, nombres = [], largeurs = [] }) => `<div class="tb"><table>
   <colgroup>${colonnes.map((_, k) => `<col${largeurs[k] ? ` style="width: ${largeurs[k]}%"` : ''} />`).join('')}</colgroup>
   <thead><tr>${colonnes.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
-  <tbody>${lignes.map(([nom, ...cases]) => `<tr><th scope="row"><span>${nom}</span></th>${cases.map((c, k) => `<td data-nom="${colonnes[k + 1]}"${nombres.includes(k + 1) ? ` class="tb__n${c ? '' : ' est-vide'}"` : ''}>${c || '—'}</td>`).join('')}</tr>`).join('')}</tbody>
+  <tbody>${lignes.map(([nom, ...cases]) => `<tr><th scope="row"><span>${nom}</span></th>${cases.map((c, k) => `<td data-nom="${colonnes[k + 1]}"${nombres.includes(k + 1) ? ` class="tb__n${c ? '' : ' est-vide'}"` : ''}>${Array.isArray(c) ? technos(c) : c || '—'}</td>`).join('')}</tr>`).join('')}</tbody>
 </table></div>`;
 
 export function dessinerGrand(e, imageProjet) {
@@ -26,12 +30,14 @@ export function dessinerGrand(e, imageProjet) {
       return `<figure class="gp__large${cote++ % 2 ? ' gp__large--droite' : ''}">${visuel}<figcaption><h3>${p.titre}</h3>${textes(p.texte)}</figcaption></figure>`;
     }
     // une photo : seule sur toute la largeur, ou à côté du titre, au-dessus du tableau
-    const photo = p.photo && `<figure class="gp__photo gp__photo--${p.photo.place}"><img src="${CAPTURES}${e.id}-${p.photo.vue}.webp" alt="${p.photo.alt}" width="1900" height="1200" decoding="async" /></figure>`;
+    const photo = p.photo && `<figure class="gp__photo gp__photo--${p.photo.place}"${p.photo.ratio ? ` style="aspect-ratio: ${p.photo.ratio}"` : ''}><img src="${CAPTURES}${e.id}-${p.photo.vue}.webp" alt="${p.photo.alt}" width="1900" height="1200" decoding="async" /></figure>`;
     if (photo && !p.titre) {
       return photo;
     }
     const corps = p.tableau
       ? tableau(p.tableau)
+      : p.points
+      ? `<ul class="gp__points">${p.points.map(([nom, t]) => `<li><h4>${nom}</h4><p>${t}</p></li>`).join('')}</ul>`
       : p.zones
       ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;

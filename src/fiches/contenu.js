@@ -422,14 +422,14 @@ const TEXTES = [
       ['Poste', 'Développeur en alternance'],
       ['Lieu', 'Valeo, Laval'],
       ['Dates', '2025 – 2027'],
-      ['Équipe', 'Service informatique du site'],
+      ['Équipe', 'Informatique, trois personnes'],
     ],
-    intro: 'Valeo est un équipementier automobile français. Il conçoit et fabrique des pièces pour les constructeurs du monde entier, du phare au moteur électrique.',
+    intro: 'Je suis développeur en alternance chez Valeo, l’un des grands équipementiers automobiles français. Je conçois des logiciels qui aident l’usine de Laval à produire.',
     parties: [
       {
         titre: 'Le groupe Valeo',
         photo: { vue: 1, alt: 'Le stand de Valeo au salon automobile de Munich', place: 'droite' },
-        texte: 'Le groupe emploie environ 100 000 personnes dans 29 pays. Son activité est organisée en trois divisions.',
+        texte: 'Valeo fabrique des pièces pour les constructeurs automobiles du monde entier. Le groupe emploie environ 100 000 personnes dans 29 pays, et il est organisé en trois divisions.',
         tableau: {
           colonnes: ['Division', 'Domaine', 'Ce qu’elle fabrique', 'Part des ventes'],
           largeurs: [18, 24, 40],
@@ -444,16 +444,41 @@ const TEXTES = [
       { photo: { vue: 2, alt: 'Un moteur électrique de Valeo, dont les pièces sont séparées', place: 'large' } },
       {
         titre: 'Mon travail à Laval',
-        texte: 'Je fais partie de l’équipe informatique du site de Laval. Je m’occupe principalement du développement d’applications et d’outils pour l’usine.',
+        photo: { vue: 4, alt: 'Deux personnes dans une usine Valeo', place: 'gauche', ratio: 1.32 },
+        texte: 'Je suis le seul développeur de l’équipe informatique. Je mène mes projets du début à la fin, de l’analyse du besoin jusqu’à l’installation sur les lignes de production.',
         tableau: {
-          colonnes: ['Mission', 'En quoi cela consiste'],
-          largeurs: [36],
+          colonnes: ['Mission', 'Ce que je fais'],
+          largeurs: [34],
           lignes: [
-            ['Créer des applications', 'Développer de nouveaux logiciels pour les équipes du site, comme celui qui sert à appeler les AGV, des chariots qui roulent sans conducteur'],
-            ['Faire évoluer l’existant', 'Reprendre des logiciels déjà utilisés dans l’usine, les corriger et leur ajouter des fonctions'],
-            ['Développer des outils', 'Répondre à des besoins précis avec de petits programmes faits sur mesure'],
+            ['Créer des applications', 'Je conçois des logiciels pour les opérateurs, simples à prendre en main et adaptés au travail sur une ligne de production.'],
+            ['Moderniser l’existant', 'Je reprends des logiciels très anciens, dont l’usine se sert encore. Je retrouve leur fonctionnement, je les corrige et je les fais évoluer.'],
+            ['Simplifier le quotidien', 'Je développe des outils sur mesure pour faire gagner du temps aux équipes, comme l’impression des étiquettes d’inventaire ou le suivi du réseau informatique.'],
           ],
         },
+      },
+      {
+        titre: 'Les langages et les outils',
+        texte: 'Je travaille aussi bien sur des applications anciennes que sur des technologies récentes. Je choisis l’outil adapté à chaque projet.',
+        tableau: {
+          colonnes: ['Domaine', 'Ce que j’utilise', 'À quoi cela sert'],
+          largeurs: [22, 42],
+          lignes: [
+            ['Langages', ['VB.NET', 'C#'], 'Écrire le code des applications'],
+            ['Interfaces', ['WinForms', 'WPF'], 'Concevoir les écrans, avec WPF pour les nouvelles applications'],
+            ['Données', ['Oracle', 'Access'], 'Relier les applications aux données de l’usine'],
+            ['Outils', ['Visual Studio', 'Bomgar'], 'Développer, et intervenir à distance sur un poste'],
+          ],
+        },
+      },
+      {
+        titre: 'Les contraintes de l’usine',
+        texte: 'Une ligne de production ne s’arrête pas pour installer un logiciel. J’ai appris à travailler avec cette exigence.',
+        points: [
+          ['Protéger la production', 'La ligne passe avant tout. Je prévois mes interventions pour ne pas l’arrêter et ne pas déranger les opérateurs.'],
+          ['Tout préparer', 'Je m’organise avant chaque mise à jour. Une fois sur la ligne, il ne reste plus qu’à installer la nouvelle version.'],
+          ['Réagir vite', 'Quand un problème apparaît, j’en trouve la cause et je le corrige rapidement, sur place ou à distance.'],
+          ['Écouter les opérateurs', 'Je teste mes applications avec les personnes qui s’en servent. Leurs retours guident chaque nouvelle version.'],
+        ],
       },
     ],
     note: 'Photo du stand de <a href="https://commons.wikimedia.org/wiki/File:Valeo,_IAA_2021,_M%C3%BCnchen_(IAA10090).jpg" target="_blank" rel="noopener">Matti Blume</a>, retouchée, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photo du moteur de <a href="https://commons.wikimedia.org/wiki/File:Valeo_48V_15kW_eMotor_and_inverter.jpg" target="_blank" rel="noopener">TTTNIS</a>, retouchée. Chiffres de Valeo à la fin de 2025.',
