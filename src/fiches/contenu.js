@@ -366,7 +366,7 @@ const TEXTES = [
     meta: [
       ['Diplôme', 'Baccalauréat général'],
       ['Lieu', 'Lycée Réaumur, Laval'],
-      ['Année', '2023'],
+      ['Année', '2024'],
       ['Spécialités', '[Spécialités]'],
     ],
     intro: 'En Terminale, j’ai programmé CyberShotMan, un petit jeu de tir en Python, puis sa suite sur Wii, en équipe de six. [Une phrase sur le lycée et ce qui a mené à l’informatique.]',
