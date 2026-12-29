@@ -148,18 +148,20 @@ export function monterJapon(hote, e, { racine, fp }) {
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et sert de lumière */
-  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], souris: null, avant: null, pret: 0, fin: 1, lent: 0 }; let calques = null;
-  const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
+  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], souris: null, avant: null, bouge: 0, eau: 0, duree: 0, tour: 0, pret: 0, fin: 1, lent: 0 }; let calques = null;
+  const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.bouge = 1; vue.eau = 5; vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {
     calques ??= Object.fromEntries(Object.entries(CALQUES).map(([n, a]) => [n, W3.photo(...a)])); if (!Object.values(calques).every((c) => c.la)) return;
-    const [w, h] = toile(cNuit, 1.6e6 * vue.fin), A = w / h, F = 16 / 9, z = 0.975, large = A < F ? [z * A / F, z] : [z, z * F / A], cadre = [mix(0.5, 0.415, borne((F - A) / 0.9)), mix(0.5, 0.51, borne((A - F) / 0.4)), ...large], m = vue.souris, k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v));
-    vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 23 && vue.fin > 0.3) { vue.fin *= 0.62; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
+    // sans mouvement, une image sur deux suffit au vent et à la fumée
+    vue.duree = Math.min(0.1, vue.duree + dt); vue.bouge -= dt; vue.eau -= dt; if (petit) vue.eau = 1; if (vue.bouge < 0 && !petit && vue.tour++ % 2 && cNuit.width > 300) return; dt = vue.duree;
+    const [w, h] = toile(cNuit, 1.35e6 * vue.fin), A = w / h, F = 16 / 9, z = 0.975, large = A < F ? [z * A / F, z] : [z, z * F / A], cadre = [mix(0.5, 0.415, borne((F - A) / 0.9)), mix(0.5, 0.51, borne((A - F) / 0.4)), ...large], m = vue.souris, k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v));
+    vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 20 && vue.fin > 0.35) { vue.fin *= 0.70; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
     const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = 1;
-    // la lumière est à l'endroit de la souris ; sans elle, elle revient à sa place d'origine, en haut à gauche
-    const ou = m ? [(cadre[0] + m[0] * large[0] - 0.5) * F, 0.5 - cadre[1] - m[1] * large[1]] : [-0.75, 0.42]; vue.lampe = vue.lampe.map((a, i) => mix(a, ou[i], k(m ? 6 : 1.4)));
+    // la lumière suit la souris de gauche à droite ; sans elle, elle revient à sa place d'origine, en haut à gauche
+    const ou = m ? [(cadre[0] + m[0] * large[0] - 0.5) * F, 0.42] : [-0.75, 0.42]; vue.lampe = vue.lampe.map((a, i) => mix(a, ou[i], k(m ? 6 : 1.4)));
     // le pinceau suit la souris ; sur un téléphone, il peint aussi tout seul en flânant
     vue.pinceau = [0.5 + 0.30 * Math.sin(temps * 0.31 + 2.6), 0.50 + 0.20 * Math.sin(temps * 0.47)]; const lib = vue.pinceau, bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
-    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.14 : 0.19, pas: dt }); cNuit.classList.add('pret');
+    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0 }); vue.duree = 0; cNuit.classList.add('pret');
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;
@@ -169,7 +171,7 @@ export function monterJapon(hote, e, { racine, fp }) {
     if (vus.has(cPar) && W3.pret('fond', 'panneau', 'clair', 'flou', 'final', 'lucioles')) { avancerParavent(dt); dessinerParavent(dt); if (ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
     ecrire(dt);
     if (vus.has(cEst) && W3.pret('estampe') && (dernEst < 0 || temps - dernEst > 0.07)) { dernEst = temps; const [w, h] = toile(cEst, 1.1e6); W3.estampe(ctx.get(cEst), w, h); cEst.classList.add('pret'); }
-    if (vus.has(cNuit) && W3.pret('paysage', 'tirage', 'peint')) dessinerPaysage(dt);
+    if (vus.has(cNuit) && W3.pret('paysage', 'tirage', 'peint', 'bruit', 'papier')) dessinerPaysage(dt);
   };
   function sansWebgl() { W3?.detruire(); W3 = null; avance = null; $('.jp__fin img', boite).src = `${PHOTOS}paysage.webp`; boite.classList.remove('jp--gl'); boite.classList.add('jp--css'); boutons.forEach((b) => b.removeAttribute('style')); deplier(voulu); ecrits.forEach((q, i) => { if (q.age !== null) signes[i].classList.add('pose'); }); }
   choisir(0, true); requestAnimationFrame(image);
