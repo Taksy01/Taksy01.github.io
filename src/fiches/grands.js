@@ -25,19 +25,19 @@ export function dessinerGrand(e, imageProjet) {
       const visuel = p.film ? `<div class="pv__image gp__film"><video data-film="./video/${p.film}.mp4" poster="./video/${p.film}.webp" muted loop playsinline preload="none" aria-label="${p.titre}"></video></div>` : image(p.vue, p.titre);
       return `<figure class="gp__large${cote++ % 2 ? ' gp__large--droite' : ''}">${visuel}<figcaption><h3>${p.titre}</h3>${textes(p.texte)}</figcaption></figure>`;
     }
+    // une photo : seule sur toute la largeur, ou à côté du titre, au-dessus du tableau
+    const photo = p.photo && `<figure class="gp__photo gp__photo--${p.photo.place}"><img src="${CAPTURES}${e.id}-${p.photo.vue}.webp" alt="${p.photo.alt}" width="1900" height="1200" decoding="async" /></figure>`;
+    if (photo && !p.titre) {
+      return photo;
+    }
     const corps = p.tableau
       ? tableau(p.tableau)
       : p.zones
       ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
     const texte = p.texte ? `<div>${textes(p.texte)}</div>` : '';
-    // une photo du lieu accompagne la partie : à gauche ou à droite du titre, ou en colonne à côté du tableau
-    if (p.photo) {
-      const { vue, alt, place } = p.photo;
-      const photo = `<figure class="gp__photo"><img src="${CAPTURES}${e.id}-${vue}.webp" alt="${alt}" width="1920" height="1200" decoding="async" /></figure>`;
-      return place === 'colonne'
-        ? `<section class="gp__partie gp__partie--colonne">${photo}<div><header><h3>${p.titre}</h3>${texte}</header>${corps}</div></section>`
-        : `<section class="gp__partie gp__partie--${place}"><header>${photo}<div><h3>${p.titre}</h3>${texte}</div></header>${corps}</section>`;
+    if (photo) {
+      return `<section class="gp__partie gp__partie--${p.photo.place}"><header>${photo}<div><h3>${p.titre}</h3>${texte}</div></header>${corps}</section>`;
     }
     return `<section class="gp__partie"><header><h3>${p.titre}</h3>${texte}</header>${corps}</section>`;
   };

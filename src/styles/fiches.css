@@ -1624,38 +1624,47 @@
   white-space: nowrap;
 }
 
-/* ---- les photos des formations : posées contre un bord de l'écran, elles glissent un peu moins vite que la page */
+/* ---- les photos des formations, posées contre un bord de l'écran ou d'un bord à l'autre */
 [data-group="parcours"] .pv__scroll {
   container-type: inline-size;
 }
 [data-group="parcours"] .gp {
-  --bord: calc(max(0px, (100cqw - var(--maxw) - var(--rail)) / 2) + var(--margin));
+  --droite: calc(-1 * (max(0px, (100cqw - var(--maxw) - var(--rail)) / 2) + var(--margin)));
+  --gauche: calc(var(--droite) - var(--rail) - 16px);
   --rayon: clamp(10px, 1.1vw, 18px);
 }
-.gp__partie .gp__photo {
-  position: relative;
-  min-width: 0;
-  margin: 0 0 0 calc(-1 * (var(--bord) + var(--rail) + 16px));
-  overflow: clip;
-  border-radius: 0 var(--rayon) var(--rayon) 0;
+[data-group="parcours"] .gp__partie h3 {
+  font-size: clamp(27px, 2.9vw, 46px);
+}
+.gp .gp__photo {
+  aspect-ratio: 1.55;
+  max-height: 82vh;
+  margin: 0 var(--droite) 0 var(--gauche);
+  overflow: hidden;
   background: #0b0d11;
 }
 .gp__photo img {
-  position: absolute;
-  top: 0;
-  left: 0;
   display: block;
   width: 100%;
-  height: 116%;
+  height: 100%;
   object-fit: cover;
-  filter: brightness(0.94);
-  transform: translateY(-6.9%);
   transition: opacity 0.6s;
 }
 .gp__photo img.est-attendue {
   opacity: 0;
 }
-/* à côté du titre, au-dessus du tableau */
+.gp .gp__photo--large {
+  aspect-ratio: 2.3;
+}
+.gp .gp__photo--gauche {
+  margin-right: 0;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+.gp .gp__photo--droite {
+  order: 1;
+  margin-left: 0;
+  border-radius: var(--rayon) 0 0 var(--rayon);
+}
 :is(.gp__partie--gauche, .gp__partie--droite) > header {
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: end;
@@ -1664,73 +1673,23 @@
 .gp__partie--droite > header {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
 }
-:is(.gp__partie--gauche, .gp__partie--droite) .gp__photo {
-  aspect-ratio: 1.55;
-  max-height: 82vh;
-}
-.gp__partie--droite .gp__photo {
-  order: 1;
-  margin: 0 calc(-1 * var(--bord)) 0 0;
-  border-radius: var(--rayon) 0 0 var(--rayon);
-}
-[data-group="parcours"] .gp__partie h3 {
-  font-size: clamp(27px, 2.9vw, 46px);
-}
-:is(.gp__partie--gauche, .gp__partie--droite) > header h3,
-.gp__partie--colonne header h3 {
+:is(.gp__partie--gauche, .gp__partie--droite) > header h3 {
   margin-bottom: clamp(14px, 1.4vw, 22px);
 }
-/* à côté du tableau : elle reste en vue pendant qu'on le lit */
-.gp__partie--colonne {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: clamp(32px, 4.5vw, 80px);
-}
-.gp__partie--colonne header {
-  margin-bottom: clamp(28px, 3vw, 44px);
-}
-.gp__partie--colonne .gp__photo {
-  position: sticky;
-  top: 11vh;
-  align-self: start;
-  height: 78vh;
-  max-height: 56cqw;
-}
-.gp__partie--colonne .gp__photo img {
-  object-position: 34% 50%;
-}
 @media (width<=760px) {
-  .gp .gp__partie .gp__photo {
+  [data-group="parcours"] .gp {
+    --gauche: var(--droite);
+  }
+  .gp .gp__photo:not(.gp__photo--large) {
     order: 0;
-    margin: 0 calc(-1 * var(--margin));
+    margin: 0 var(--droite) 0 var(--gauche);
     border-radius: 0;
   }
-  .gp__partie:is(.gp__partie--gauche, .gp__partie--droite) > header,
-  .gp__partie--colonne {
+  .gp .gp__photo--large {
+    aspect-ratio: 1.55;
+  }
+  .gp__partie:is(.gp__partie--gauche, .gp__partie--droite) > header {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
-  }
-  .gp .gp__partie--colonne .gp__photo {
-    position: relative;
-    top: 0;
-    height: auto;
-    max-height: none;
-    aspect-ratio: 1.1;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .gp__photo img {
-      animation: photo-lieu linear both;
-      animation-timeline: view();
-    }
-  }
-}
-@keyframes photo-lieu {
-  from {
-    transform: translateY(-13.7%);
-  }
-  to {
-    transform: translateY(0);
   }
 }

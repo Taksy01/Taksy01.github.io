@@ -393,7 +393,7 @@ const TEXTES = [
       },
       {
         titre: 'Les enseignements',
-        photo: { vue: 4, alt: 'Une salle informatique', place: 'colonne' },
+        photo: { vue: 4, alt: 'Une salle informatique', place: 'gauche' },
         texte: 'Le programme couvre tout le métier, de l’écriture du code jusqu’au travail en entreprise.',
         tableau: {
           colonnes: ['Domaine', 'Ce que l’on apprend'],
@@ -418,20 +418,45 @@ const TEXTES = [
     tex: 'valeo-a0da78d9',
     kind: 'Alternance',
     title: 'Valeo',
-    pitch: 'Développeur en alternance, à Laval.',
     meta: [
       ['Poste', 'Développeur en alternance'],
       ['Lieu', 'Valeo, Laval'],
       ['Dates', '2025 – 2027'],
-      ['Équipe', 'Seul développeur, équipe de trois'],
+      ['Équipe', 'Service informatique du site'],
     ],
-    intro:
-      "Je développe et je maintiens les applications métier de l'usine, comme l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
-    body: [
-      '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
-    points: ["Application d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
-    figure: ['BESOIN', 'DÉVELOPPEMENT', 'ATELIER', 'MISE EN SERVICE'],
-    figCap: 'FIG. VALEO — UNE MISSION, DU BESOIN À L’ATELIER',
+    intro: 'Valeo est un équipementier automobile français. Il conçoit et fabrique des pièces pour les constructeurs du monde entier, du phare au moteur électrique.',
+    parties: [
+      {
+        titre: 'Le groupe Valeo',
+        photo: { vue: 1, alt: 'Le stand de Valeo au salon automobile de Munich', place: 'droite' },
+        texte: 'Le groupe emploie environ 100 000 personnes dans 29 pays. Son activité est organisée en trois divisions.',
+        tableau: {
+          colonnes: ['Division', 'Domaine', 'Ce qu’elle fabrique', 'Part des ventes'],
+          largeurs: [18, 24, 40],
+          nombres: [3],
+          lignes: [
+            ['Power', 'L’énergie', 'Moteurs électriques, systèmes de recharge et de refroidissement', '50 %'],
+            ['Light', 'La visibilité', 'Phares, éclairage intérieur et essuie-glaces', '26 %'],
+            ['Brain', 'L’aide à la conduite', 'Capteurs, logiciels et écrans de bord', '24 %'],
+          ],
+        },
+      },
+      { photo: { vue: 2, alt: 'Un moteur électrique de Valeo, dont les pièces sont séparées', place: 'large' } },
+      {
+        titre: 'Mon travail à Laval',
+        texte: 'Je fais partie de l’équipe informatique du site de Laval. Je m’occupe principalement du développement d’applications et d’outils pour l’usine.',
+        tableau: {
+          colonnes: ['Mission', 'En quoi cela consiste'],
+          largeurs: [36],
+          lignes: [
+            ['Créer des applications', 'Développer de nouveaux logiciels pour les équipes du site, comme celui qui sert à appeler les AGV, des chariots qui roulent sans conducteur'],
+            ['Faire évoluer l’existant', 'Reprendre des logiciels déjà utilisés dans l’usine, les corriger et leur ajouter des fonctions'],
+            ['Développer des outils', 'Répondre à des besoins précis avec de petits programmes faits sur mesure'],
+          ],
+        },
+      },
+    ],
+    note: 'Photo du stand de <a href="https://commons.wikimedia.org/wiki/File:Valeo,_IAA_2021,_M%C3%BCnchen_(IAA10090).jpg" target="_blank" rel="noopener">Matti Blume</a>, retouchée, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photo du moteur de <a href="https://commons.wikimedia.org/wiki/File:Valeo_48V_15kW_eMotor_and_inverter.jpg" target="_blank" rel="noopener">TTTNIS</a>, retouchée. Chiffres de Valeo à la fin de 2025.',
   },
 ];
 export const FICHES = TEXTES.map(sansTrous);
