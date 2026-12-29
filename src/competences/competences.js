@@ -83,18 +83,30 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   // la plus large des technos, pour une police de 1 px : de quoi savoir d'avance combien il en tient par rangée
   const large = Math.max(...lignes.flatMap((l) => l.tech.map(({ li }) => { li.style.fontSize = '100px'; return li.offsetWidth / 100; }))), nMax = Math.max(...lignes.map((l) => l.tech.length));
   const margeDe = (L, mob) => (mob ? 0 : borne(L * 0.055, 48, 84)), padDe = (o, mob) => (mob ? [22, 24] : [Math.max(26, o * 0.1), Math.max(32, o * 0.115)]);
-  // ce qu'il faut à une ligne ouverte pour que rien ne se touche : le titre, un vrai blanc, puis une ou deux rangées de technos
-  function besoin(o, L, mob) {
-    const t = mob ? 38 : borne(o * 0.145, 46, 74), cols = borne(Math.floor((L - margeDe(L, mob)) / ((large * t) / 2.3 + 10)), 2, 5), [haut, bas] = padDe(o, mob);
-    return haut + Math.min(mob ? 46 : o * 0.24, 128) + (mob ? 30 : Math.max(36, o * 0.1)) + t + (Math.ceil(nMax / cols) - 1) * (t + (mob ? 16 : 22)) + bas;
+  const emTitre = Math.max(...lignes.map((l) => { l.nom.style.fontSize = '100px'; return l.nom.offsetWidth / 100; }));
+  const titreDe = (o, L, mob) => Math.min(mob ? 46 : o * 0.24, (mob ? L - 40 : 0.86 * (L - margeDe(L, mob))) / emTitre, 128);
+  const ecartRangs = (o, mob) => (mob ? 16 : borne(o * 0.05, 12, 22));
+  // les technos d'une ligne ouverte, à la taille t : combien de rangées, et la hauteur qu'il faut pour que rien ne se touche
+  function besoin(o, t, L, mob) {
+    const cols = borne(Math.floor((L - margeDe(L, mob)) / ((large * t) / 2.3 + 10)), 2, 5), rangs = Math.ceil(nMax / cols), [haut, bas] = padDe(o, mob);
+    return { rangs, h: haut + titreDe(o, L, mob) + (mob ? 30 : Math.max(24, o * 0.09)) + rangs * t + (rangs - 1) * ecartRangs(o, mob) + bas };
   }
   // la place occupée ne dépend que de la fenêtre : elle est fixée avant que la page calcule ses positions
   function gabarit() {
-    const v = hauteur() || innerHeight, W = scene.clientWidth, mob = innerWidth <= 760, zone = Math.max(520, v - (mob ? 156 : 104));
-    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 56, 100), y0 = mob ? 40 : 56;
-    let o = Math.min(zone - f * (N - 1), mob ? 330 : 440); while (o < besoin(o, liste.clientWidth, mob)) o += 6;      // une fenêtre basse n'écrase plus la ligne ouverte
+    const v = hauteur() || innerHeight, W = scene.clientWidth, L = liste.clientWidth, mob = innerWidth <= 760, zone = Math.max(mob ? 520 : 440, v - (mob ? 156 : 104));
+    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 44, 100), y0 = mob ? 40 : 56;
+    let o = Math.min(zone - f * (N - 1), mob ? 330 : 440), t = mob ? 38 : borne(o * 0.145, 46, 74);
+    if (!mob) {
+      // une ligne ouverte ne dépasse jamais un peu plus de la moitié de l'écran : dans une petite fenêtre, ce sont les logos qui rapetissent
+      const max = Math.max(o, Math.min(440, v * 0.56)), t0 = t;
+      while (t > 40 && besoin(max, t, L, mob).rangs > 2) t -= 1;
+      if (besoin(max, t, L, mob).rangs > 2) t = t0;
+      while (t > 32 && besoin(max, t, L, mob).h > max) t -= 1;
+      o = Math.max(o, Math.min(max, besoin(max, t, L, mob).h));
+    }
+    while (o < besoin(o, t, L, mob).h) o += 4;
     scene.style.height = `${Math.round(y0 + f * (N - 1) + o + 24)}px`;
-    return { v, W, mob, f, o, y0 };
+    return { v, W, mob, f, o, y0, t0: t };
   }
   gabarit();
 
@@ -105,11 +117,11 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   }
   function mesurer() {
     haut = hautDansPage(cx); vue = innerHeight; place = liste.clientWidth;
-    const { W, mob, f, o, y0 } = gabarit(), H = scene.offsetHeight;
+    const { W, mob, f, o, y0, t0 } = gabarit(), H = scene.offsetHeight;
     const L = liste.clientWidth, marge = margeDe(L, mob), pp = mob ? 26 : 54;      // pp : la place du +
     // tailles naturelles
     lignes.forEach((l) => { l.nom.style.fontSize = '100px'; });
-    const em = lignes.map((l) => l.nom.offsetWidth / 100), emMax = Math.max(...em);
+    const em = lignes.map((l) => l.nom.offsetWidth / 100);
     let t, ts;                                                                         // touche, et taille du nom de la techno
     const tailler = (x) => {
       t = x; ts = t / 2.3;
@@ -119,11 +131,8 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
         const e = k.li.querySelector('.cx__txt');
         k.N = e.offsetLeft + e.firstElementChild.offsetWidth;
       }));
-      return Math.max(...lignes.filter((l) => l.tech.length > 4).flatMap((l) => l.tech.map((k) => k.L))) + 10 <= (L - marge) / 5;
     };
-    // un peu plus petites s'il le faut pour tenir à cinq de front
-    const t0 = mob ? 38 : borne(o * 0.145, 46, 74);
-    if (!tailler(t0) && !mob) { let x = t0, ok = false; while (!ok && (x *= 0.95) >= 44) ok = tailler(x); if (!ok) { x = t0; do { tailler(x); x *= 0.95; } while (x >= 44 && Math.max(...lignes.flatMap((l) => l.tech.map((q) => q.L))) + 10 > (L - marge) / 3); } }      // sinon trois de front
+    tailler(t0);
     // et dans tous les cas, deux de front sans se toucher
     for (let k = 0; k < 14 && Math.max(...lignes.flatMap((l) => l.tech.map((q) => q.L))) + 12 > (L - marge) / 2; k++) tailler(t * 0.97);
     const tf0 = mob ? Math.min(24, f * 0.46) : Math.min(34, f * 0.42); let tf = tf0, s0 = tf / t; const ecart = mob ? 5 : 20;
@@ -142,8 +151,8 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       while (!mob && place0() < f * 0.36 && tf > 22) { tf -= 1; s0 = tf / t; }
       fs0 = Math.min(fs0, place0());
     }
-    const fs1 = Math.min(mob ? 46 : o * 0.24, (mob ? L - 40 : 0.86 * (L - marge)) / emMax, 128);
-    const pasY = t + (mob ? 16 : 22), dispo = L - marge;
+    const fs1 = titreDe(o, L, mob);
+    const pasY = t + ecartRangs(o, mob), dispo = L - marge;
     const [padH, padB] = padDe(o, mob);
     lignes.forEach((l) => {
       l.nom.style.fontSize = `${fs1}px`;
