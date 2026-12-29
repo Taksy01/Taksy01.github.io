@@ -1,6 +1,6 @@
 // Le corps de la fiche d'un gros projet ou d'une formation : quelques chiffres (facultatifs), puis des parties (une image ou un film, deux images, un schéma ou les zones), puis qui a fait quoi.
 import { $, $$ } from '../coeur/outils.js';
-import { reduit } from '../coeur/page.js';
+import { CAPTURES, reduit } from '../coeur/page.js';
 import { animerScene } from './scene.js';
 import { SCHEMAS, lireVague } from './schemas.js';
 
@@ -18,6 +18,9 @@ export function dessinerGrand(e, imageProjet) {
   let cote = 0;
   const image = (n, titre) => imageProjet(e, n, titre);
   const partie = (p) => {
+    if (p.banniere) {
+      return `<figure class="gp__banniere"><img src="${CAPTURES}${e.id}-${p.banniere}.webp" alt="${p.alt}" width="1920" height="1080" decoding="async" /></figure>`;
+    }
     if (p.paire) {
       return `<div class="gp__paire">${p.paire.map((q) => `<figure class="gp__vue">${image(q.vue, q.titre)}<figcaption><h3>${q.titre}</h3>${textes(q.texte)}</figcaption></figure>`).join('')}</div>`;
     }
