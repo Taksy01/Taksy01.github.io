@@ -77,7 +77,7 @@ const TEXTES = [
       { titre: 'La compétition entre joueurs', vue: 10, texte: 'Un classement affiche les meilleurs joueurs. Ce qui rend le jeu addictif, c’est surtout l’envie de doubler les autres.' },
     ],
     qui: [],
-    par: 'C’est moi qui ai imaginé le jeu et pris toutes les décisions. Le code, lui, a été entièrement fait par une IA.',
+    par: 'Il s’agit d’un projet dont le code a été entièrement réalisé par une IA, sous ma direction. Le concept, les mécaniques et les choix de conception sont les miens.',
   },
   {
     id: 'polyrush',
@@ -106,7 +106,7 @@ const TEXTES = [
       },
     ],
     qui: [],
-    par: 'C’est moi qui ai imaginé le jeu et pris toutes les décisions. Le code, lui, a été entièrement fait par une IA.',
+    par: 'Il s’agit d’un projet dont le code a été entièrement réalisé par une IA, sous ma direction. Le concept, les mécaniques et les choix de conception sont les miens.',
   },
   {
     id: 'rngworld',
