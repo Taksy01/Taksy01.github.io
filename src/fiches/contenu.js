@@ -345,7 +345,6 @@ const TEXTES = [
           ],
         },
       },
-      { titre: 'La ville de Laval', vue: 2, texte: ['Le lycée Réaumur se trouve avenue Chanzy, à Laval. C’est un établissement public, général et technologique, qui prépare aussi à des BTS.', 'La photo montre le centre-ville, avec son château et la Mayenne.'] },
       {
         titre: 'La NSI en détail',
         texte: 'NSI signifie Numérique et sciences informatiques. Au moins un quart des cours est réservé à des projets, réalisés en groupe.',
@@ -362,7 +361,6 @@ const TEXTES = [
         },
       },
     ],
-    note: 'Photo du château de <a href="https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Vieux_Laval_2.JPG" target="_blank" rel="noopener">Celeste</a>, recadrée, sous licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr" target="_blank" rel="noopener">CC BY 3.0</a>.',
   },
   {
     id: 'but',
@@ -391,12 +389,7 @@ const TEXTES = [
           ],
         },
       },
-      {
-        paire: [
-          { titre: 'L’entrée de l’IUT', vue: 2, texte: 'L’IUT de Laval fait partie de Le Mans Université. Ses bâtiments sont regroupés sur un même campus, rue des Docteurs Calmette et Guérin.' },
-          { titre: 'Le Vieux-Pont de Laval', vue: 3, texte: 'La ville est traversée par la Mayenne, la rivière qui a donné son nom au département.' },
-        ],
-      },
+      { titre: 'L’entrée de l’IUT', vue: 2, texte: 'L’IUT de Laval fait partie de Le Mans Université. Ses bâtiments sont regroupés sur un même campus, rue des Docteurs Calmette et Guérin.' },
       {
         titre: 'Les enseignements',
         texte: 'Le programme couvre tout le métier, de l’écriture du code jusqu’au travail en entreprise.',
@@ -416,7 +409,7 @@ const TEXTES = [
         },
       },
     ],
-    note: 'Photo de l’IUT de <a href="https://commons.wikimedia.org/wiki/File:Entrance_to_IUT_de_Laval.jpg" target="_blank" rel="noopener">Nikaomagnus</a>, prise en 2007, recadrée et éclaircie, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Photo du pont de <a href="https://commons.wikimedia.org/wiki/File:Pont-Vieux_de_Laval.JPG" target="_blank" rel="noopener">Gwendal</a>, recadrée, sous licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 3.0</a>.',
+    note: 'Photo de l’IUT de <a href="https://commons.wikimedia.org/wiki/File:Entrance_to_IUT_de_Laval.jpg" target="_blank" rel="noopener">Nikaomagnus</a>, prise en 2007, recadrée et éclaircie, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.',
   },
   {
     id: 'valeo',
