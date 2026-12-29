@@ -5,6 +5,7 @@ import { $, $$, borne, melanger as mix } from '../coeur/outils.js';
 import { couvrir } from '../coeur/page.js';
 import { geler } from '../coeur/qualite.js';
 import { baliser as ech } from '../fiches/outils.js';
+import { monterJapon } from '../japon/page.js';
 
 const pas = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
@@ -13,20 +14,22 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
   const fp = $('.fp'), cartes = $$('[data-shot]'), P = passions?.sujets; if (!fp || !P || fiches.length !== 3) return null;
   const f = (n) => $(`[data-fp-${n}]`, fp), sujets = P;
   const ctxs = new Map(), peindre = (n, el, vue) => { if (!ctxs.has(el)) ctxs.set(el, el.getContext('2d')); sujets[n].dessiner(el, ctxs.get(el), passions.temps(), vue); };
-  let avantFocus = null;
+  let avantFocus = null, vitrine = null;
 
   /* ---- la fiche d'une passion : la scène en plein écran, le nom devant, puis la page qui passe par-dessus */
   const defile = f('defile'), lieu = f('scene'), toile = f('fond'), titre = f('titre'), avantP = f('avant'), voile = f('voile'), bas = f('bas'), fermeB = f('close');
   const PLACE = [{ y: 0.265, y2: 0.20 }, { y: 0.235, y2: 0.13 }, { y: 0.275, y2: 0.17 }];      // hauteur du nom : en paysage, en portrait
   function page(n) {
     const e = fiches[n], s = fiches[(n + 1) % 3], p = document.createElement('article'); p.className = 'fp__page';
-    p.innerHTML = `<div class="wrap fp__corps">
+    const corps = e.id === 'japon' ? '' : `<div class="wrap fp__corps">
       <dl class="pv__meta">${e.meta.map(([a, b]) => `<div><dt class="mono">${a}</dt><dd>${ech(b)}</dd></div>`).join('')}</dl>
       <p class="pv__intro">${ech(e.intro)}</p>
       ${e.body.length || e.points.length ? `<div class="pv__cols${e.points.length ? '' : ' pv__cols--une'}"><div class="pv__text">${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}</div><ul class="pv__points">${e.points.map((q) => `<li>${ech(q)}</li>`).join('')}</ul></div>` : ''}
-      ${e.figure.length ? `<figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure>` : ''}</div>
+      ${e.figure.length ? `<figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure>` : ''}</div>`;
+    p.innerHTML = `${corps}
       <button type="button" class="fp__suite" style="--suite: ${['#ff6a4e', '#74d3e6', '#ffb54d'][(n + 1) % 3]}"><span class="mono">Passion suivante</span><b>${ech(s.title)}</b></button>`;
     $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p)));
+    vitrine?.detruire(); vitrine = e.id === 'japon' ? monterJapon(p, e, { racine: defile, fp }) : null;      // cette page a son propre décor
     return p;
   }
   let P1 = null, ouverte = null, t = 0, sens = 0, S = null, apres = false, rejoint = false, pousse = false;
@@ -103,7 +106,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
   }
   const cacher = (c, o) => { $('.shot__img', c).style.visibility = $('.shot__cap', c).style.visibility = o ? 'hidden' : ''; };
   let viser = false;                                       // le clavier va à la fiche dès qu'elle est visible (pas avant : le navigateur refuse)
-  const arriver = () => { t = 1; sens = 0; S.r = depart(1); poser(); viser = true; };
+  const arriver = () => { t = 1; sens = 0; S.r = depart(1); poser(); viser = true; vitrine?.eclairer(); };
   function ouvrir(n, direct) {
     if (ouverte) return; ouverte = { n }; fp.classList.add('ouverte'); fp.setAttribute('aria-hidden', 'false'); lenis.stop(); passions.arret = true; remplir(n); preparer(cartes[n]); if (reduit || direct) { cacher(cartes[n], 1); arriver(); return; }
     t = 0; sens = 1; poser(); cacher(cartes[n], 1);
@@ -130,7 +133,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
     if (!sens) { S.mots.forEach((e) => { e.style.transform = ''; }); titre.style.transform = ''; preparer(cartes[ouverte.n], null, 1); }
     S.t0 = Math.max(t, 0.01); sens = -1;
   }
-  function fini() { viser = false; fp.classList.remove('ouverte'); fp.setAttribute('aria-hidden', 'true'); cacher(cartes[ouverte.n], 0); ouverte = null; sens = 0; P1.style.opacity = ''; pousse = false; passions.arret = false;
+  function fini() { viser = false; fp.classList.remove('ouverte'); fp.setAttribute('aria-hidden', 'true'); cacher(cartes[ouverte.n], 0); ouverte = null; sens = 0; P1.style.opacity = ''; vitrine?.detruire(); vitrine = null; pousse = false; passions.arret = false;
     if (fiches.some((e) => '#' + e.id === location.hash)) history.replaceState(null, '', location.pathname + location.search);
     lenis.start(); if (avantFocus?.isConnected) avantFocus.focus({ preventScroll: true }); }
 
@@ -146,7 +149,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
     if (viser && !sens) { if (!fp.contains(document.activeElement)) defile.focus({ preventScroll: true }); viser = !fp.contains(document.activeElement); }
     if (sens) {
       const fini1 = avancer(dt), ouvre = sens > 0; if (fini1 && ouvre) sens = 0; poser();
-      if (fini1 && ouvre) { avantP.replaceChildren(); defile.focus({ preventScroll: true }); if (apres) { apres = false; fermer(); } }
+      if (fini1 && ouvre) { avantP.replaceChildren(); defile.focus({ preventScroll: true }); vitrine?.eclairer(); if (apres) { apres = false; fermer(); } }
       else if (fini1) { peindre(ouverte.n, $('canvas', cartes[ouverte.n])); fini(); }
     } else if (defile.scrollTop < S.H) poser();                            // la scène vit tant qu'on la voit
   });

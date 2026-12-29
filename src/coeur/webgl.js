@@ -27,6 +27,25 @@ export function creerProgramme(gl, vs, fs, nom) {
   return { programme, u };
 }
 
+// Compile plusieurs programmes d'un coup sans figer la page : on attend que la carte graphique ait fini avant de lui parler.
+// liste : { nom: [vs, fs] } ; rend { nom: { programme, u } } ou null.
+export async function creerProgrammes(gl, liste) {
+  ouverts.add(gl); const ext = gl.getExtension('KHR_parallel_shader_compile'), l = Object.entries(liste).map(([nom, sources]) => {
+    const programme = gl.createProgram(), shaders = sources.map((source, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(programme, s); return s; });
+    gl.bindAttribLocation(programme, 0, 'p'); gl.linkProgram(programme); return { nom, programme, shaders };
+  });
+  const sortie = {};
+  for (const { nom, programme, shaders } of l) {
+    do await new Promise((ok) => setTimeout(ok, 16)); while (ext && !gl.isContextLost() && !gl.getProgramParameter(programme, ext.COMPLETION_STATUS_KHR));
+    if (gl.isContextLost()) return null;
+    if (!gl.getProgramParameter(programme, gl.LINK_STATUS)) { console.error(`[${nom}]`, gl.getProgramInfoLog(programme), ...shaders.map((s) => gl.getShaderInfoLog(s))); return null; }
+    const u = {}; for (let i = 0, n = gl.getProgramParameter(programme, gl.ACTIVE_UNIFORMS); i < n; i++) { const { name } = gl.getActiveUniform(programme, i); u[name.replace('[0]', '')] = gl.getUniformLocation(programme, name); }
+    shaders.forEach((s) => gl.deleteShader(s)); sortie[nom] = { programme, u };
+  }
+  return sortie;
+}
+export const rendreContexte = (gl) => { ouverts.delete(gl); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+
 export function poserTriangle(gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, TRIANGLE, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
