@@ -271,10 +271,75 @@
   right: 14px;
   top: -7px;
 }
+/* choisir une ville : de vraies touches, claires, qui s'enfoncent */
+.jp__villes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 40px) var(--margin) 8px;
+}
+.jp__villes button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: linear-gradient(#fbf5e8, #e9dcc0);
+  color: var(--encre);
+  box-shadow:
+    inset 0 1px #fff,
+    0 4px 0 #a98a5a,
+    0 12px 20px -8px rgb(0 0 0 / 0.7);
+  transition:
+    translate 0.16s,
+    box-shadow 0.16s,
+    filter 0.16s;
+}
+.jp__villes b {
+  font-weight: 600;
+  font-size: 18px;
+}
+.jp__villes span {
+  font-size: 22px;
+  line-height: 1;
+  color: #a62a18;
+  white-space: nowrap;
+}
+.jp__villes button[aria-selected="true"] {
+  translate: 0 3px;
+  background: linear-gradient(#c23420, #ab2a18);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.4),
+    0 1px 0 #6d180c;
+}
+.jp__villes button[aria-selected="true"] span {
+  color: #ffd9c7;
+}
+.jp__villes button:active {
+  translate: 0 3px;
+}
+.jp__villes button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .jp__villes button:not([aria-selected="true"]):hover {
+    translate: 0 -2px;
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px #fff,
+      0 6px 0 #a98a5a,
+      0 16px 24px -8px rgb(0 0 0 / 0.7);
+  }
+}
 .jp__scene {
   position: relative;
-  height: clamp(440px, 84vh, 860px);
-  margin-top: clamp(12px, 2vw, 28px);
+  height: clamp(400px, 74vh, 760px);
   touch-action: pan-y;
 }
 .jp__scene > canvas {
@@ -288,71 +353,6 @@
 }
 .jp--gl .jp__scene > canvas {
   opacity: 1;
-}
-/* les noren : cinq rideaux de tissu, un par ville */
-.jp__noren {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 50%;
-  translate: -50% 0;
-  display: flex;
-  gap: 5px;
-  padding: 8px 16px 0;
-}
-.jp__noren::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 4px;
-  height: 7px;
-  border-radius: 4px;
-  background: linear-gradient(#a9743e, #5a3516);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
-}
-.jp__noren button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  position: relative;
-  width: clamp(60px, 7.4vw, 104px);
-  height: clamp(92px, 16vh, 140px);
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 6px;
-  color: #ece6da;
-  background:
-    linear-gradient(90deg, rgb(255 255 255 / 0.07), transparent 22%, rgb(0 0 0 / 0.16) 50%, transparent 76%, rgb(0 0 0 / 0.2)),
-    #22386b;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 51% 100%, 50% 62%, 49% 100%, 0 100%);
-  transform-origin: 50% 0;
-  transition:
-    background-color 0.35s,
-    transform 0.5s var(--ease-out);
-}
-.jp__noren button span {
-  font-size: clamp(22px, 2.5vw, 34px);
-  line-height: 1;
-  white-space: nowrap;
-}
-.jp__noren button b {
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 1;
-}
-.jp__noren button[aria-selected="true"] {
-  background-color: #b92e1c;
-}
-.jp__noren button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -6px;
-}
-@media (hover: hover) {
-  .jp__noren button:hover {
-    transform: perspective(300px) rotateX(-13deg);
-  }
 }
 .jp__volets button {
   all: unset;
@@ -393,14 +393,14 @@
 /* sans WebGL : le même paravent, à plat */
 .jp--css .jp__volets {
   position: absolute;
-  inset: calc(clamp(92px, 16vh, 140px) + 34px) var(--margin) 40px;
+  inset: 30px var(--margin) 40px;
   display: flex;
   border: 5px solid #2a120d;
   outline: 1px solid var(--or);
 }
 .jp--css .jp__volets button {
   position: relative;
-  flex: var(--plis) 1 0;
+  flex: var(--part) 1 0;
   background-size: cover;
   border-left: 2px solid #2a120d;
   transition: flex-grow 0.6s var(--ease-out);
@@ -410,7 +410,7 @@
 }
 .jp__ville {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   gap: 16px clamp(24px, 4vw, 64px);
   align-items: center;
   padding-top: 8px;
@@ -434,38 +434,6 @@
   font-size: 17px;
   line-height: 1.55;
   color: #cfc8ba;
-}
-.jp__voir {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 22px;
-  border-radius: 99px;
-  background: #ece6da;
-  color: var(--encre);
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 0.25s;
-}
-.jp__voir svg {
-  transition: translate 0.35s var(--ease-out);
-}
-.jp__voir:focus-visible {
-  outline: 2px solid #f0563c;
-  outline-offset: 3px;
-}
-@media (hover: hover) {
-  .jp__voir:hover {
-    background: #fff;
-  }
-  .jp__voir:hover svg {
-    translate: 4px 0;
-  }
 }
 
 /* ---- la langue */
@@ -502,17 +470,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 30px);
-}
-.jp__signe button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: block;
-  width: 100%;
-}
-.jp__signe button:focus-visible {
-  outline: 2px solid var(--vermillon);
-  outline-offset: 6px;
 }
 .jp__signe svg {
   display: block;
@@ -769,14 +726,15 @@
     aspect-ratio: 1;
   }
   .jp__scene {
-    height: clamp(430px, 72vh, 620px);
+    height: clamp(380px, 60vh, 520px);
   }
-  .jp__noren {
-    gap: 4px;
-    padding-inline: 8px;
+  .jp__villes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
-  .jp__noren button {
-    height: 88px;
+  .jp__villes button {
+    justify-content: center;
   }
   .jp__signes {
     grid-template-columns: repeat(2, minmax(0, 1fr));

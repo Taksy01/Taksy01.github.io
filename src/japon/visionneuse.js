@@ -16,7 +16,7 @@ export function creerVisionneuse(fp, photos, scenes) {
   function montrer(i, ev) {
     const p = photos[i], W3 = reduit ? null : scenes(), avant = n; n = i; const r = v.getBoundingClientRect();
     origine = ev?.clientX ? [ev.clientX - r.left, ev.clientY - r.top] : [v.clientWidth / 2, v.clientHeight / 2];
-    nom.textContent = p.titre; det.textContent = `${p.ville}, ${p.date}`; im.classList.remove('la'); placer(reel(p)); im.alt = p.titre;
+    nom.textContent = p.titre; det.textContent = `${p.lieu ?? p.ville}, ${p.date}`; im.classList.remove('la'); placer(reel(p)); im.alt = p.titre;
     const moi = i; const g = new Image(); g.src = `${PHOTOS}${p.nom}.webp`; g.decode().catch(() => {}).then(() => { if (n !== moi) return; im.src = g.src; attente = 1; if (fini) im.classList.add('la'); });
     attente = 0; for (const d of [1, -1]) new Image().src = `${PHOTOS}${photos[(i + d + photos.length) % photos.length].nom}${W3 ? '-m' : ''}.webp`;
     if (!W3) { fini = true; return; }

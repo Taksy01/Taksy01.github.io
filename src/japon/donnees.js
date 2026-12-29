@@ -1,5 +1,5 @@
-// Le voyage : cinq étapes et leurs photos (public/japon/<nom>.webp, et <nom>-m.webp pour le paravent).
-// r : largeur / hauteur de la petite image ; plis : le nombre de panneaux qu'elle occupe ; x : ce qu'on garde au centre quand le panneau est étroit.
+// Le voyage : quatre villes et leurs photos (public/japon/<nom>.webp, et <nom>-m.webp pour le paravent).
+// r : largeur / hauteur de la petite image ; x : ce qu'on garde au centre quand le panneau est étroit.
 export const ETAPES = [
   {
     id: 'tokyo', ville: 'Tokyo', kanji: '東京', dates: '2 au 7 août',
@@ -17,14 +17,10 @@ export const ETAPES = [
     ],
   },
   {
-    id: 'fuji', ville: 'Fuji', kanji: '富士', dates: '8 août',
-    texte: 'Photographié depuis le Shinkansen, à 7 h 18, sur la route de Kyoto.',
-    photos: [{ nom: 'fuji', r: 1.501, plis: 6, x: 0.5, titre: 'Le mont Fuji et ses rizières', date: '8 août, 7 h 18' }],
-  },
-  {
     id: 'kyoto', ville: 'Kyoto', kanji: '京都', dates: '9 au 11 août',
     texte: 'Trois jours entre les temples et les jardins. Kiyomizu-dera le premier après-midi, Fushimi Inari le lendemain matin.',
     photos: [
+      { nom: 'fuji', r: 1.501, x: 0.5, titre: 'Le mont Fuji, depuis le train', lieu: 'Sur la route de Kyoto', date: '8 août, 7 h 18' },
       { nom: 'kiyomizu', r: 1.775, x: 0.72, titre: 'La terrasse de Kiyomizu-dera', date: '9 août, 13 h 19' },
       { nom: 'inari', r: 1.775, x: 0.5, titre: 'Les torii de Fushimi Inari', date: '10 août, 10 h 16' },
       { nom: 'mousse', r: 1.775, x: 0.42, titre: 'Un jardin de mousse', date: '10 août, 14 h 29' },
@@ -37,17 +33,17 @@ export const ETAPES = [
     id: 'osaka', ville: 'Osaka', kanji: '大阪', dates: '14 et 15 août',
     texte: 'Le temple Shitennō-ji en début d’après-midi, puis les rues de Dōtonbori à la nuit tombée.',
     photos: [
-      { nom: 'shitennoji', r: 1.775, plis: 2, x: 0.5, titre: 'Shitennō-ji', date: '14 août, 14 h 15' },
-      { nom: 'dotonbori', r: 0.563, plis: 2, x: 0.5, titre: 'Dōtonbori, le soir', date: '14 août, 21 h 50' },
-      { nom: 'lanternes', r: 1.775, plis: 2, x: 0.55, titre: 'La façade d’un restaurant', date: '15 août, 18 h 46' },
+      { nom: 'shitennoji', r: 1.775, x: 0.5, titre: 'Shitennō-ji', date: '14 août, 14 h 15' },
+      { nom: 'dotonbori', r: 0.563, x: 0.5, titre: 'Dōtonbori, le soir', date: '14 août, 21 h 50' },
+      { nom: 'lanternes', r: 1.775, x: 0.55, titre: 'La façade d’un restaurant', date: '15 août, 18 h 46' },
     ],
   },
   {
     id: 'nara', ville: 'Nara', kanji: '奈良', dates: '15 août',
     texte: 'Les cerfs s’y promènent en liberté, dans le parc et jusque devant les sanctuaires.',
     photos: [
-      { nom: 'cerf', r: 1.775, plis: 3, x: 0.45, titre: 'Un cerf, à l’ombre', date: '15 août, 12 h 12' },
-      { nom: 'faon', r: 1.775, plis: 3, x: 0.6, titre: 'Un jeune cerf devant un torii', date: '15 août, 12 h 34' },
+      { nom: 'cerf', r: 1.775, x: 0.45, titre: 'Un cerf, à l’ombre', date: '15 août, 12 h 12' },
+      { nom: 'faon', r: 1.775, x: 0.6, titre: 'Un jeune cerf devant un torii', date: '15 août, 12 h 34' },
     ],
   },
 ];

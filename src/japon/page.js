@@ -9,8 +9,7 @@ import { KANJIS } from './kanjis.js';
 import { creerVisionneuse } from './visionneuse.js';
 
 const TOUTES = ETAPES.flatMap((e) => e.photos.map((p) => ({ ...p, ville: e.ville }))), rang = (nom) => TOUTES.findIndex((p) => p.nom === nom);
-const FLECHE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
-const ETIQ = { tokyo: ['bas', 'Tokyo'], fuji: ['bas', 'Fuji'], kyoto: ['haut', 'Kyoto'], osaka: ['gauche', 'Osaka'], nara: ['bas', 'Nara'] };
+const ETIQ = { tokyo: ['bas', 'Tokyo'], kyoto: ['haut', 'Kyoto'], osaka: ['gauche', 'Osaka'], nara: ['bas', 'Nara'] };
 
 const route = ETAPES.map((e, i) => { const [x, y] = VILLES[e.id]; if (!i) return `M${x} ${y}`; const [a, b] = VILLES[ETAPES[i - 1].id], c = Math.min(26, Math.hypot(x - a, y - b) * 0.2); return `Q${((a + x) / 2).toFixed(1)} ${((b + y) / 2 - c).toFixed(1)} ${x} ${y}`; }).join('');
 const carte = `<div class="jp__carte" aria-hidden="true"><svg viewBox="0 0 ${TAILLE[0]} ${TAILLE[1]}">
@@ -19,13 +18,13 @@ const carte = `<div class="jp__carte" aria-hidden="true"><svg viewBox="0 0 ${TAI
   <path class="jp__route" d="${route}" pathLength="1"/></svg>
   ${ETAPES.map((e) => `<span class="jp__point" data-place="${ETIQ[e.id][0]}" data-point="${e.id}" style="left:${(VILLES[e.id][0] / TAILLE[0] * 100).toFixed(2)}%;top:${(VILLES[e.id][1] / TAILLE[1] * 100).toFixed(2)}%"><i></i><b>${e.ville}</b></span>`).join('')}</div>`;
 
-const signe = (k, i) => `<li class="jp__signe"><button type="button" data-kanji="${i}" aria-label="${k.sens}. Voir la photo">
+const signe = (k, i) => `<li class="jp__signe" data-kanji="${i}">
   <svg viewBox="0 0 109 109" aria-hidden="true"><defs>
     <mask id="jp-m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><text x="54.5" y="54.5" dominant-baseline="central" text-anchor="middle" fill="#fff" stroke="#fff" stroke-width="1.4">${k.kanji}</text></mask>
     <mask id="jp-t${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109">${k.traits.map(([, d], j) => `<path d="${d}" pathLength="1" style="--j:${j}"/>`).join('')}<rect width="109" height="109" fill="#fff" class="jp__tout"/></mask></defs>
     <text class="jp__fantome" x="54.5" y="54.5" dominant-baseline="central" text-anchor="middle">${k.kanji}</text>
     <g mask="url(#jp-t${i})"><g mask="url(#jp-m${i})"><rect width="109" height="109" fill="#1b1512"/><image data-href="${PHOTOS}${k.photo}-m.webp" x="${-(k.x * 109 * 1.7752 - 54.5).toFixed(1)}" y="0" width="${(109 * 1.7752).toFixed(1)}" height="109" preserveAspectRatio="xMidYMid slice"/></g></g></svg>
-  <span class="jp__sens"><b>${k.sens}</b><span>${[k.kun, k.on].filter(Boolean).join(', ')}</span></span></button></li>`;
+  <span class="jp__sens"><b>${k.sens}</b><span>${[k.kun, k.on].filter(Boolean).join(', ')}</span></span></li>`;
 
 const html = (e) => `
   <section class="jp__papier jp__ouverture"><div class="wrap">
@@ -36,10 +35,10 @@ const html = (e) => `
     <div class="jp__cadre"><div class="jp__estampe"><canvas data-jp-estampe role="img" aria-label="Une estampe du mont Fuji au-dessus de la mer, avec un soleil rouge"></canvas></div><span class="jp__cartouche" lang="ja" aria-hidden="true">日本</span><span class="jp__date" lang="ja" aria-hidden="true">令和八年夏</span><span class="jp__sceau" lang="ja" aria-hidden="true">旅</span></div>
   </div></section>
   <section class="jp__nuit" aria-labelledby="jp-voyage"><i class="jp__vagues" aria-hidden="true"></i>
-    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Cinq étapes, de Tokyo vers l’ouest. Choisissez une ville, ses photos se déplient sur le paravent.</p></div>${carte}</div>
+    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Quatre villes, de Tokyo vers l’ouest. Choisissez une ville, puis une photo pour la voir en grand.</p></div>${carte}</div>
+    <div class="jp__villes" role="tablist" aria-label="Choisir une ville">${ETAPES.map((s, i) => `<button type="button" role="tab" id="jp-o${i}" aria-controls="jp-ville" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-etape="${i}"><b>${s.ville}</b><span lang="ja" aria-hidden="true">${s.kanji}</span></button>`).join('')}</div>
     <div class="jp__scene" data-jp-scene>
       <canvas data-jp-paravent aria-hidden="true"></canvas>
-      <div class="jp__noren" role="tablist" aria-label="Étapes du voyage">${ETAPES.map((s, i) => `<button type="button" role="tab" id="jp-o${i}" aria-controls="jp-ville" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-etape="${i}"><span lang="ja" aria-hidden="true">${s.kanji}</span><b>${s.ville}</b></button>`).join('')}</div>
       <div class="jp__volets" data-jp-volets></div>
     </div>
     <div class="wrap jp__ville" id="jp-ville" role="tabpanel" data-jp-ville></div>
@@ -65,20 +64,19 @@ export function monterJapon(hote, e, { racine, fp }) {
   function choisir(n, direct) {
     voulu = n; onglets.forEach((b, i) => { b.setAttribute('aria-selected', i === n); b.tabIndex = i === n ? 0 : -1; }); $$('[data-point]', boite).forEach((p, i) => p.classList.toggle('ici', i === n)); boite.style.setProperty('--etape', n);
     const s = ETAPES[n]; ville.setAttribute('aria-labelledby', `jp-o${n}`);
-    ville.innerHTML = `<h4>${s.ville}<span>${s.dates}</span></h4><p>${s.texte}</p><button type="button" class="jp__voir">${s.photos.length > 1 ? 'Voir les photos' : 'Voir la photo'}${FLECHE}</button>`;
-    $('.jp__voir', ville).addEventListener('click', (ev) => visio.ouvrir(rang(s.photos[0].nom), ev));
+    ville.innerHTML = `<h4>${s.ville}<span>${s.dates}</span></h4><p>${s.texte}</p>`;
     if (direct || !W3 || reduit) { deplier(n); ouv = 1; cible = 1; sale = true; } else if (n !== etape) cible = 0; else cible = 1;
   }
   function deplier(n) {
     etape = n; actif = matchMedia('(hover: none)').matches && ETAPES[n].photos.length > 1 ? 0 : -1; larg = [];
     volets.replaceChildren(...ETAPES[n].photos.map((p, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${p.titre}. Agrandir`); b.style.setProperty('--plis', p.plis || 1); b.innerHTML = `<span>${p.titre}</span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${p.titre}. Agrandir`); b.style.setProperty('--part', p.r); b.innerHTML = `<span>${p.titre}</span>`;
       if (!W3) { b.style.backgroundImage = `url(${PHOTOS}${p.nom}-m.webp)`; b.style.backgroundPosition = `${p.x * 100}% 50%`; }
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) viser(i); }); return b;
     })); boutons = $$('button', volets); boutons.forEach((b, i) => b.classList.toggle('ici', i === actif));
   }
   const viser = (i) => { if (i === actif) return; actif = i; sale = true; boutons.forEach((b, k) => b.classList.toggle('ici', k === i)); };
-  onglets.forEach((b, i) => { b.addEventListener('click', () => choisir(i)); b.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return; ev.preventDefault(); const n = (i + d + 5) % 5; choisir(n); onglets[n].focus(); }); });
+  onglets.forEach((b, i) => { b.addEventListener('click', () => choisir(i)); b.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return; ev.preventDefault(); const n = (i + d + ETAPES.length) % ETAPES.length; choisir(n); onglets[n].focus(); }); });
   // à la souris, survoler déplie et cliquer agrandit ; au doigt, glisser déplie, toucher la photo dépliée l'agrandit
   let doigt = null;
   const sous = (ev) => { const x = ev.clientX; return boutons.findIndex((b) => { const r = b.getBoundingClientRect(); return x >= r.left && x < r.right; }); };
@@ -87,9 +85,9 @@ export function monterJapon(hote, e, { racine, fp }) {
   volets.addEventListener('pointerdown', (ev) => { doigt = { x: ev.clientX, avant: actif, glisse: false, type: ev.pointerType }; });
   volets.addEventListener('click', (ev) => { const i = boutons.indexOf(ev.target.closest('button')); if (i < 0) return; const d = doigt; doigt = null; if (d?.glisse) return; if (d && d.type !== 'mouse' && d.avant !== i) { viser(i); return; } visio.ouvrir(rang(ETAPES[etape].photos[i].nom), ev); });
 
-  /* ---- la langue : le signe se trace quand il arrive, et se retrace au survol */
+  /* ---- la langue : le signe se trace une fois, quand il arrive */
   const signes = $$('[data-kanji]', boite), tracer = (b) => { if (reduit) return; b.classList.remove('trace'); void b.offsetWidth; b.classList.add('trace'); };
-  signes.forEach((b, i) => { b.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && b.classList.contains('pose')) { b.classList.remove('pose'); tracer(b); } }); b.addEventListener('animationend', (ev) => { if (ev.animationName === 'jp-tout') b.classList.add('pose'); }); b.addEventListener('click', (ev) => visio.ouvrir(rang(KANJIS[i].photo), ev)); });
+  signes.forEach((b) => b.addEventListener('animationend', (ev) => { if (ev.animationName === 'jp-tout') b.classList.add('pose'); }));
   const fin = $('.jp__fin img', boite);
 
   /* ---- ce qu'on voit, ce qu'on charge */
@@ -101,23 +99,22 @@ export function monterJapon(hote, e, { racine, fp }) {
   const finesse = (w, h, max) => Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(max / (w * h)));
   function toile(c, max) { const w = c.clientWidth, h = c.clientHeight, k = finesse(w, h, max), a = Math.round(w * k), b = Math.round(h * k); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } return [a, b, k, w, h]; }
   function dessinerParavent(dt) {
-    const [w, h, , W, H] = toile(cPar, 2.1e6), s = ETAPES[etape], ph = H * 0.56, sol = H * 0.815, tot = Math.min(W * (W < 700 ? 0.95 : 0.92), ph * (s.id === 'fuji' ? 2.25 : 1.05 * s.photos.reduce((a, p) => a + p.r, 0)));
-    const plis = s.photos.map((p) => p.plis || 1), somme = plis.reduce((a, b) => a + b, 0), v = reduit ? 1 : 1 - Math.exp(-dt * 7.5);
-    const seul = actif >= 0 ? Math.max(Math.min(ph * s.photos[actif].r, tot * (W < 700 ? 0.64 : 0.6)), tot * plis[actif] / somme) : 0, reste = somme - (actif >= 0 ? plis[actif] : 0);
-    plis.forEach((n, i) => { const c = actif < 0 ? tot * n / somme : i === actif ? (reste ? seul : tot) : (tot - seul) * n / reste; larg[i] = larg[i] === undefined ? c : mix(larg[i], c, v); });
-    const o = ouv * ouv * (3 - 2 * ouv), serre = mix(0.14, 1, o), prof = ph * mix(0.42, 0.15, o), D = ph * 3.4, yh = sol - ph * 0.5, somL = larg.reduce((a, b) => a + b, 0) * serre, gr = [], pts = [], ref = []; let x = -somL / 2, j = 0;
+    const [w, h, , W, H] = toile(cPar, 2.1e6), s = ETAPES[etape], ph = H * 0.66, sol = H * 0.79, n = s.photos.length, tot = Math.min(W * (W < 700 ? 0.95 : 0.92), ph * 1.05 * s.photos.reduce((a, p) => a + p.r, 0)), v = reduit ? 1 : 1 - Math.exp(-dt * 7.5);
+    // une photo par panneau, large selon son format ; celle qu'on vise prend la place des autres
+    const moy = s.photos.reduce((a, p) => a + p.r, 0) / n, parts = s.photos.map((p) => Math.max(p.r, moy * 0.62)), somme = parts.reduce((a, b) => a + b, 0), reste = somme - (actif >= 0 ? parts[actif] : 0);
+    const seul = actif >= 0 ? Math.max(Math.min(ph * s.photos[actif].r, tot * (W < 700 ? 0.64 : 0.6)), tot * parts[actif] / somme) : 0;
+    parts.forEach((q, i) => { const c = actif < 0 ? tot * q / somme : i === actif ? seul : (tot - seul) * q / reste; larg[i] = larg[i] === undefined ? c : mix(larg[i], c, v); });
+    const o = ouv * ouv * (3 - 2 * ouv), serre = mix(0.14, 1, o), prof = ph * mix(0.42, mix(0.15, 0.27, borne((9 - n) / 7)), o), D = ph * 3.4, yh = sol - ph * 0.5, somL = larg.reduce((a, b) => a + b, 0) * serre, gr = [], pts = [], ref = []; let x = -somL / 2;
     const pt = (X, u, z, iu, iv, a, r, miroir, hautBas) => { const e = D / (D + z), base = yh + (sol - yh) * e, y = hautBas ? base : miroir ? base + ph * e : base - ph * e; return [(W / 2 + X * e) / W * 2 - 1, 1 - y / H * 2, 0, 1 / e, u, hautBas ? 1 : 0, iu, iv, a, r]; };
     s.photos.forEach((p, i) => {
       const lw = larg[i] * serre, asp = lw / ph, k = Math.min(1, asp / p.r), kv = Math.min(1, p.r / asp), u0 = borne(p.x - k / 2, 0, 1 - k), v0 = (1 - kv) * 0.45, de = pts.length;
-      for (let n = 0; n < plis[i]; n++, j++) {
-        const l = lw / plis[i], z0 = (j % 2) * prof, z1 = ((j + 1) % 2) * prof, a = Math.atan2(z1 - z0, l), r = Math.hypot(l, prof) / ph, ua = u0 + k * n / plis[i], ub = u0 + k * (n + 1) / plis[i], xa = x + l * n, xb = xa + l;
-        for (const m of [0, 1]) { const A = pt(xa, 0, z0, ua, v0, a, r, m, 0), B = pt(xb, 1, z1, ub, v0, a, r, m, 0), C = pt(xa, 0, z0, ua, v0 + kv, a, r, m, 1), E = pt(xb, 1, z1, ub, v0 + kv, a, r, m, 1); (m ? ref : pts).push(A, C, B, B, C, E); }
-      }
+      const z0 = (i % 2) * prof, z1 = ((i + 1) % 2) * prof, a = Math.atan2(z1 - z0, lw), r = Math.hypot(lw, prof) / ph;
+      for (const m of [0, 1]) { const A = pt(x, 0, z0, u0, v0, a, r, m, 0), B = pt(x + lw, 1, z1, u0 + k, v0, a, r, m, 0), C = pt(x, 0, z0, u0, v0 + kv, a, r, m, 1), E = pt(x + lw, 1, z1, u0 + k, v0 + kv, a, r, m, 1); (m ? ref : pts).push(A, C, B, B, C, E); }
       gr.push({ de, n: pts.length - de, photo: W3.photo(`${p.nom}-m`), vif: mix(0.12, actif >= 0 && actif !== i ? 0.74 : 1, o) });
       const b = boutons[i], g = W / 2 + x; Object.assign(b.style, { left: `${g.toFixed(1)}px`, width: `${lw.toFixed(1)}px`, top: `${(sol - ph).toFixed(1)}px`, height: `${ph.toFixed(1)}px` }); x += lw;
     });
     lampe = lampe.map((a, i) => mix(a, but[i], reduit ? 1 : 1 - Math.exp(-dt * 4)));
-    W3.paravent(ctx.get(cPar), w, h, { lune: [w * (W < 700 ? 0.5 : 0.74), h * 0.42], sol: h * 0.80, ech: h, lampe, sommets: new Float32Array([...pts, ...ref].flat()), total: pts.length, groupes: gr });
+    W3.paravent(ctx.get(cPar), w, h, { lune: [w * (W < 700 ? 0.5 : 0.74), h * 0.42], sol: h * 0.775, ech: h, lampe, sommets: new Float32Array([...pts, ...ref].flat()), total: pts.length, groupes: gr });
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;

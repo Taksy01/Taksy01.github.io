@@ -306,7 +306,7 @@ const TEXTES = [
     pitch: 'Deux semaines sur place, et une langue que j’apprends seul.',
     meta: [
       ['Voyage', 'Août 2026, deux semaines'],
-      ['Étapes', 'Tokyo, Fuji, Kyoto, Osaka, Nara'],
+      ['Étapes', 'Tokyo, Kyoto, Osaka, Nara'],
       ['Langue', 'En apprentissage, seul'],
       ['Kanjis', 'Plus de 800'],
     ],
