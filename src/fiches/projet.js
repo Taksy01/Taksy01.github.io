@@ -1052,28 +1052,27 @@ export function creerFiches({ images, fichePassion }) {
       fermerTitre(n);
     }
   };
+  // les lignes d'un titre : où commence le texte de chacune, et sa hauteur
+  const lignesDe = (elements) => elements.map((el) => {
+    const [m] = motsDe(el);
+    return { el, left: m.left, top: m.top, height: m.height };
+  });
   // d'un projet au suivant : le titre du bas de page glisse jusqu'à sa place en haut, l'ancienne fiche s'en va,
-  // et l'image de la nouvelle monte derrière lui. Un seul mouvement, sans écran noir
+  // et l'image de la nouvelle monte derrière lui. C'est le vrai titre du haut qui part d'en bas : rien n'est échangé
+  // à l'arrivée, et la barre de défilement reste en place, donc aucun texte ne saute
   const passerA = (n) => {
     const lien = champ('next-title');
-    const encre = getComputedStyle(lien);
-    const calque = document.createElement('div');
-    calque.className = 'pv__passage';
-    calque.setAttribute('aria-hidden', 'true');
-    const mots = motsDe(lien).map((de) => {
-      const el = document.createElement('span');
-      el.textContent = de.texte;
-      el.style.cssText = `left:${de.left}px;top:${de.top}px;line-height:${de.height}px;font-family:${encre.fontFamily};font-size:${encre.fontSize};font-weight:${encre.fontWeight};font-stretch:${encre.fontStretch};letter-spacing:${encre.letterSpacing};color:${encre.color}`;
-      calque.append(el);
-      return { el, de };
-    });
+    const depart = lignesDe([...lien.children]);
+    const clarte = parseFloat(getComputedStyle(lien).color.match(/[\d.]+\)$/)?.[0]);
     // l'ancienne fiche, telle qu'on la voit, pour qu'elle parte pendant que la nouvelle arrive
     lien.style.visibility = 'hidden';
     const ancienne = defile.cloneNode(true);
     lien.style.visibility = '';
     const hauteur = defile.scrollTop;
+    largeur = defile.clientWidth;
     $$('[id]', ancienne).forEach((e) => e.removeAttribute('id'));
     ancienne.classList.add('pv__ancienne');
+    ancienne.style.width = `${largeur}px`;
     ancienne.inert = true;
 
     if (mode === 'folder') {
@@ -1088,47 +1087,57 @@ export function creerFiches({ images, fichePassion }) {
     if (m.it) {
       m.it.reveal = 1;
     }
-    racine.append(ancienne, calque);
+    // après la nouvelle dans la page (champ() doit trouver la nouvelle), mais dessous à l'écran
+    defile.after(ancienne);
+    defile.style.zIndex = 1;
     ancienne.scrollTop = hauteur;
 
     const titre = champ('title');
-    titre.style.visibility = 'hidden';
     gsap.set($$('.ch', titre), { opacity: 1, yPercent: 0 });
-    const places = motsDe(titre);
+    const tete = titre.parentElement;
+    const masques = $$('.line-mask', titre);
+    const lignes = lignesDe(masques.map((l) => l.firstElementChild));
     const depuis = Math.max(120, innerHeight - media.getBoundingClientRect().top);
     const vedette = $('.pv__vedette .pv__image', defile);
     const D = 1.1, E = 'power4.inOut';
-    defile.style.overflow = 'hidden';
+    gsap.set(tete, { position: 'relative', zIndex: 2 });
+    gsap.set(masques, { overflow: 'visible' });
     partirEnDouceur();
     const t = gsap.timeline({
       onComplete: () => {
         ancienne.remove();
-        calque.remove();
-        defile.style.overflow = '';
+        defile.style.zIndex = '';
+        gsap.set(tete, { clearProps: 'position,zIndex' });
+        gsap.set(masques, { clearProps: 'overflow' });
         gsap.set([media, vedette].filter(Boolean), { clearProps: 'transform,transformOrigin,clipPath,borderRadius,overflow' });
         occupe = false;
       },
     });
     t.to(ancienne, { y: -0.16 * innerHeight, duration: 0.75, ease: 'power3.inOut' }, 0)
-      .to(ancienne, { opacity: 0, duration: 0.45, ease: 'power1.inOut' }, 0.05)
-      .to(mots.map((m) => m.el), { color: '#f4f6f8', duration: 0.3 }, 0);
-    mots.forEach(({ el, de }, k) => {
-      const a = places[k];
-      if (!a) {
-        t.to(el, { opacity: 0, duration: 0.3 }, 0);
+      .to(ancienne, { opacity: 0, duration: 0.45, ease: 'power1.inOut' }, 0.05);
+    lignes.forEach(({ el, left, top, height }, k) => {
+      const d = depart[k];
+      if (!d) {
+        t.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.4 }, D - 0.4);
         return;
       }
-      const arrivee = { x: a.left - de.left, y: a.top - de.top, scaleX: (a.right - a.left) / (de.right - de.left), scaleY: a.height / de.height };
-      t.to(el, { ...arrivee, duration: D, ease: E }, 0);
+      const scale = d.height / height;
+      const boite = el.getBoundingClientRect();
+      // l'échelle part du coin du bloc, pas du texte : on compte le retrait qui les sépare
+      const x = d.left - boite.left - (left - boite.left) * scale;
+      const y = d.top - boite.top - (top - boite.top) * scale;
+      t.fromTo(el, { x, y, scale, transformOrigin: '0 0' }, { x: 0, y: 0, scale: 1, duration: D, ease: E }, 0);
+      if (clarte < 1) {
+        t.fromTo(el, { opacity: clarte }, { opacity: 1, duration: 0.3, ease: 'none' }, 0);
+      }
     });
-    t.fromTo(media, { opacity: 1, clipPath: 'none', y: depuis, scale: 0.95, transformOrigin: '50% 0%', borderRadius: '32px 32px 0px 0px', overflow: 'hidden' }, { y: 0, scale: 1, borderRadius: '0px 0px 0px 0px', duration: D + 0.1, ease: E }, 0.06);
+    t.fromTo(media, { opacity: 1, clipPath: 'none', y: depuis, scale: 0.95, transformOrigin: '50% 0%', borderRadius: '32px 32px 0px 0px', overflow: 'hidden' }, { y: 0, scale: 1, borderRadius: '0px 0px 0px 0px', duration: D, ease: E }, 0.06);
     if (vedette) {
-      t.fromTo(vedette, { y: 90, scale: 0.94 }, { y: 0, scale: 1, duration: 1.15, ease: 'expo.out' }, 0.55);
+      t.fromTo(vedette, { y: 70, scale: 0.95 }, { y: 0, scale: 1, duration: 0.85, ease: 'power3.out' }, 0.5);
     }
-    t.fromTo($$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', defile), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, 0.75)
-      .fromTo($$('.pv__body > *, .pv__next', defile), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 }, 0.9)
-      .add(() => { titre.style.visibility = ''; }, D)
-      .to(calque, { opacity: 0, duration: 0.2, ease: 'none' }, D);
+    // les textes ne glissent pas : ils apparaissent à leur place
+    t.fromTo($$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', defile), { y: 0, opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.out', stagger: 0.04 }, 0.72)
+      .fromTo($$('.pv__body > *, .pv__next', defile), { y: 0, opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.out' }, 0.8);
   };
   // le projet suivant se prépare dès qu'on voit son titre
   new IntersectionObserver(([v]) => {

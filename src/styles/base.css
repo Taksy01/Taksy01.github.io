@@ -3398,11 +3398,9 @@ body.warm .pfx__bar {
   font-kerning: none; /* comme le titre en haut de la fiche, dont les lettres sont séparées */
   font-family: var(--f-display);
   text-transform: uppercase;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em; /* le même qu'en haut : c'est ce titre-là qui y monte */
   color: #f4f6f833;
-  transition:
-    color 0.5s var(--ease-hover),
-    letter-spacing 0.7s var(--ease-out);
+  transition: color 0.5s var(--ease-hover);
   font-size: clamp(40px, 7vw, 120px);
   font-weight: 900;
   font-stretch: 125%;
@@ -3414,7 +3412,6 @@ body.warm .pfx__bar {
 }
 .pv__next:hover b {
   color: #f4f6f8;
-  letter-spacing: -0.015em;
 }
 .pv__next-led {
   display: none;
