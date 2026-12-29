@@ -31,7 +31,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   const cv = cx.querySelector('.cx__marbre'), R = REGLAGES;
   const lignes = [...cx.querySelectorAll('.cx__ligne')].map((el) => ({
     el, n: el.querySelector('.cx__n'), nom: el.querySelector('.cx__nom'), plus: el.querySelector('.cx__plus'),
-    tech: [...el.querySelectorAll('.cx__sk > li')].map((li) => ({ li, im: li.querySelector('img') })),
+    tech: [...el.querySelectorAll('.cx__sk > li')].map((li) => { const im = li.querySelector('img'); return { li, im, g: parseFloat(im?.style.getPropertyValue('--g')) || 1 }; }),
   }));
   const N = lignes.length, fin = document.createElement('i');
   fin.className = 'cx__fin'; liste.append(fin);
@@ -124,11 +124,18 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
     // un peu plus petites s'il le faut pour tenir à cinq de front
     const t0 = mob ? 38 : borne(o * 0.145, 46, 74);
     if (!tailler(t0) && !mob) { let x = t0, ok = false; while (!ok && (x *= 0.95) >= 44) ok = tailler(x); if (!ok) tailler(t0); }
-    const tf = mob ? Math.min(24, f * 0.46) : Math.min(34, f * 0.42), s0 = tf / t, ecart = mob ? 5 : 20;
+    // et dans tous les cas, deux de front sans se toucher
+    for (let k = 0; k < 14 && Math.max(...lignes.flatMap((l) => l.tech.map((q) => q.L))) + 12 > (L - marge) / 2; k++) tailler(t * 0.97);
+    const tf0 = mob ? Math.min(24, f * 0.46) : Math.min(34, f * 0.42); let tf = tf0, s0 = tf / t; const ecart = mob ? 5 : 20;
     const largeur = (l, noms) => l.tech.reduce((a, k) => a + (noms ? k.N * s0 : tf), 0) + ecart * (l.tech.length - 1);
     let fs0 = f * 0.47, noms = !mob;
     const tient = (taille) => lignes.every((l, i) => marge + em[i] * taille + 36 + largeur(l, true) + pp <= L);
-    if (noms && !tient(fs0)) { fs0 = f * 0.38; noms = tient(fs0); if (!noms) fs0 = f * 0.47; }
+    // titres un peu plus petits, puis logos un peu plus petits : les noms ne disparaissent qu'en dernier
+    if (noms && !tient(fs0)) {
+      fs0 = f * 0.38;
+      while (!tient(fs0) && tf > Math.max(26, tf0 * 0.76)) { tf -= 1; s0 = tf / t; }
+      noms = tient(fs0); if (!noms) { fs0 = f * 0.47; tf = tf0; s0 = tf / t; }
+    }
     if (!noms) lignes.forEach((l, i) => { fs0 = Math.min(fs0, (L - marge - 12 - pp - largeur(l, false)) / em[i]); });
     const fs1 = Math.min(mob ? 46 : o * 0.24, (mob ? L - 40 : 0.86 * (L - marge)) / emMax, 128);
     const pasY = t + (mob ? 16 : 22), dispo = L - marge;
@@ -217,7 +224,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
         const [a, b, c] = k.t, t = G.t;
         m2.setTransform(q * c, 0, 0, q * c, q * (G.x0 + a), q * (b + ((k.H - t) / 2) * c));
         m2.globalAlpha = 0.3 * e; m2.fillStyle = '#fff'; m2.beginPath(); m2.roundRect ? m2.roundRect(0, 0, t, t, t * 0.27) : m2.rect(0, 0, t, t); m2.fill();
-        if (k.im?.complete && k.im.naturalWidth) { m2.globalAlpha = e; m2.drawImage(k.im, t * 0.16, t * 0.16, t * 0.68, t * 0.68); }
+        if (k.im?.complete && k.im.naturalWidth) { m2.globalAlpha = e; const c0 = t * 0.565 * k.g, r = Math.min(c0 / k.im.naturalWidth, c0 / k.im.naturalHeight), a0 = k.im.naturalWidth * r, b0 = k.im.naturalHeight * r; m2.drawImage(k.im, (t - a0) / 2, (t - b0) / 2, a0, b0); }
       }
     });
     m.masque(mc);

@@ -151,9 +151,10 @@
     0 0.05em 0.1em #1c243033,
     0 0.35em 0.7em -0.3em #05060880;
 }
+/* --g corrige la taille à l'œil : un carré plein paraît plus gros qu'un hexagone ou qu'un dessin fin */
 .cx__touche img {
-  width: 1.3em;
-  height: 1.3em;
+  width: calc(1.3em * var(--g, 1));
+  height: calc(1.3em * var(--g, 1));
   object-fit: contain;
 }
 .cx__touche img[src$="oracle.svg"] {
