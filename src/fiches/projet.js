@@ -239,17 +239,15 @@ export function creerFiches({ images, fichePassion }) {
       return null;
     }
   };
-  const plongerTitre = (e, t, { fromCovered = false } = {}) => {
+  const plongerTitre = (e, t) => {
     const r = zoom.etat;
     const i = { v: 0 };
     e.add(() => {
-      Object.assign(r, { z: 1, reveal: +!!fromCovered, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 });
+      Object.assign(r, { z: 1, reveal: 0, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 });
       i.v = 0;
     }, t);
-    if (!fromCovered) {
-      e.to(r, { reveal: 1, duration: 0.55, ease: 'power2.inOut' }, t);
-    }
-    const a = t + (fromCovered ? 0 : 0.3);
+    e.to(r, { reveal: 1, duration: 0.55, ease: 'power2.inOut' }, t);
+    const a = t + 0.3;
     e.add(() => fond.style.setProperty('--p', '1'), a + 0.3)
       .to(r, { title: 1, duration: 0.5, ease: 'steps(14)' }, a)
       .to(i, { v: 1, duration: 1.45, ease: 'power3.inOut', onUpdate: () => (r.z = Math.exp(Math.log(r.zMax) * i.v)) }, a + 0.6)
@@ -989,105 +987,127 @@ export function creerFiches({ images, fichePassion }) {
       fermerTitre(n);
     }
   };
-  const glyphes = (e) => {
-    const t = [];
-    const n = document.createRange();
-    const r = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    for (let e = r.nextNode(); e; e = r.nextNode()) {
-      [...e.textContent].reduce((r, i) => {
-        if (i.trim()) {
-          n.setStart(e, r);
-          n.setEnd(e, r + i.length);
-          t.push({ c: i, r: n.getBoundingClientRect() });
+  // les mots d'un titre et leur place à l'écran (un titre peut tenir sur plusieurs lignes)
+  const motsDe = (e) => {
+    const mots = [];
+    const plage = document.createRange();
+    const textes = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    let dernier = null;
+    for (let t = textes.nextNode(); t; t = textes.nextNode()) {
+      for (let k = 0; k < t.length; k++) {
+        const c = t.data[k];
+        if (!c.trim()) {
+          dernier = null;
+          continue;
         }
-        return r + i.length;
-      }, 0);
+        plage.setStart(t, k);
+        plage.setEnd(t, k + 1);
+        const p = plage.getBoundingClientRect();
+        if (!dernier || Math.abs(p.top - dernier.top) > p.height / 2) {
+          dernier = { texte: '', left: p.left, top: p.top, right: p.right, height: p.height };
+          mots.push(dernier);
+        }
+        dernier.texte += c;
+        dernier.right = p.right;
+      }
     }
-    return t;
+    return mots;
   };
-  const volerTitre = (t) => {
-    const n = champ('next-title');
-    const r = getComputedStyle(n);
-    const i = document.createElement('div');
-    i.setAttribute('aria-hidden', 'true');
-    i.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1';
-    const a = glyphes(n).map(({ c, r: r_ }) => {
-      const n = document.createElement('span');
-      n.textContent = c;
-      n.style.cssText = `position:absolute;white-space:pre;transform-origin:0 0;will-change:transform;left:${r_.left}px;top:${r_.top}px;line-height:${r_.height}px;font-family:${r.fontFamily};font-size:${r.fontSize};font-weight:${r.fontWeight};font-stretch:${r.fontStretch};text-transform:${r.textTransform};color:${r.color}`;
-      i.appendChild(n);
-      return { s: n, r: r_ };
+  // d'un projet au suivant : le titre du bas de page glisse jusqu'à sa place en haut, l'ancienne fiche s'en va,
+  // et l'image de la nouvelle monte derrière lui. Un seul mouvement, sans écran noir
+  const passerA = (n) => {
+    const lien = champ('next-title');
+    const encre = getComputedStyle(lien);
+    const calque = document.createElement('div');
+    calque.className = 'pv__passage';
+    calque.setAttribute('aria-hidden', 'true');
+    const mots = motsDe(lien).map((de) => {
+      const el = document.createElement('span');
+      el.textContent = de.texte;
+      el.style.cssText = `left:${de.left}px;top:${de.top}px;line-height:${de.height}px;font-family:${encre.fontFamily};font-size:${encre.fontSize};font-weight:${encre.fontWeight};font-stretch:${encre.fontStretch};letter-spacing:${encre.letterSpacing};color:${encre.color}`;
+      calque.append(el);
+      return { el, de };
     });
-    racine.appendChild(i);
-    n.style.visibility = 'hidden';
-    const s = gsap.timeline();
-    s.to(defile, { opacity: 0, duration: 0.35, ease: 'power2.out' }, 0)
-      .to(
-        a.map((e) => e.s),
-        { color: '#f4f6f8', duration: 0.35 },
-        0,
-      )
-      .add(() => {
-        fiche = t;
-        champ('title').style.visibility = 'hidden';
-        remplir(t);
-        montrerMedia(t);
-        cacherTout();
-        n.style.visibility = '';
-        defile.style.opacity = '';
-        surSource[t.group]?.swap?.(t);
-        const r = medias[t.id];
-        if (r.it) {
-          r.it.reveal = 1;
-        }
-        const s = champ('title');
-        const u = glyphes(s);
-        const d = $$('.ch', s);
-        const p = gsap.timeline();
-        const m = Math.min(0.022, 0.3 / a.length);
-        a.forEach(({ s, r: r_ }, n) => {
-          const r = u[n]?.r;
-          if (!r) {
-            p.to(s, { opacity: 0, duration: 0.3 }, 0);
-            return;
-          }
-          p.to(s, { x: r.left - r_.left, duration: 1, ease: 'expo.inOut' }, n * m).to(
-            s,
-            { y: r.top - r_.top, scale: r.height / r_.height, duration: 1, ease: 'power4.inOut' },
-            n * m,
-          );
-        });
-        const g = 1 + m * a.length;
-        gsap.set(d, { opacity: 1 });
-        p.add(() => {
-          s.style.visibility = '';
-        }, g)
-          .to(i, { opacity: 0, duration: 0.2 }, g)
-          .add(() => i.remove(), g + 0.2)
-          .fromTo(
-            media,
-            { opacity: 1, clipPath: 'inset(100% 0% 0% 0% round 0px)' },
-            { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.1, ease: 'expo.inOut' },
-            0.35,
-          )
-          .fromTo(
-            $$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', racine),
-            { y: 24, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 },
-            0.8,
-          )
-          .add(() => brouiller(champ('n'), { duration: 0.6 }), 0.8)
-          .fromTo(
-            $$('.pv__body > *, .pv__next', racine),
-            { y: 40, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 },
-            1,
-          )
-          .add(() => {
-            occupe = false;
-          }, g + 0.2);
-      }, 0.36);
+    // l'ancienne fiche, telle qu'on la voit, pour qu'elle parte pendant que la nouvelle arrive
+    lien.style.visibility = 'hidden';
+    const ancienne = defile.cloneNode(true);
+    lien.style.visibility = '';
+    const hauteur = defile.scrollTop;
+    $$('[id]', ancienne).forEach((e) => e.removeAttribute('id'));
+    ancienne.classList.add('pv__ancienne');
+    ancienne.inert = true;
+
+    if (mode === 'folder') {
+      changerDossier(n);
+    }
+    fiche = n;
+    remplir(n);
+    montrerMedia(n);
+    cacherTout();
+    surSource[n.group]?.swap?.(n);
+    const m = medias[n.id];
+    if (m.it) {
+      m.it.reveal = 1;
+    }
+    racine.append(ancienne, calque);
+    ancienne.scrollTop = hauteur;
+
+    const titre = champ('title');
+    titre.style.visibility = 'hidden';
+    gsap.set($$('.ch', titre), { opacity: 1, yPercent: 0 });
+    const places = motsDe(titre);
+    const depuis = Math.max(120, innerHeight - media.getBoundingClientRect().top);
+    const vedette = $('.pv__vedette .pv__image', defile);
+    const D = 1.1, E = 'power4.inOut', fin = 1.25;
+    defile.style.overflow = 'hidden';
+    partirEnDouceur();
+    const t = gsap.timeline({
+      onComplete: () => {
+        ancienne.remove();
+        calque.remove();
+        defile.style.overflow = '';
+        gsap.set([media, vedette].filter(Boolean), { clearProps: 'transform,clipPath,willChange' });
+        occupe = false;
+      },
+    });
+    t.to(ancienne, { y: -0.16 * innerHeight, duration: 0.75, ease: 'power3.inOut' }, 0)
+      .to(ancienne, { opacity: 0, duration: 0.45, ease: 'power1.inOut' }, 0.05)
+      .to(mots.map((m) => m.el), { color: '#f4f6f8', duration: 0.3 }, 0);
+    mots.forEach(({ el, de }, k) => {
+      const a = places[k];
+      if (!a) {
+        t.to(el, { opacity: 0, duration: 0.3 }, 0);
+        return;
+      }
+      const arrivee = { x: a.left - de.left, y: a.top - de.top, scaleX: (a.right - a.left) / (de.right - de.left), scaleY: a.height / de.height };
+      // un mot qui change de ligne ne croise pas ses voisins : il s'efface, puis remonte à sa place
+      if (Math.round((a.top - places[0].top) / a.height) !== Math.round((de.top - mots[0].de.top) / de.height)) {
+        t.to(el, { opacity: 0, duration: 0.28, ease: 'power1.in' }, 0)
+          .set(el, { ...arrivee, y: arrivee.y + 0.35 * a.height }, 0.5)
+          .to(el, { y: arrivee.y, opacity: 1, duration: fin - 0.78, ease: 'power2.out' }, 0.78);
+      } else {
+        t.to(el, { ...arrivee, duration: D, ease: E }, 0);
+      }
+    });
+    t.fromTo(media, { opacity: 1, y: depuis, clipPath: 'inset(0% 2.5% 0% 2.5% round 32px)' }, { y: 0, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: D + 0.1, ease: E }, 0.06);
+    if (vedette) {
+      t.fromTo(vedette, { y: 90, scale: 0.94 }, { y: 0, scale: 1, duration: 1.15, ease: 'expo.out' }, 0.55);
+    }
+    t.fromTo($$('.pv__kicker, .pv__pitch, .pv__meta > div, .pv__langages', defile), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, 0.75)
+      .fromTo($$('.pv__body > *, .pv__next', defile), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.05 }, 0.9)
+      .add(() => { titre.style.visibility = ''; }, fin)
+      .to(calque, { opacity: 0, duration: 0.2, ease: 'none' }, fin);
   };
+  // le projet suivant se prépare dès qu'on voit son titre
+  new IntersectionObserver(([v]) => {
+    const n = v.isIntersecting && fiche && !occupe && FICHES.find((e) => e.id === champ('next').dataset.next);
+    if (n) {
+      creerMedia(n);
+      if (n.vues) {
+        new Image().src = `${CAPTURES}${n.id}-1.webp`;
+      }
+    }
+  }, { root: defile }).observe(champ('next'));
   const bloquer = (e) => {
     if (occupe && fiche) {
       if (!imgTl) {
@@ -1102,36 +1122,20 @@ export function creerFiches({ images, fichePassion }) {
     }
     occupe = true;
     history.replaceState({ pv: t }, '', `#${t}`);
-    if (mode === 'pixels' || mode === 'image') {
-      volerTitre(n);
-      if (mode === 'image') {
-        origine = null;
-        imgPrend(n);
-      }
+    if (reduit) {
+      fiche = n;
+      remplir(n);
+      montrerMedia(n);
+      toutMontrer();
+      surSource[n.group]?.swap?.(n);
+      gsap.fromTo(defile, { opacity: 0 }, { opacity: 1, duration: 0.3, clearProps: 'opacity', onComplete: () => { occupe = false; } });
       return;
     }
-    const r = gsap.timeline({
-      onComplete: () => {
-        fiche = n;
-        if (mode === 'folder') {
-          changerDossier(n);
-        }
-        remplir(n);
-        montrerMedia(n);
-        cacherTout();
-        zoom.preparerTitre(n, etiquette(n));
-        montrerZoom(true);
-        const t = gsap.timeline();
-        const r = plongerTitre(t, 0, { fromCovered: true });
-        entrer(t, r);
-        t.add(() => {
-          montrerZoom(false);
-          occupe = false;
-        }, r + 0.6);
-        surSource[n.group]?.swap?.(n);
-      },
-    });
-    sortirTextes(r);
+    passerA(n);
+    if (mode === 'image') {
+      origine = null;
+      imgPrend(n);
+    }
   };
   ['wheel', 'touchmove'].forEach((e) => racine.addEventListener(e, bloquer, { passive: false }));
   document.addEventListener('click', (e) => {

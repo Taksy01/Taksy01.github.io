@@ -313,6 +313,23 @@
   max-width: 1120px;
   margin: 0 auto;
 }
+/* d'un projet au suivant : l'ancienne fiche qui s'en va, et les mots du titre en chemin */
+.pv__ancienne,
+.pv__passage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.pv__passage span {
+  font-kerning: none;
+  position: absolute;
+  text-transform: uppercase;
+  white-space: pre;
+  transform-origin: 0 0;
+  will-change: transform;
+}
 /* une image qu'on peut agrandir (loupe.js) */
 .pv__image {
   all: unset;

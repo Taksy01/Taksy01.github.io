@@ -3395,6 +3395,7 @@ body.warm .pfx__bar {
   letter-spacing: 0.14em;
 }
 .pv__next b {
+  font-kerning: none; /* comme le titre en haut de la fiche, dont les lettres sont séparées */
   font-family: var(--f-display);
   text-transform: uppercase;
   letter-spacing: -0.03em;
