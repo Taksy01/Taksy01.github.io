@@ -86,7 +86,7 @@ const saut = () => {
     ${perso(-4.2, 0, foulee(0.8), 'est-pale')}${perso(0, 0, foulee(0.8))}${perso(tard, -chute, foulee(0.8), 'est-tard')}
     <text class="est-tard" x="6" y="-304">0,115 s</text>${nom(-7.2)}${nom(bord)}
   </svg></div>
-  <ul class="saut__cle"><li><i></i>Touche pressée au bord</li><li class="est-tard"><i></i>Touche pressée 0,115 s trop tard</li></ul>`;
+  <ul class="saut__cle"><li><i></i>Saut normal</li><li class="est-tard"><i></i>Saut en retard</li></ul>`;
 };
 
 // La visée : le téléphone tourne à plat, le canon tourne avec lui

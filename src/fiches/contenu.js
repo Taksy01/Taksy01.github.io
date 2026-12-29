@@ -89,16 +89,16 @@ const TEXTES = [
       ['Année', '2026'],
       ['Liens', [['Jouer', 'https://polyrush.github.io'], ['Code', 'https://github.com/PolyRush/polyrush.github.io']]],
     ],
-    intro: 'Poly Rush est un jeu de parcours en 3D dans lequel il faut atteindre l’arrivée le plus vite possible, sans tomber. J’ai voulu un jeu dans lequel on se dit toujours que l’on peut faire mieux, et où l’on recommence pour battre son temps ou celui d’un ami.',
-    chiffres: [['10', 'niveaux'], ['1', 'nouveau niveau par semaine'], ['0,001 s', 'de précision au chronomètre']],
+    intro: 'Poly Rush est un jeu de parcours en 3D, jouable dans le navigateur. On court, on saute et on grimpe de plateforme en plateforme, pour atteindre l’arrivée le plus vite possible.',
+    chiffres: [['10', 'niveaux'], ['1', 'niveau de la semaine']],
     parties: [
-      { titre: 'Des niveaux vastes, avec plusieurs chemins', vue: 1, texte: ['Le trajet n’est pas imposé. Chacun peut suivre le chemin le plus évident, ou chercher un raccourci plus risqué.', 'Les joueurs trouvent donc eux-mêmes leurs solutions. Quand quelqu’un fait un très bon temps, les autres veulent comprendre par où il est passé.'] },
-      { titre: 'La compétition entre joueurs', vue: 4, texte: ['Chaque niveau a son classement, et chaque progrès rapporte des points, même loin de la première place.', 'Un nouveau niveau sort toutes les semaines, pour que la compétition ne s’arrête pas.'] },
-      { titre: 'Un jeu tolérant', schema: 'saut', texte: 'Quand on va vite, on appuie souvent un peu trop tard. J’ai donc laissé une petite marge, et le saut fonctionne encore juste après le bord. Le joueur ne s’en rend pas compte, mais il se sent moins puni par le jeu.' },
+      { titre: 'Des niveaux vastes, avec plusieurs chemins', vue: 1, texte: ['Un niveau est un grand décor rempli de plateformes, avec un départ et une arrivée. Entre les deux, le joueur passe par où il veut.', 'Il existe donc plusieurs chemins, et trouver le plus rapide fait partie du jeu.'] },
+      { titre: 'La compétition entre joueurs', vue: 4, texte: 'Chaque niveau a son classement, et les joueurs gagnent des points selon leur place. Tous ces points forment ensuite un classement général.' },
+      { titre: 'Un jeu tolérant', schema: 'saut', texte: 'En speedrun, c’est-à-dire quand on joue pour le meilleur temps, on saute souvent au dernier moment. Le joueur a donc une petite marge et peut encore sauter pendant 0,115 s après avoir quitté la plateforme. Cela rend le jeu moins punitif et plus agréable.' },
       {
         paire: [
-          { titre: 'Une difficulté progressive', vue: 3, texte: 'Les niveaux se débloquent un par un. Les premiers servent à prendre le personnage en main, les derniers demandent beaucoup de précision.' },
-          { titre: 'Un outil pour créer les niveaux', vue: 2, texte: 'J’ai construit la plupart des niveaux avec cet éditeur. Il permet de placer un bloc et de l’essayer aussitôt, donc de corriger un parcours jusqu’à ce qu’il soit agréable.' },
+          { titre: 'Une difficulté progressive', vue: 3, texte: 'Les niveaux se débloquent un par un. Les premiers servent à prendre le jeu en main, les derniers sont de vrais défis.' },
+          { titre: 'Des niveaux faits main', vue: 2, texte: 'J’ai imaginé et créé moi-même les dix niveaux du jeu, avec cet éditeur. Chaque parcours part d’une idée, que je construis puis que je teste.' },
         ],
       },
     ],
