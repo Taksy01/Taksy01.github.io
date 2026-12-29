@@ -51,13 +51,12 @@ const TEXTES = [
       ['Outils', 'three.js, Node.js'],
     ],
     intro: 'Deepvale est un jeu de minage en ligne, jouable dans le navigateur. On y récolte des cristaux, on les vend, puis on achète de meilleurs outils pour en récolter davantage.',
-    chiffres: [['50 h', 'de jeu environ pour tout débloquer'], ['24 Md', 'de pièces pour le premier du classement']],
+    chiffres: [['50 h', 'pour finir le jeu à 100 %'], ['55', 'quêtes'], ['5', 'zones à explorer']],
     parties: [
       { titre: 'Récolter, vendre, s’améliorer', vue: 11, texte: ['C’est la recette classique d’un jeu incrémental.', 'De nombreuses mécaniques viennent ensuite la rendre plus complexe, comme les compétences, la fabrication d’objets ou les compagnons.'] },
-      { titre: 'Des compétences à débloquer', film: 'deepvale-meteore', texte: ['Les compétences permettent de récolter beaucoup plus vite, et chacune a son propre effet.', 'Ici, un météore s’écrase sur le champ et ramasse les cristaux tout autour.'] },
+      { titre: 'Des compétences à débloquer', film: 'deepvale-meteore', texte: 'Les compétences permettent de récolter beaucoup plus vite, et chacune a son propre effet.' },
       {
         titre: 'Cinq zones à explorer',
-        texte: 'Le joueur commence dans une vallée et débloque la suite avec ses pièces. Chaque zone a sa propre ambiance, avec de nouveaux champs et de nouveaux matériaux.',
         zones: [
           { nom: 'La vallée', vue: 5 },
           { nom: 'Les hautes terres d’érables', vue: 6 },
@@ -66,26 +65,20 @@ const TEXTES = [
           { nom: 'La montagne sacrée', vue: 9 },
         ],
       },
-      { titre: 'Des objets à fabriquer', schema: 'craft', texte: 'Les matériaux récoltés servent à fabriquer des objets, qui servent eux-mêmes à en fabriquer d’autres. Cette faux est l’un des outils les plus longs à obtenir.' },
-      {
-        paire: [
-          { titre: 'L’inventaire', vue: 14, texte: 'Les matériaux, les potions et les objets fabriqués sont rangés au même endroit, avec l’accès aux compagnons et aux compétences.' },
-          { titre: 'L’atelier', vue: 13, texte: 'Chaque niveau de l’atelier débloque de nouvelles recettes. Ici, la flamme violette, l’élément le plus rare de la faux.' },
-        ],
-      },
-      { titre: 'Des quêtes à suivre', vue: 12, texte: ['Quatre personnages donnent des quêtes, avec des pièces et des objets en récompense.', 'Elles servent de fil conducteur et font découvrir les zones et les mécaniques une par une.'] },
+      { titre: 'Des objets à fabriquer', schema: 'craft', texte: 'Les matériaux récoltés vont dans l’inventaire, puis servent à fabriquer des objets à l’atelier. Il faut souvent plusieurs étapes, comme pour cette faux.' },
+      { titre: 'Des quêtes à suivre', vue: 12, texte: ['C’est ce qui rend le jeu vraiment intéressant. Les quêtes donnent de vrais objectifs au joueur, avec une récompense à chaque fois.', 'Dans ce type de jeu, c’est le plus important.'] },
       {
         paire: [
           { titre: 'Une base à construire', vue: 2, texte: 'Le joueur construit et améliore son propre campement, avec un atelier, une table d’enchantement et un nid pour ses compagnons.' },
-          { titre: 'Des bonus à collectionner', vue: 3, texte: 'La table d’enchantement donne des bonus plus ou moins rares. Trois bonus identiques se fusionnent en un meilleur.' },
+          { titre: 'Des bonus à collectionner', vue: 3, texte: 'Plusieurs mécaniques reposent sur la chance et donnent des bonus au joueur, comme cette table où l’on tire des bonus plus ou moins rares.' },
         ],
       },
-      { titre: 'Un monde partagé', film: 'deepvale-ensemble', texte: ['Le jeu a des mécaniques coopératives. Jusqu’à huit joueurs récoltent dans les mêmes champs.', 'Certaines compétences renforcent tout le groupe, d’autres font repousser les cristaux pour tout le monde.'] },
-      { titre: 'La compétition entre joueurs', vue: 10, texte: ['Ce qui rend le jeu addictif, c’est surtout l’envie de doubler les autres.', 'On voit l’écart avec le joueur juste devant, et on continue un peu plus longtemps pour le rattraper.'] },
+      { titre: 'Un monde partagé', film: 'deepvale-ensemble', texte: ['On peut jouer jusqu’à huit dans le même monde.', 'Le jeu a aussi des mécaniques coopératives, donc on progresse plus vite en jouant à plusieurs.'] },
+      { titre: 'La compétition entre joueurs', vue: 10, texte: 'Un classement affiche les meilleurs joueurs. Ce qui rend le jeu addictif, c’est surtout l’envie de doubler les autres.' },
     ],
     qui: [
       ['Direction du projet', ['Les idées, les mécaniques et les choix du jeu viennent de moi. J’ai dirigé le projet du début à la fin.']],
-      ['Développement', ['Le code a été principalement écrit par une IA, à partir de mes demandes. Un second développeur participe aussi au projet depuis décembre 2026.']],
+      ['Développement', ['Le code a été entièrement écrit par une IA, à partir de mes demandes.']],
     ],
   },
   {
@@ -116,7 +109,7 @@ const TEXTES = [
     ],
     qui: [
       ['Direction du projet', ['Les idées, les mécaniques et la plupart des niveaux viennent de moi. J’ai dirigé le projet du début à la fin.']],
-      ['Développement', ['Le code a été principalement écrit par une IA, à partir de mes demandes.']],
+      ['Développement', ['Le code a été entièrement écrit par une IA, à partir de mes demandes.']],
     ],
   },
   {

@@ -20,7 +20,7 @@ export function dessinerGrand(e, imageProjet) {
     const corps = p.zones
       ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
-    return `<section class="gp__partie"><header><h3>${p.titre}</h3><div>${textes(p.texte)}</div></header>${corps}</section>`;
+    return `<section class="gp__partie"><header><h3>${p.titre}</h3>${p.texte ? `<div>${textes(p.texte)}</div>` : ''}</header>${corps}</section>`;
   };
   return `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}; --signes: ${e.chiffres.reduce((t, [v]) => t + v.length, 0)}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>
     <div class="gp">${e.parties.map(partie).join('')}

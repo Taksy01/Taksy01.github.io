@@ -116,7 +116,7 @@ async function demarrer() {
       .from('.hero__corners > *', { opacity: 0, y: 14, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, depart + 0.6).add(() => gsap.ticker.lagSmoothing(0));
   });
   // les captures des trois jeux, dès qu'on approche des projets
-  const captures = Object.entries({ 'shape-madness': 2, deepvale: 14, polyrush: 4 }).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => `./captures/${id}-${i + 1}.webp`));
+  const captures = Object.entries({ 'shape-madness': 2, deepvale: 12, polyrush: 4 }).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => `./captures/${id}-${i + 1}.webp`));
   new IntersectionObserver(([v], o) => { if (v.isIntersecting) { o.disconnect(); chargerEnFond(captures); } }, { rootMargin: '150% 0px' }).observe($('#projets'));
   document.body.classList.remove('is-loading'); lenis.start(); site.fiches?.ouvrirDepuisAdresse();
 }
