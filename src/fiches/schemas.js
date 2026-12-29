@@ -1,7 +1,5 @@
 // Les schémas des trois gros projets. Tous viennent du code des jeux : les canons et les vagues de Shape Madness,
 // les réglages de saut de Poly Rush.
-import { FORMATIONS } from './formations.js';
-
 const canon = (id, nom, effet) => `<div class="canons__un"><img src="./canons/${id}.webp" alt="" decoding="sync" /><p><b>${nom}</b><span>${effet}</span></p></div>`;
 
 const FAMILLES = [
@@ -114,4 +112,4 @@ const objet = (id) => `<img src="./deepvale/${id}.png" alt="" decoding="sync" />
 const craft = () => `<div class="craft"><ol class="craft__objets">${OBJETS.map(([id, nom, n, ...matieres]) => `<li><span class="craft__matieres">${matieres.map(([m, k]) => `<i>${objet(m)}<small>${k > 999 ? k.toLocaleString('fr-FR') : k}</small></i>`).join('')}</span><span class="craft__objet"><i>${objet(id)}</i><b>${nom}</b><em>× ${n}</em></span></li>`).join('')}</ol>
   <figure class="craft__faux"><canvas width="64" height="64" data-faux role="img" aria-label="La faux d’améthyste qui tourne sur elle-même"></canvas><figcaption>La faux d’améthyste</figcaption></figure></div>`;
 
-export const SCHEMAS = { craft, canons, vagues, saut, visee, scene, ...FORMATIONS };
+export const SCHEMAS = { craft, canons, vagues, saut, visee, scene };
