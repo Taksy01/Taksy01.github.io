@@ -181,7 +181,7 @@ const TEXTES = [
       ['Année', '2025'],
       ['Liens', [['Code', 'https://github.com/noamroger/llm-hotel-24h']]],
     ],
-    intro: 'Californyan est un assistant qui répond aux questions des clients d’un hôtel. Il a été réalisé en équipe, pendant un concours de vingt-quatre heures.',
+    intro: 'Californyan est un assistant qui répond aux questions des clients d’un hôtel. Il a été réalisé en équipe pendant les 24h du Code, un concours de programmation organisé au Mans.',
     chiffres: [['24 h', 'pour tout développer']],
     detail: 2,
     vues: [
