@@ -532,6 +532,16 @@
   color: var(--slate-3);
   font-size: 15px;
 }
+.pv__note a {
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.pv__note a:hover {
+  color: var(--white);
+}
 @media (width<=760px) {
   .pv__vues,
   .pv__vue--large,
