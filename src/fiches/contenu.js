@@ -345,9 +345,9 @@ const TEXTES = [
           ],
         },
       },
-      { banniere: 3, alt: 'L’entrée du lycée Réaumur' },
       {
         titre: 'La NSI en détail',
+        photo: { vue: 3, alt: 'L’entrée du lycée Réaumur', place: 'gauche' },
         texte: 'NSI signifie Numérique et sciences informatiques. Au moins un quart des cours est réservé à des projets, réalisés en groupe.',
         tableau: {
           colonnes: ['Thème', 'En Première', 'En Terminale'],
@@ -379,6 +379,7 @@ const TEXTES = [
     parties: [
       {
         titre: 'Le déroulé de la formation',
+        photo: { vue: 3, alt: 'Le hall de l’IUT de Laval', place: 'droite' },
         texte: 'La première année est commune à tous les étudiants. Depuis la deuxième, je partage mon temps entre l’IUT et l’entreprise.',
         tableau: {
           colonnes: ['Année', 'Période', 'Rythme', 'Objectif'],
@@ -390,9 +391,9 @@ const TEXTES = [
           ],
         },
       },
-      { banniere: 3, alt: 'Le hall de l’IUT de Laval' },
       {
         titre: 'Les enseignements',
+        photo: { vue: 4, alt: 'Une salle informatique', place: 'colonne' },
         texte: 'Le programme couvre tout le métier, de l’écriture du code jusqu’au travail en entreprise.',
         tableau: {
           colonnes: ['Domaine', 'Ce que l’on apprend'],
@@ -409,7 +410,6 @@ const TEXTES = [
           ],
         },
       },
-      { banniere: 4, alt: 'Une salle informatique' },
     ],
   },
   {

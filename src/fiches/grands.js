@@ -18,9 +18,6 @@ export function dessinerGrand(e, imageProjet) {
   let cote = 0;
   const image = (n, titre) => imageProjet(e, n, titre);
   const partie = (p) => {
-    if (p.banniere) {
-      return `<figure class="gp__banniere"><img src="${CAPTURES}${e.id}-${p.banniere}.webp" alt="${p.alt}" width="1920" height="1080" decoding="async" /></figure>`;
-    }
     if (p.paire) {
       return `<div class="gp__paire">${p.paire.map((q) => `<figure class="gp__vue">${image(q.vue, q.titre)}<figcaption><h3>${q.titre}</h3>${textes(q.texte)}</figcaption></figure>`).join('')}</div>`;
     }
@@ -33,7 +30,16 @@ export function dessinerGrand(e, imageProjet) {
       : p.zones
       ? `<ol class="gp__zones">${p.zones.map((z) => `<li>${image(z.vue, z.nom)}<p><b>${z.nom}</b></p></li>`).join('')}</ol>`
       : `<div class="gp__schema">${SCHEMAS[p.schema]()}</div>`;
-    return `<section class="gp__partie"><header><h3>${p.titre}</h3>${p.texte ? `<div>${textes(p.texte)}</div>` : ''}</header>${corps}</section>`;
+    const texte = p.texte ? `<div>${textes(p.texte)}</div>` : '';
+    // une photo du lieu accompagne la partie : à gauche ou à droite du titre, ou en colonne à côté du tableau
+    if (p.photo) {
+      const { vue, alt, place } = p.photo;
+      const photo = `<figure class="gp__photo"><img src="${CAPTURES}${e.id}-${vue}.webp" alt="${alt}" width="1920" height="1200" decoding="async" /></figure>`;
+      return place === 'colonne'
+        ? `<section class="gp__partie gp__partie--colonne">${photo}<div><header><h3>${p.titre}</h3>${texte}</header>${corps}</div></section>`
+        : `<section class="gp__partie gp__partie--${place}"><header>${photo}<div><h3>${p.titre}</h3>${texte}</div></header>${corps}</section>`;
+    }
+    return `<section class="gp__partie"><header><h3>${p.titre}</h3>${texte}</header>${corps}</section>`;
   };
   const chiffres = !e.chiffres ? '' : `<dl class="pv__chiffres pv__chiffres--trait" style="--n: ${e.chiffres.length}; --signes: ${e.chiffres.reduce((t, [v]) => t + v.length, 0)}">${e.chiffres.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join('')}</dl>`;
   return `${chiffres}

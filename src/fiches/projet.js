@@ -215,7 +215,7 @@ export function creerFiches({ images, fichePassion }) {
     champ('vedette').innerHTML = e.vues ? imageProjet(e, 1, e.title) : '';
     champ('dossier').innerHTML = e.parties ? dessinerGrand(e, imageProjet) : e.vues ? dessinerDossier(e) : '';
     animerGrand(champ('dossier'));
-    reveler($$('.pv__image img, .gp__banniere img', racine));
+    reveler($$('.pv__image img, .gp__photo img', racine));
     champ('flow').innerHTML = (e.figure || [])
       .map((e, t) => `${t ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${baliser(e)}</span>`)
       .join('');
