@@ -14,11 +14,10 @@ const TEXTES = [
     video: 'shape-madness',
     kind: 'Jeu mobile',
     title: 'Shape Madness',
-    langages: ['Kotlin'],
+    langages: ['Kotlin', 'Android Studio', 'Canva'],
     meta: [
       ['Cadre', 'BUT Informatique, IUT de Laval'],
       ['Année', '2026'],
-      ['Outils', 'Android Studio, Canva'],
       ['Liens', [['Code', 'https://github.com/Taksy01/Shape_Madness'], ['Bande-annonce', 'https://youtu.be/373ZaK_f1AQ']]],
     ],
     intro: 'Shape Madness est un jeu de tir sur téléphone. Des formes géométriques avancent vers un canon, et il faut les détruire avant qu’elles ne le touchent.',

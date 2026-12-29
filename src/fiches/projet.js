@@ -18,8 +18,8 @@ import { dessinerFiche } from './dessin.js';
 // sans WebGL, pas de plongée dans les pixels : la fiche apparaît simplement
 const SANS_ZOOM = { etat: { z: 1, zMax: 1, reveal: 0, title: 0, off: 0, bulge: 0, ca: 0, dive: 0 }, dessiner() {}, preparerTitre() {}, preparerImages() {}, reglerPage() {} };
 // les icônes des langages, dans public/icons
-const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql', 'three.js': 'threejs-blanc', 'Node.js': 'nodejs', Firebase: 'firebase-flamme' };
-const OUTILS = ['three.js', 'Node.js', 'Firebase'];
+const LANGAGES = { 'C++': 'cplusplus', CSS: 'css', HTML: 'html', Java: 'java', JavaScript: 'javascript', Kotlin: 'kotlin', PHP: 'php', SQL: 'sql', 'three.js': 'threejs-blanc', 'Node.js': 'nodejs', Firebase: 'firebase-flamme', 'Android Studio': 'androidstudio', Canva: 'canva' };
+const OUTILS = ['three.js', 'Node.js', 'Firebase', 'Android Studio', 'Canva'];
 
 // images : le moteur des peintures ; fichePassion : la fiche des passions, qui a sa propre mise en scène
 export function creerFiches({ images, fichePassion }) {

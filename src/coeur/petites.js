@@ -14,7 +14,7 @@ export function petite(src) {
 }
 const CANONS = ['base', 'sniper', 'laser', 'railgun', 'blaster', 'machinegun', 'gatling', 'barrage', 'splitter', 'heavy', 'reflector', 'meteor', 'orbit'];
 const DEEPVALE = ['vial', 'berry', 'extractP', 'glue', 'surgeP', 'obsidian', 'edge', 'tonicSwift', 'tonicKeen', 'sunstone', 'elixir', 'whiteCore', 'purpleFlame'];
-const LANGAGES = ['kotlin', 'javascript', 'html', 'css', 'php', 'sql', 'java', 'cplusplus', 'threejs-blanc', 'nodejs', 'firebase-flamme'];
+const LANGAGES = ['kotlin', 'javascript', 'html', 'css', 'php', 'sql', 'java', 'cplusplus', 'threejs-blanc', 'nodejs', 'firebase-flamme', 'androidstudio', 'canva'];
 export function chargerPetites() {
   const page = $$('img').map((im) => {
     im.loading = 'eager';
