@@ -1493,6 +1493,10 @@
 .gp__qui header p {
   margin-top: 16px;
 }
+.gp__ia {
+  color: var(--red-hot);
+  font-weight: 600;
+}
 .gp__roles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
