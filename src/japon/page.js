@@ -140,7 +140,7 @@ export function monterJapon(hote, e, { racine, fp }) {
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et fait tourner le soleil */
-  const petit = matchMedia('(max-width: 760px)').matches, CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], ciel: ['paysage-ciel'] };
+  const petit = matchMedia('(max-width: 760px)').matches, CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], fond: ['paysage-fond', true], fondN: ['paysage-fond-relief'], ciel: ['paysage-ciel'] };
   const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], souris: null, avant: null, pret: 0, fin: 1, lent: 0 }; let calques = null;
   const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {

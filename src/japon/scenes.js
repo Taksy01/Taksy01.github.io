@@ -112,11 +112,13 @@ void main(){
 // Le paysage du bas de page : un ciel, un temple, un jardin, chacun à sa profondeur. Les images gardent leur propre lumière.
 // La souris ne fait que tourner un peu le soleil : le même angle pour tous les plans, lu dans leurs reliefs, sans halo ni source visible.
 const PAYSAGE = `${TETE.replace('out vec4 sortie;', 'layout(location = 0) out vec4 sortie; layout(location = 1) out vec4 trace;')}
-uniform sampler2D uJardin, uJardinN, uTemple, uTempleN, uCiel; uniform vec2 uOeil; uniform vec3 uSoleil; uniform vec4 uCadre;
+uniform sampler2D uJardin, uJardinN, uTemple, uTempleN, uCiel, uFond, uFondN; uniform vec2 uOeil; uniform vec3 uSoleil; uniform vec4 uCadre;
 const vec3 MIDI = vec3(-0.560, 0.560, 0.610);
 float encre(vec3 c, float bas, float haut){ return 1.0 - smoothstep(bas, haut, dot(c, vec3(0.3, 0.59, 0.11))); }
 vec3 ciel(vec2 u){ vec2 d = (vec2(fbm(u * 3.0 + vec2(uTemps * 0.012, 0.0)), fbm(u * 3.0 + vec2(4.0, uTemps * 0.010))) - 0.5) * 0.012; return texture(uCiel, clamp((u - 0.5) / 1.03 + 0.5 + uOeil * 0.004 + d, 0.003, 0.997)).rgb; }
 vec2 uvTemple(vec2 u){ return (u - vec2(0.5, 0.60)) / 1.030 + vec2(0.5, 0.60) - vec2(0.0, 0.0530) + uOeil * 0.0095; }
+// les arbres derrière le temple : une petite image, posée à sa place dans la grande
+vec2 uvFond(vec2 u){ vec2 v = (uvTemple(u) - uOeil * 0.0030) * vec2(1344.0, 756.0); v.x += 0.5 * sin(uTemps * 0.8 + v.y * 0.05) * smoothstep(470.0, 380.0, v.y); return (v - vec2(528.0, 344.0)) / vec2(416.0, 272.0); }
 vec2 uvJardin(vec2 u){
   vec2 v = (u - vec2(0.5, 0.70)) / 1.056 + vec2(0.5, 0.70) + uOeil * 0.0230;
   float arbre = smoothstep(0.235, 0.10, v.x) * smoothstep(0.80, 0.34, v.y) + smoothstep(0.775, 0.86, v.x) * smoothstep(0.80, 0.34, v.y);
@@ -130,6 +132,7 @@ void main(){
   vec2 e = vec2(gl_FragCoord.x, uTaille.y - gl_FragCoord.y) / uTaille, u = uCadre.xy + (e - 0.5) * uCadre.zw; vec3 c = ciel(u);
   vec4 T = vec4(0.27 * (1.0 - smoothstep(0.22, 0.62, dot(c, vec3(0.333)))) * smoothstep(0.25, 0.75, fbm(u * vec2(3.0, 5.0) + 2.0) + 0.12), 0.0, 0.5, 0.5);
   vec2 t = uvTemple(u); vec4 a = lire(uTemple, t); float brume = smoothstep(0.52, 0.84, u.y) * smoothstep(0.20, 0.78, fbm(vec2(u.x * 3.2 - uTemps * 0.018, u.y * 8.0 + uTemps * 0.006)));
+  vec2 f = uvFond(u); if (a.a < 0.997 && f.x > 0.0 && f.y > 0.0 && f.x < 1.0 && f.y < 1.0) { vec4 b = texture(uFond, f); if (b.a > 0.003) { vec3 n = normale(texture(uFondN, f).rgb), k = b.rgb / b.a; float l = tourne(n, 0.60); T = mix(T, vec4(encre(k * l, 0.05, 0.74) * 0.72, 0.28, 0.5, 0.5), b.a); c = mix(c, mix(k * pow(l, 0.72), c, 0.13), b.a); } }      // un peu pris dans l'air
   if (a.a > 0.003) { vec3 k = a.rgb / a.a, n = normale(texture(uTempleN, t).rgb); float l = tourne(n, 0.95); T = mix(T, vec4(encre(k * (0.80 + 0.45 * max(n.y, 0.0)) * l, 0.09, 0.80) * 0.96, 0.45, n.xy * 0.5 + 0.5), a.a); c = mix(c, k * pow(l, 0.72), a.a); }
   // la fumée de l'encens monte du grand brûloir
   float hf = (0.800 - u.y - uOeil.y * 0.0095) / 0.42; if (hf > 0.0 && hf < 1.0) { float cx = 0.6225 - uOeil.x * 0.0095 + 0.030 * hf * hf + (0.010 + 0.055 * hf) * (bruit(vec2(hf * 3.2 - uTemps * 0.16, 3.0)) - 0.5) * 2.0 * smoothstep(0.0, 0.25, hf), w = 0.0035 + 0.030 * hf, dx = (u.x - cx) / w; float fil = exp(-dx * dx) * (0.35 + 0.9 * fbm(vec2(dx * 1.1, hf * 5.0 - uTemps * 0.30))) * (1.0 - hf) * (1.0 - hf) * smoothstep(0.0, 0.05, hf); c = mix(c, vec3(0.66, 0.60, 0.54), clamp(fil * 0.30, 0.0, 1.0)); T.r *= 1.0 - clamp(fil * 0.8, 0.0, 0.8); }
@@ -291,7 +294,7 @@ export async function creerScenes(vivante = () => true) {
         lucioles(w, h);
       });
     },
-    // calques : { jardin, jardinN, temple, templeN, ciel } ; cadre : centre et taille visibles ; oeil : le point de vue ; soleil : d'où vient la lumière
+    // calques : { jardin, jardinN, temple, templeN, fond, fondN, ciel } ; cadre : centre et taille visibles ; oeil : le point de vue ; soleil : d'où vient la lumière
     paysage(c2, w, h, k, { cadre, oeil, soleil, pret, trait, force, rayon, pas }) {
       if (!decor || decor.w !== w || decor.h !== h) {
         if (decor) for (const c of [decor.scene, decor.trace]) { gl.deleteTexture(c.t); gl.deleteFramebuffer(c.f); }
@@ -300,7 +303,7 @@ export async function creerScenes(vivante = () => true) {
         decor.peint ??= [0, 1].map(() => { const c = cible(640, 400, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return c; });
       }
       const vers = (c) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c.f); gl.viewport(0, 0, c.w, c.h); }, u = P.paysage.u, v = P.peint.u, f = P.tirage.u, [avant, apres] = decor.peint; gl.disable(gl.BLEND);
-      vers(decor.scene); lier(P.paysage, w, h); tex(u.uJardin, 0, k.jardin.tex); tex(u.uJardinN, 1, k.jardinN.tex); tex(u.uTemple, 2, k.temple.tex); tex(u.uTempleN, 3, k.templeN.tex); tex(u.uCiel, 4, k.ciel.tex); gl.uniform2f(u.uOeil, ...oeil); gl.uniform3f(u.uSoleil, ...soleil); gl.uniform4f(u.uCadre, ...cadre); triangle();
+      vers(decor.scene); lier(P.paysage, w, h); tex(u.uJardin, 0, k.jardin.tex); tex(u.uJardinN, 1, k.jardinN.tex); tex(u.uTemple, 2, k.temple.tex); tex(u.uTempleN, 3, k.templeN.tex); tex(u.uCiel, 4, k.ciel.tex); tex(u.uFond, 5, k.fond.tex); tex(u.uFondN, 6, k.fondN.tex); gl.uniform2f(u.uOeil, ...oeil); gl.uniform3f(u.uSoleil, ...soleil); gl.uniform4f(u.uCadre, ...cadre); triangle();
       vers(apres); lier(P.peint, apres.w, apres.h); tex(v.uAvant, 0, avant.t); gl.uniform4f(v.uTrait, ...trait); gl.uniform1f(v.uForce, force); gl.uniform1f(v.uRayon, rayon); gl.uniform1f(v.uPas, pas); gl.uniform1f(v.uFormat, w / h); triangle(); decor.peint.reverse();
       surEcran(w, h); lier(P.tirage, w, h); tex(f.uImage, 0, decor.scene.t); tex(f.uTrace, 1, decor.trace.t); tex(f.uPeint, 2, decor.peint[0].t); gl.uniform1f(f.uPret, pret); gl.uniform1f(f.uUn, Math.max(0.75, h / 900)); triangle(); recopier(c2, w, h);
     },
