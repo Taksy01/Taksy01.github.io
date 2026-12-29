@@ -360,7 +360,7 @@ const TEXTES = [
           lignes: [
             ['1ʳᵉ année', '2024 – 2025', 'À temps plein à l’IUT', 'Acquérir les bases dans tous les domaines de l’informatique'],
             ['2ᵉ année', '2025 – 2026', 'En alternance chez Valeo', 'Approfondir ces bases et commencer à se spécialiser'],
-            ['3ᵉ année <em>En cours</em>', '2026 – 2027', 'En alternance chez Valeo', 'Mener des projets plus complexes et obtenir le diplôme'],
+            ['3ᵉ année <em>En cours</em>', '2026 – 2027', 'En alternance chez Valeo', 'Se former à l’intelligence artificielle et mener des projets plus complexes'],
           ],
         },
       },
@@ -374,6 +374,7 @@ const TEXTES = [
             ['Développement', 'Programmer dans plusieurs langages, concevoir une application et la tester'],
             ['Web', 'Créer un site complet, de la page affichée jusqu’au serveur'],
             ['Bases de données', 'Organiser des informations et les retrouver avec le langage SQL'],
+            ['Intelligence artificielle', 'Comprendre comment fonctionne une IA et savoir l’utiliser dans un projet, en 3ᵉ année'],
             ['Systèmes et réseaux', 'Installer un serveur et relier des machines entre elles'],
             ['Mathématiques', 'Utiliser la logique, les graphes et les statistiques'],
             ['Gestion de projet', 'Comprendre un besoin, planifier le travail et avancer en équipe'],
