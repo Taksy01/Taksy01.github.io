@@ -316,74 +316,7 @@ const TEXTES = [
     figure: ['[ÉTAPE 1]', '[ÉTAPE 2]', '[ÉTAPE 3]'],
     figCap: 'FIG. JAPON — [À COMPLÉTER]',
   },
-  {
-    id: 'valeo',
-    group: 'parcours',
-    tex: 'valeo-a0da78d9',
-    kind: 'Alternance',
-    title: 'Valeo',
-    pitch: 'Développeur en alternance, à Laval.',
-    meta: [
-      ['Poste', 'Développeur en alternance'],
-      ['Lieu', 'Valeo, Laval'],
-      ['Dates', '2025 – 2027'],
-      ['Équipe', 'Seul développeur, équipe de trois'],
-    ],
-    intro:
-      "Je développe et je maintiens les applications métier de l'usine, comme l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
-    body: [
-      '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
-    points: ["Application d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
-    figure: ['BESOIN', 'DÉVELOPPEMENT', 'ATELIER', 'MISE EN SERVICE'],
-    figCap: 'FIG. VALEO — UNE MISSION, DU BESOIN À L’ATELIER',
-  },
-  {
-    id: 'but',
-    group: 'parcours',
-    tex: 'iut-a89ef942',
-    kind: 'Formation',
-    title: 'IUT de Laval',
-    meta: [
-      ['Diplôme', 'BUT Informatique'],
-      ['Lieu', 'IUT de Laval'],
-      ['Dates', '2024 – 2027'],
-      ['Alternance', 'Valeo, depuis 2025'],
-    ],
-    intro: 'Le BUT Informatique est un diplôme national, qui se prépare en trois ans après le bac. La formation mêle des cours, des projets et une expérience en entreprise.',
-    parties: [
-      {
-        titre: 'Le déroulé de la formation',
-        texte: 'La première année est commune à tous les étudiants. Depuis la deuxième, je partage mon temps entre l’IUT et l’entreprise.',
-        tableau: {
-          colonnes: ['Année', 'Période', 'Rythme', 'Objectif'],
-          largeurs: [22, 18, 26],
-          lignes: [
-            ['1ʳᵉ année', '2024 – 2025', 'À temps plein à l’IUT', 'Acquérir les bases dans tous les domaines de l’informatique'],
-            ['2ᵉ année', '2025 – 2026', 'En alternance chez Valeo', 'Approfondir ces bases et commencer à se spécialiser'],
-            ['3ᵉ année <em>En cours</em>', '2026 – 2027', 'En alternance chez Valeo', 'Se former à l’intelligence artificielle et mener des projets plus complexes'],
-          ],
-        },
-      },
-      {
-        titre: 'Les enseignements',
-        texte: 'Le programme couvre tout le métier, de l’écriture du code jusqu’au travail en entreprise.',
-        tableau: {
-          colonnes: ['Domaine', 'Ce que l’on apprend'],
-          largeurs: [40],
-          lignes: [
-            ['Développement', 'Programmer dans plusieurs langages, concevoir une application et la tester'],
-            ['Web', 'Créer un site complet, de la page affichée jusqu’au serveur'],
-            ['Bases de données', 'Organiser des informations et les retrouver avec le langage SQL'],
-            ['Intelligence artificielle', 'Comprendre comment fonctionne une IA et savoir l’utiliser dans un projet, en 3ᵉ année'],
-            ['Systèmes et réseaux', 'Installer un serveur et relier des machines entre elles'],
-            ['Mathématiques', 'Utiliser la logique, les graphes et les statistiques'],
-            ['Gestion de projet', 'Comprendre un besoin, planifier le travail et avancer en équipe'],
-            ['Entreprise et langues', 'Découvrir l’économie et le droit, s’exprimer en français et en anglais'],
-          ],
-        },
-      },
-    ],
-  },
+  // le parcours, dans l'ordre : le lycée, l'IUT, puis Valeo
   {
     id: 'bac',
     group: 'parcours',
@@ -412,6 +345,7 @@ const TEXTES = [
           ],
         },
       },
+      { titre: 'Le lycée Réaumur', vue: 1, texte: 'Le lycée se trouve avenue Chanzy, à Laval. C’est un établissement public, général et technologique, qui prépare aussi à des BTS.' },
       {
         titre: 'La NSI en détail',
         texte: 'NSI signifie Numérique et sciences informatiques. Au moins un quart des cours est réservé à des projets, réalisés en groupe.',
@@ -428,6 +362,77 @@ const TEXTES = [
         },
       },
     ],
+    note: 'Vue aérienne de l’IGN, diffusée sous licence ouverte Etalab 2.0.',
+  },
+  {
+    id: 'but',
+    group: 'parcours',
+    tex: 'iut-a89ef942',
+    kind: 'Formation',
+    title: 'IUT de Laval',
+    meta: [
+      ['Diplôme', 'BUT Informatique'],
+      ['Lieu', 'IUT de Laval'],
+      ['Dates', '2024 – 2027'],
+      ['Alternance', 'Valeo, depuis 2025'],
+    ],
+    intro: 'Le BUT Informatique est un diplôme national, qui se prépare en trois ans après le bac. La formation mêle des cours, des projets et une expérience en entreprise.',
+    parties: [
+      {
+        titre: 'Le déroulé de la formation',
+        texte: 'La première année est commune à tous les étudiants. Depuis la deuxième, je partage mon temps entre l’IUT et l’entreprise.',
+        tableau: {
+          colonnes: ['Année', 'Période', 'Rythme', 'Objectif'],
+          largeurs: [22, 18, 26],
+          lignes: [
+            ['1ʳᵉ année', '2024 – 2025', 'À temps plein à l’IUT', 'Acquérir les bases dans tous les domaines de l’informatique'],
+            ['2ᵉ année', '2025 – 2026', 'En alternance chez Valeo', 'Approfondir ces bases et commencer à se spécialiser'],
+            ['3ᵉ année <em>En cours</em>', '2026 – 2027', 'En alternance chez Valeo', 'Se former à l’intelligence artificielle et mener des projets plus complexes'],
+          ],
+        },
+      },
+      { titre: 'Le campus de l’IUT', vue: 1, texte: 'L’IUT de Laval fait partie de Le Mans Université. Ses bâtiments sont regroupés sur un même campus, rue des Docteurs Calmette et Guérin.' },
+      {
+        titre: 'Les enseignements',
+        texte: 'Le programme couvre tout le métier, de l’écriture du code jusqu’au travail en entreprise.',
+        tableau: {
+          colonnes: ['Domaine', 'Ce que l’on apprend'],
+          largeurs: [40],
+          lignes: [
+            ['Développement', 'Programmer dans plusieurs langages, concevoir une application et la tester'],
+            ['Web', 'Créer un site complet, de la page affichée jusqu’au serveur'],
+            ['Bases de données', 'Organiser des informations et les retrouver avec le langage SQL'],
+            ['Intelligence artificielle', 'Comprendre comment fonctionne une IA et savoir l’utiliser dans un projet, en 3ᵉ année'],
+            ['Systèmes et réseaux', 'Installer un serveur et relier des machines entre elles'],
+            ['Mathématiques', 'Utiliser la logique, les graphes et les statistiques'],
+            ['Gestion de projet', 'Comprendre un besoin, planifier le travail et avancer en équipe'],
+            ['Entreprise et langues', 'Découvrir l’économie et le droit, s’exprimer en français et en anglais'],
+          ],
+        },
+      },
+    ],
+    note: 'Vue aérienne de l’IGN, diffusée sous licence ouverte Etalab 2.0.',
+  },
+  {
+    id: 'valeo',
+    group: 'parcours',
+    tex: 'valeo-a0da78d9',
+    kind: 'Alternance',
+    title: 'Valeo',
+    pitch: 'Développeur en alternance, à Laval.',
+    meta: [
+      ['Poste', 'Développeur en alternance'],
+      ['Lieu', 'Valeo, Laval'],
+      ['Dates', '2025 – 2027'],
+      ['Équipe', 'Seul développeur, équipe de trois'],
+    ],
+    intro:
+      "Je développe et je maintiens les applications métier de l'usine, comme l'application d'appel d'AGV et la reprise d'outils WinForms reliés à Oracle et Access.",
+    body: [
+      '[Ce que fait le service, avec qui je travaille.]', '[Une journée type.]', '[Ce que j’ai appris là-bas.]'],
+    points: ["Application d'appel d'AGV, conçue seul", 'Reprise d’applications WinForms, Oracle, Access', '[Mission à compléter]'],
+    figure: ['BESOIN', 'DÉVELOPPEMENT', 'ATELIER', 'MISE EN SERVICE'],
+    figCap: 'FIG. VALEO — UNE MISSION, DU BESOIN À L’ATELIER',
   },
 ];
 export const FICHES = TEXTES.map(sansTrous);

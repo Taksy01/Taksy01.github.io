@@ -225,7 +225,7 @@ export function creerFiches({ images, fichePassion }) {
     racine.classList.toggle('sans-schema', !e.figure?.length);
     champ('extra').innerHTML = '';
     const r = t[(n + 1) % t.length];
-    $('.pv__next .mono', racine).textContent = SUIVANT[e.group] || 'Suivant';
+    $('.pv__next .mono', racine).textContent = e.group === 'parcours' && n === t.length - 1 ? 'Première étape' : SUIVANT[e.group] || 'Suivant';
     champ('next').dataset.next = r.id;
     couperSuivant();
     defile.scrollTop = 0;
