@@ -308,6 +308,7 @@
   line-height: 1;
   color: #a62a18;
   white-space: nowrap;
+  translate: 0 -1px;
 }
 .jp__villes button[aria-selected="true"] {
   translate: 0 3px;
@@ -741,9 +742,7 @@
 
 @media (max-width: 1120px) {
   .jp__villes {
-    justify-content: flex-start;
     gap: 10px;
-    padding-inline: calc(var(--margin) + var(--rail) + 16px) var(--margin);
   }
   .jp__villes button {
     padding: 0 16px;

@@ -47,12 +47,11 @@ const html = (e) => `
   <section class="jp__papier jp__langue" aria-labelledby="jp-langue"><div class="wrap">
     <div class="jp__colonne"><h3 id="jp-langue"><span lang="ja" aria-hidden="true">言葉</span>La langue</h3>
       <p class="jp__intro">J’apprends le japonais seul, un peu tous les jours.</p>
-      <p>J’ai commencé par les deux alphabets, puis la grammaire. Aujourd’hui, je connais plus de 800 kanjis. Je les révise avec Anki, une application de mémorisation, et je regarde des vidéos en japonais sans sous-titres.</p>
-      <p>Un kanji est un signe qui porte un sens. En voici six, écrits dans l’ordre des traits.</p></div>
+      <p>J’ai commencé par les deux alphabets, puis la grammaire. Aujourd’hui, je connais plus de 800 kanjis. Je les révise avec Anki, une application de mémorisation, et je regarde des vidéos en japonais sans sous-titres.</p></div>
     <ul class="jp__signes">${KANJIS.map(signe).join('')}</ul>
     <p class="jp__credit">Ordre des traits, <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>, CC BY-SA 3.0</p>
   </div></section>
-  <section class="jp__fin"><img src="${PHOTOS}sensoji-m.webp" data-grande="${PHOTOS}sensoji.webp" alt="Le temple Sensō-ji et sa pagode, éclairés la nuit" loading="lazy" decoding="async"><canvas data-jp-nuit aria-hidden="true"></canvas><p class="wrap"><span lang="ja" aria-hidden="true">夜</span>Sensō-ji, à Tokyo, le 7&nbsp;août vers 20&nbsp;heures</p></section>`;
+  <section class="jp__fin"><img src="${PHOTOS}sensoji-m.webp" data-grande="${PHOTOS}sensoji.webp" alt="Le temple Sensō-ji et sa pagode, éclairés la nuit" loading="lazy" decoding="async"><canvas data-jp-nuit aria-hidden="true"></canvas><p class="wrap"><span lang="ja" aria-hidden="true">夜</span>Sensō-ji, Tokyo</p></section>`;
 
 export function monterJapon(hote, e, { racine, fp }) {
   const boite = document.createElement('div'); boite.className = 'jp'; boite.innerHTML = html(e); hote.classList.add('fp__page--japon'); hote.prepend(boite);
@@ -103,7 +102,9 @@ export function monterJapon(hote, e, { racine, fp }) {
   // la largeur de chaque panneau : selon le format de la photo ; celle qu'on vise prend la place des autres
   function partage(photos, W, ph, vise) {
     const tout = photos.reduce((a, p) => a + p.r, 0), tot = Math.min(W * (W < 700 ? 0.95 : 0.92), ph * 1.05 * tout), parts = photos.map((p) => Math.max(p.r, tout / photos.length * 0.62)), somme = parts.reduce((a, b) => a + b, 0); if (vise < 0) return parts.map((q) => tot * q / somme);
-    const seul = Math.max(Math.min(ph * photos[vise].r, tot * (W < 700 ? 0.64 : 0.6)), tot * parts[vise] / somme); return parts.map((q, i) => (i === vise ? seul : (tot - seul) * q / (somme - parts[vise])));
+    // les autres gardent toujours de quoi être visées
+    const n = photos.length, garde = Math.min(62, tot / n * (W < 700 ? 0.42 : 0.7)), seul = Math.min(Math.max(Math.min(ph * photos[vise].r, tot * (W < 700 ? 0.64 : 0.6)), tot * parts[vise] / somme), tot - garde * (n - 1)), reste = tot - seul - garde * (n - 1);
+    return parts.map((q, i) => (i === vise ? seul : garde + reste * q / (somme - parts[vise])));
   }
   const creux = (n) => mix(0.15, 0.27, borne((9 - n) / 7)), passage = (x) => x * x * x * (x * (x * 6 - 15) + 10);
   // changer de ville : la nouvelle se déplie d'un côté pendant que l'ancienne se replie de l'autre, d'un seul geste
