@@ -93,8 +93,8 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   }
   // la place occupée ne dépend que de la fenêtre : elle est fixée avant que la page calcule ses positions
   function gabarit() {
-    const v = hauteur() || innerHeight, W = scene.clientWidth, L = liste.clientWidth, mob = innerWidth <= 760, zone = Math.max(mob ? 520 : 440, v - (mob ? 156 : 104));
-    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 44, 100), y0 = mob ? 40 : 56;
+    const v = hauteur() || innerHeight, W = scene.clientWidth, L = liste.clientWidth, mob = innerWidth <= 760, zone = Math.max(520, v - (mob ? 156 : 104));
+    const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 56, 100), y0 = mob ? 40 : 56;
     let o = Math.min(zone - f * (N - 1), mob ? 330 : 440), t = mob ? 38 : borne(o * 0.145, 46, 74);
     if (!mob) {
       // une ligne ouverte ne dépasse jamais un peu plus de la moitié de l'écran : dans une petite fenêtre, ce sont les logos qui rapetissent
@@ -167,7 +167,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       });
     });
     // tout fermé : la même hauteur en six parts égales, et des titres et logos agrandis d'autant que la largeur le permet
-    const F = (f * (N - 1) + o) / N, plein = Math.max(...lignes.map((l, i) => em[i] * fs0 + largeur(l, noms))), grand = borne((L - marge - pp - (mob ? 14 : 48)) / plein, 1, mob ? 1.25 : noms ? 1.42 : Math.max(1, (f * 0.47) / fs0));      // sans les noms, il reste beaucoup de place : les titres ne grossissent pas d'un coup
+    const F = (f * (N - 1) + o) / N, plein = Math.max(...lignes.map((l, i) => em[i] * fs0 + largeur(l, noms))), grand = borne((L - marge - pp - (mob ? 14 : 48)) / plein, 1, mob ? 1.25 : noms ? 1.42 : Math.max(1, Math.max(34, f * 0.47) / fs0));      // sans les noms, il reste beaucoup de place : les titres ne grossissent pas d'un coup
     G = { F, grand, droite: L - pp, t, x0: liste.getBoundingClientRect().left - scene.getBoundingClientRect().left, H, W, L, marge, f, o, fs0, fs1, s0, noms, padH, y0, mob };
     lignes.forEach((l, i) => { l.el.style.height = `${i === actif ? o : actif < 0 ? F : f}px`; });
     // le titre dans le masque : même police, étirée à la largeur exacte du titre affiché
