@@ -153,7 +153,7 @@ const TEXTES = [
     id: 'morpion',
     group: 'dossiers',
     tex: 'dossier-cendre',
-    kind: 'Jeu Java',
+    kind: 'Jeu JavaFX',
     title: 'Morpion',
     langages: ['Java'],
     meta: [
@@ -163,7 +163,7 @@ const TEXTES = [
       ['Liens', [['Code', 'https://github.com/Taksy01/Morpion']]],
     ],
     intro: 'Il s’agit d’un morpion classique, dans lequel il faut aligner trois symboles. On peut y jouer à deux, ou seul contre l’ordinateur.',
-    chiffres: [['7', 'écrans'], ['2', 'niveaux de difficulté']],
+    but: 'Morpion est l’un de mes premiers projets d’application. Le but était de créer une première application complète et de maîtriser JavaFX, l’outil qui sert à construire des interfaces en Java.',
     detail: 4,
     vues: [
       ['2', 'La fin d’une partie', 'La ligne gagnante s’affiche, puis le score est mis à jour.'],
