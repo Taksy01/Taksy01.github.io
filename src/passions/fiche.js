@@ -5,7 +5,7 @@ import { $, $$, borne, melanger as mix } from '../coeur/outils.js';
 import { couvrir } from '../coeur/page.js';
 import { geler } from '../coeur/qualite.js';
 import { baliser as ech } from '../fiches/outils.js';
-import { monterJapon } from '../japon/page.js';
+import { monterJapon, preparerJapon } from '../japon/page.js';
 
 const pas = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
@@ -15,6 +15,8 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
   const f = (n) => $(`[data-fp-${n}]`, fp), sujets = P;
   const ctxs = new Map(), peindre = (n, el, vue) => { if (!ctxs.has(el)) ctxs.set(el, el.getContext('2d')); sujets[n].dessiner(el, ctxs.get(el), passions.temps(), vue); };
   let avantFocus = null, vitrine = null;
+
+  const carteJapon = cartes[fiches.findIndex((e) => e.id === 'japon')]; for (const n of ['pointerenter', 'focusin']) carteJapon?.addEventListener(n, preparerJapon);
 
   /* ---- la fiche d'une passion : la scène en plein écran, le nom devant, puis la page qui passe par-dessus */
   const defile = f('defile'), lieu = f('scene'), toile = f('fond'), titre = f('titre'), avantP = f('avant'), voile = f('voile'), bas = f('bas'), fermeB = f('close');
@@ -28,7 +30,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
       ${e.figure.length ? `<figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure>` : ''}</div>`;
     p.innerHTML = `${corps}
       <button type="button" class="fp__suite" style="--suite: ${['#ff6a4e', '#74d3e6', '#ffb54d'][(n + 1) % 3]}"><span class="mono">Passion suivante</span><b>${ech(s.title)}</b></button>`;
-    $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p)));
+    $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p))); if (s.id === 'japon') $('.fp__suite', p).addEventListener('pointerenter', preparerJapon);
     vitrine?.detruire(); vitrine = e.id === 'japon' ? monterJapon(p, e, { racine: defile, fp }) : null;      // cette page a son propre décor
     return p;
   }

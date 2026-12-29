@@ -28,13 +28,12 @@ export function creerProgramme(gl, vs, fs, nom) {
 }
 
 // Compile plusieurs programmes d'un coup sans figer la page : on attend que la carte graphique ait fini avant de lui parler.
-// liste : { nom: [vs, fs] } ; rend { nom: { programme, u } } ou null.
-export async function creerProgrammes(gl, liste) {
+// liste : { nom: [vs, fs] } ; remplit sortie[nom] = { programme, u } au fur et à mesure, et rend sortie, ou null si l'un d'eux échoue.
+export async function creerProgrammes(gl, liste, sortie = {}) {
   ouverts.add(gl); const ext = gl.getExtension('KHR_parallel_shader_compile'), l = Object.entries(liste).map(([nom, sources]) => {
     const programme = gl.createProgram(), shaders = sources.map((source, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(programme, s); return s; });
     gl.bindAttribLocation(programme, 0, 'p'); gl.linkProgram(programme); return { nom, programme, shaders };
   });
-  const sortie = {};
   for (const { nom, programme, shaders } of l) {
     do await new Promise((ok) => setTimeout(ok, 16)); while (ext && !gl.isContextLost() && !gl.getProgramParameter(programme, ext.COMPLETION_STATUS_KHR));
     if (gl.isContextLost()) return null;

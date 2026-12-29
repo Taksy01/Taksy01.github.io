@@ -52,14 +52,22 @@ const html = (e) => `
     <ul class="jp__signes">${KANJIS.map(signe).join('')}</ul>
     <p class="jp__credit">Ordre des traits, <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>, CC BY-SA 3.0</p>
   </div></section>
-  <section class="jp__fin" role="img" aria-label="Un temple et sa pagode au bout d’un jardin japonais, au soleil couchant"><img src="${PHOTOS}paysage.webp" alt="" loading="lazy" decoding="async"><canvas data-jp-paysage aria-hidden="true"></canvas></section>`;
+  <section class="jp__fin" role="img" aria-label="Un temple et sa pagode au bout d’un jardin japonais, au soleil couchant"><img src="${PHOTOS}paysage-encre.webp" alt="" decoding="async"><canvas data-jp-paysage aria-hidden="true"></canvas></section>`;
 
+// Le WebGL se prépare dès qu'on approche de la carte : à l'ouverture, tout est déjà là. Un seul exemplaire à la fois.
+const petit = matchMedia('(max-width: 760px)').matches;
+const CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], fond: ['paysage-fond', true], fondN: ['paysage-fond-relief'], ciel: ['paysage-ciel'] };
+let avance = null;
+export function preparerJapon() {
+  avance ??= import('./scenes.js').then((m) => m.creerScenes()).then((w) => { if (w) { ETAPES[0].photos.forEach((p) => w.photo(`${p.nom}-m`)); Object.values(CALQUES).forEach((a) => w.photo(...a)); w.photo('encre'); } return w; }).catch(() => null);
+  return avance;
+}
 export function monterJapon(hote, e, { racine, fp }) {
   const boite = document.createElement('div'); boite.className = 'jp'; boite.innerHTML = html(e); hote.classList.add('fp__page--japon'); hote.prepend(boite);
   const q = (n) => $(`[data-jp-${n}]`, boite), cEst = q('estampe'), cPar = q('paravent'), cNuit = q('paysage'), scene = q('scene'), volets = q('volets'), ville = q('ville'), onglets = $$('[data-etape]', boite);
   const ctx = new Map([cEst, cPar, cNuit].map((c) => [c, c.getContext('2d')]));
   let W3 = null, vivant = true, lance = false, voulu = 0, etape = -1, actif = -1, ouv = reduit ? 1 : 0, larg = [], dec = 0, decBut = 0, marge = 0, base = 0, sortant = null, pass = 1, sensP = 1, attend = 0, eclats = [], boutons = [], lampe = [0.2, 0.3], but = [0.2, 0.3], temps = 0, passe = 0, dernEst = -1, sale = true;
-  const titre = q('titre'), fin2 = new AbortController(), vus = new Set(), visio = creerVisionneuse(fp, TOUTES, () => W3);
+  const titre = q('titre'), fin2 = new AbortController(), vus = new Set(), visio = creerVisionneuse(fp, TOUTES, () => (W3?.pret('encre') ? W3 : null));
 
   /* ---- les étapes */
   function choisir(n, direct) {
@@ -136,18 +144,17 @@ export function monterJapon(hote, e, { racine, fp }) {
   /* ---- les kanjis : une fois vus, ils s'écrivent l'un après l'autre, puis l'encre sèche et on n'y touche plus */
   const ecrits = signes.map((b) => ({ c: $('canvas', b), x: $('canvas', b).getContext('2d'), age: null, fini: false }));
   function ecrire(dt) {
-    if (!ecrits.some((q) => q.age !== null && !q.fini)) return; const carte = W3.photo('encre'); if (!carte.la) return;
+    if (!ecrits.some((q) => q.age !== null && !q.fini)) return; const carte = W3.photo('encre'); if (!carte.la || !W3.pret('pinceau')) return;
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et sert de lumière */
-  const petit = matchMedia('(max-width: 760px)').matches, CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], fond: ['paysage-fond', true], fondN: ['paysage-fond-relief'], ciel: ['paysage-ciel'] };
   const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], souris: null, avant: null, pret: 0, fin: 1, lent: 0 }; let calques = null;
   const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {
     calques ??= Object.fromEntries(Object.entries(CALQUES).map(([n, a]) => [n, W3.photo(...a)])); if (!Object.values(calques).every((c) => c.la)) return;
     const [w, h] = toile(cNuit, 1.6e6 * vue.fin), A = w / h, F = 16 / 9, z = 0.975, large = A < F ? [z * A / F, z] : [z, z * F / A], cadre = [mix(0.5, 0.415, borne((F - A) / 0.9)), mix(0.5, 0.51, borne((A - F) / 0.4)), ...large], m = vue.souris, k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v));
     vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 23 && vue.fin > 0.3) { vue.fin *= 0.62; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
-    const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = reduit ? 1 : Math.min(1, vue.pret + dt / 1.4);
+    const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = 1;
     // la lumière est à l'endroit de la souris ; sans elle, elle revient à sa place d'origine, en haut à gauche
     const ou = m ? [(cadre[0] + m[0] * large[0] - 0.5) * F, 0.5 - cadre[1] - m[1] * large[1]] : [-0.75, 0.42]; vue.lampe = vue.lampe.map((a, i) => mix(a, ou[i], k(m ? 6 : 1.4)));
     // le pinceau suit la souris ; sur un téléphone, il peint aussi tout seul en flânant
@@ -159,17 +166,17 @@ export function monterJapon(hote, e, { racine, fp }) {
     if (W3.perdu()) { sansWebgl(); return; }
     W3.recevoir(dt); visio.dessiner(dt); if (visio.couvre()) return;
     if (!reduit) temps += dt; W3.avancer(temps); if (reduit && !sale && !W3.occupe()) return; sale = false;
-    if (vus.has(cPar)) { avancerParavent(dt); dessinerParavent(dt); if (ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
+    if (vus.has(cPar) && W3.pret('fond', 'panneau', 'clair', 'flou', 'final', 'lucioles')) { avancerParavent(dt); dessinerParavent(dt); if (ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
     ecrire(dt);
-    if (vus.has(cEst) && (dernEst < 0 || temps - dernEst > 0.07)) { dernEst = temps; const [w, h] = toile(cEst, 1.1e6); W3.estampe(ctx.get(cEst), w, h); cEst.classList.add('pret'); }
-    if (vus.has(cNuit)) dessinerPaysage(dt);
+    if (vus.has(cEst) && W3.pret('estampe') && (dernEst < 0 || temps - dernEst > 0.07)) { dernEst = temps; const [w, h] = toile(cEst, 1.1e6); W3.estampe(ctx.get(cEst), w, h); cEst.classList.add('pret'); }
+    if (vus.has(cNuit) && W3.pret('paysage', 'tirage', 'peint')) dessinerPaysage(dt);
   };
-  function sansWebgl() { W3 = null; boite.classList.remove('jp--gl'); boite.classList.add('jp--css'); boutons.forEach((b) => b.removeAttribute('style')); deplier(voulu); ecrits.forEach((q, i) => { if (q.age !== null) signes[i].classList.add('pose'); }); }
+  function sansWebgl() { W3?.detruire(); W3 = null; avance = null; $('.jp__fin img', boite).src = `${PHOTOS}paysage.webp`; boite.classList.remove('jp--gl'); boite.classList.add('jp--css'); boutons.forEach((b) => b.removeAttribute('style')); deplier(voulu); ecrits.forEach((q, i) => { if (q.age !== null) signes[i].classList.add('pose'); }); }
   choisir(0, true); requestAnimationFrame(image);
   const surTaille = () => { sale = true; dernEst = -1; ecrits.forEach((q) => { if (q.fini) q.fini = false; }); }; addEventListener('resize', surTaille);
   return {
     // appelé quand l'ouverture de la fiche est finie : la compilation ne gêne plus rien
-    async eclairer() { if (lance) return; lance = true; const w = await import('./scenes.js').then((m) => m.creerScenes(() => vivant)).catch(() => null); if (!vivant) { w?.detruire(); return; } if (!w) { sansWebgl(); return; } W3 = w; ouv = reduit ? 1 : 0; pass = 1; sortant = null; boite.classList.add('jp--gl'); deplier(voulu); sale = true; dernEst = -1; },
-    detruire() { vivant = false; fin2.abort(); oeil.disconnect(); arrive.disconnect(); removeEventListener('resize', surTaille); visio.detruire(); W3?.detruire(); W3 = null; },
+    async eclairer() { if (lance) return; lance = true; const w = await preparerJapon(); if (!vivant) return; if (!w) { sansWebgl(); return; } W3 = w; ouv = reduit ? 1 : 0; pass = 1; sortant = null; boite.classList.add('jp--gl'); deplier(voulu); sale = true; dernEst = -1; },
+    detruire() { vivant = false; fin2.abort(); oeil.disconnect(); arrive.disconnect(); removeEventListener('resize', surTaille); visio.detruire(); W3?.detruire(); if (W3) avance = null; W3 = null; },
   };
 }

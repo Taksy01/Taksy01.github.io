@@ -592,16 +592,12 @@
   height: 100%;
 }
 .jp__fin img {
-  display: none;
   object-fit: cover;
   object-position: 34% 50%;
 }
-.jp--css .jp__fin img {
-  display: block;
-}
 .jp__fin canvas {
   opacity: 0;
-  transition: opacity 0.9s;
+  transition: opacity 0.35s;
 }
 .jp__fin canvas.pret {
   opacity: 1;

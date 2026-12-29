@@ -74,7 +74,7 @@ void main(){
   sortie = vec4(c, 1.0);
 }`;
 const VS_PANNEAU = `#version 300 es
-in vec4 p; in vec4 aUv; in vec2 aPli; out vec2 vUv, vImg; out vec2 vPli; out vec2 vEcran;
+in vec4 p; layout(location = 1) in vec4 aUv; layout(location = 2) in vec2 aPli; out vec2 vUv, vImg; out vec2 vPli; out vec2 vEcran;
 void main(){ gl_Position = vec4(p.xy * p.w, 0.0, p.w); vUv = aUv.xy; vImg = aUv.zw; vPli = aPli; vEcran = p.xy; }`;
 const PANNEAU = `${TETE}
 in vec2 vUv, vImg, vPli, vEcran; uniform sampler2D uPhoto; uniform float uPret, uReflet, uVif; uniform vec2 uLampe;
@@ -115,7 +115,7 @@ void main(){
 const PAYSAGE = `${TETE.replace('out vec4 sortie;', 'layout(location = 0) out vec4 sortie; layout(location = 1) out vec4 trace;')}
 uniform sampler2D uJardin, uJardinN, uTemple, uTempleN, uCiel, uFond, uFondN; uniform vec2 uOeil; uniform vec2 uLampe; uniform vec4 uCadre;
 const vec2 SOLEIL = vec2(-0.75, 0.42);                                                     // la lumière des images d'origine
-vec2 vers(vec2 o, vec2 q){ vec2 d = o - q; return d / sqrt(d * d + 0.11); }                 // de quel côté est la lumière, sans tenir compte de la distance
+vec2 vers(vec2 o, vec2 q){ vec2 d = o - q; return d / sqrt(d * d + 0.42); }                 // de quel côté est la lumière, sans tenir compte de la distance
 float encre(vec3 c, float bas, float haut){ return 1.0 - smoothstep(bas, haut, dot(c, vec3(0.3, 0.59, 0.11))); }
 vec3 ciel(vec2 u){ vec2 d = (vec2(fbm(u * 3.0 + vec2(uTemps * 0.012, 0.0)), fbm(u * 3.0 + vec2(4.0, uTemps * 0.010))) - 0.5) * 0.012; return texture(uCiel, clamp((u - 0.5) / 1.03 + 0.5 + uOeil * 0.003 + d, 0.003, 0.997)).rgb; }
 vec2 uvTemple(vec2 u){ return (u - vec2(0.5, 0.60)) / 1.030 + vec2(0.5, 0.60) - vec2(0.0, 0.0530) + uOeil * 0.0060; }
@@ -127,27 +127,29 @@ vec2 uvJardin(vec2 u){
   float souffle = sin(uTemps * 0.55 + v.y * 5.0) * 0.6 + sin(uTemps * 0.23) * 0.4; v.x += arbre * (0.0011 * souffle + 0.0006 * sin(uTemps * 1.7 + v.x * 60.0 + v.y * 40.0)); v.y += arbre * 0.0005 * sin(uTemps * 1.3 + v.x * 75.0); return v;
 }
 vec4 lire(sampler2D t, vec2 v){ vec4 c = texture(t, clamp(v, 0.001, 0.999)); return c * step(-0.004, v.y) * step(v.y, 1.02); }
-vec3 normale(vec3 t){ vec3 n = t * 2.0 - 1.0; return n / max(length(n), 1e-3); }
+// les grandes formes surtout, un peu du détail : la lumière tourne autour des volumes sans faire grésiller les tuiles
+vec3 normale(sampler2D t, vec2 v, float flou){ vec3 n = (textureLod(t, v, flou).rgb * 0.72 + texture(t, v).rgb * 0.28) * 2.0 - 1.0; return n / max(length(n), 1e-3); }
 // rend la couleur éclairée ; l : ce que le relief gagne ou perd
 vec3 eclairer(vec3 k, vec3 n, vec2 q, float dose, float lustre, out float l){
-  vec2 a = vers(uLampe, q); float g = dot(n.xy, a), g0 = dot(n.xy, vers(SOLEIL, q)); l = clamp(1.0 + dose * (g - 0.55 * g0), 0.26, 2.1);
+  vec2 a = vers(uLampe, q); float g = dot(n.xy, a), g0 = dot(n.xy, vers(SOLEIL, q)); l = clamp(1.0 + dose * (g - 0.60 * g0), 0.45, 1.6); vec2 d = q - uLampe; l *= 1.10 - 0.26 * smoothstep(0.0, 1.5, length(d));      // et le côté où se trouve la souris est un peu plus clair
+ 
   vec3 H = normalize(vec3(a * 0.80, 0.62) + vec3(0.0, 0.0, 1.0)); float eclat = max(pow(max(dot(n, H), 0.0), 22.0) - pow(H.z, 22.0), 0.0);
-  float c = clamp(g * 1.2, -1.0, 1.0); k *= pow(l, 0.74) * mix(vec3(1.0), c > 0.0 ? vec3(1.09, 1.0, 0.86) : vec3(0.88, 0.95, 1.08), abs(c) * min(dose, 1.0) * 0.8);
+  float c = clamp(g * 1.2, -1.0, 1.0); k *= pow(l, 0.74) * mix(vec3(1.0), c > 0.0 ? vec3(1.04, 1.0, 0.94) : vec3(0.95, 0.98, 1.03), abs(c));
   return k + k * vec3(1.0, 0.90, 0.74) * eclat * lustre;
 }
 void main(){
   vec2 e = vec2(gl_FragCoord.x, uTaille.y - gl_FragCoord.y) / uTaille, u = uCadre.xy + (e - 0.5) * uCadre.zw; vec3 c = ciel(u);
   vec4 T = vec4(0.27 * (1.0 - smoothstep(0.22, 0.62, dot(c, vec3(0.333)))) * smoothstep(0.25, 0.75, fbm(u * vec2(3.0, 5.0) + 2.0) + 0.12), 0.0, 0.5, 0.5); vec2 q = vec2((u.x - 0.5) * 1.77778, 0.5 - u.y); float l = 1.0;
   vec2 t = uvTemple(u); vec4 a = lire(uTemple, t); float brume = smoothstep(0.52, 0.84, u.y) * smoothstep(0.20, 0.78, fbm(vec2(u.x * 3.2 - uTemps * 0.018, u.y * 8.0 + uTemps * 0.006)));
-  vec2 f = uvFond(u); if (a.a < 0.997 && f.x > 0.0 && f.y > 0.0 && f.x < 1.0 && f.y < 1.0) { vec4 b = texture(uFond, f); if (b.a > 0.003) { vec3 n = normale(texture(uFondN, f).rgb), k = eclairer(b.rgb / b.a, n, q, 0.75, 0.0, l); T = mix(T, vec4(encre(k, 0.05, 0.74) * 0.72, 0.28, 0.5, 0.5), b.a); c = mix(c, mix(k, c, 0.13), b.a); } }      // un peu pris dans l'air
-  if (a.a > 0.003) { vec3 k = a.rgb / a.a, n = normale(texture(uTempleN, t).rgb); k = eclairer(k, n, q, 1.10, 0.9, l); T = mix(T, vec4(encre(k * (0.80 + 0.45 * max(n.y, 0.0)), 0.09, 0.80) * 0.96, 0.45, n.xy * 0.5 + 0.5), a.a); c = mix(c, k, a.a); }
+  vec2 f = uvFond(u); if (a.a < 0.997 && f.x > 0.0 && f.y > 0.0 && f.x < 1.0 && f.y < 1.0) { vec4 b = texture(uFond, f); if (b.a > 0.003) { vec3 n = normale(uFondN, f, 3.0), k = eclairer(b.rgb / b.a, n, q, 0.60, 0.0, l); T = mix(T, vec4(encre(k, 0.05, 0.74) * 0.72, 0.28, 0.5, 0.5), b.a); c = mix(c, mix(k, c, 0.13), b.a); } }      // un peu pris dans l'air
+  if (a.a > 0.003) { vec3 k = a.rgb / a.a, n = normale(uTempleN, t, 3.0); k = eclairer(k, n, q, 0.85, 0.22, l); T = mix(T, vec4(encre(k * (0.80 + 0.45 * max(n.y, 0.0)), 0.09, 0.80) * 0.96, 0.45, n.xy * 0.5 + 0.5), a.a); c = mix(c, k, a.a); }
   // la fumée de l'encens monte du grand brûloir
   float hf = (0.800 - u.y - uOeil.y * 0.0060) / 0.42; if (hf > 0.0 && hf < 1.0) { float cx = 0.6225 - uOeil.x * 0.0060 + 0.030 * hf * hf + (0.010 + 0.055 * hf) * (bruit(vec2(hf * 3.2 - uTemps * 0.16, 3.0)) - 0.5) * 2.0 * smoothstep(0.0, 0.25, hf), w = 0.0035 + 0.030 * hf, dx = (u.x - cx) / w; float fil = exp(-dx * dx) * (0.35 + 0.9 * fbm(vec2(dx * 1.1, hf * 5.0 - uTemps * 0.30))) * (1.0 - hf) * (1.0 - hf) * smoothstep(0.0, 0.05, hf); c = mix(c, vec3(0.66, 0.60, 0.54), clamp(fil * 0.30, 0.0, 1.0)); T.r *= 1.0 - clamp(fil * 0.8, 0.0, 0.8); }
   T.r *= 1.0 - 0.44 * brume; vec2 g = uvJardin(u); vec4 j = lire(uJardin, g);
   if (j.a > 0.003) {
     vec4 r = texture(uJardinN, clamp(g, 0.001, 0.999)); float eau = 1.0 - r.a;
     if (eau > 0.02) { vec2 o = vec2(bruit(vec2(g.x * 34.0 + uTemps * 0.25, g.y * 190.0 - uTemps * 0.9)), bruit(vec2(g.x * 26.0 - 9.0, g.y * 150.0 + uTemps * 0.7))) - 0.5; vec4 w = lire(uJardin, g + o * vec2(0.0045, 0.0022) * eau); if (w.a > 0.9) j = mix(j, vec4(w.rgb * (1.0 + 0.35 * o.y), w.a), eau); }      // l'étang ondule
-    vec3 k = j.rgb / j.a, n = normale(r.rgb); float vert = smoothstep(0.02, 0.10, k.g - k.b) * smoothstep(0.75, 0.40, k.r); k = mix(eclairer(k, n, q, mix(1.10, 0.85, vert), mix(0.7, 0.15, vert), l), k, eau);
+    vec3 k = j.rgb / j.a, n = normale(uJardinN, clamp(g, 0.001, 0.999), 2.6); float vert = smoothstep(0.02, 0.10, k.g - k.b) * smoothstep(0.75, 0.40, k.r); k = mix(eclairer(k, n, q, mix(0.85, 0.65, vert), mix(0.18, 0.0, vert), l), k, eau);
     float en = encre(k * (0.85 + 0.35 * max(n.y, 0.0)), 0.05, 0.68); en = mix(en, 0.30 + 0.45 * en, eau); T = mix(T, vec4(en, 1.0, mix(n.xy * 0.5 + 0.5, vec2(0.5), max(vert * 0.75, eau))), j.a); c = mix(c, k, j.a);
   }
   trace = clamp(T, 0.0, 1.0); sortie = vec4(c, 1.0);
@@ -176,9 +178,9 @@ void main(){
   float ligne = smoothstep(0.24, 0.80, bordE * 0.60 + bordZ * 1.25 + bordN * 0.50) * pres * mix(0.55, 1.0, smoothstep(0.30, 0.62, fibre + 0.18 * grain));
   vec4 F = (texture(uTrace, v + px * vec2(3.0, 2.0)) + texture(uTrace, v + px * vec2(-2.0, 3.0)) + texture(uTrace, v + px * vec2(-3.0, -2.0)) + texture(uTrace, v + px * vec2(2.0, -3.0))) * 0.25; float s = F.r * 0.62 + T.r * 0.38 + (tache - 0.5) * 0.20 * step(0.02, F.r);
   // des lavis superposés : une nuance continue, et le bord de chaque passage
-  float a1 = smoothstep(0.10, 0.22, s), a2 = smoothstep(0.42, 0.52, s), a3 = smoothstep(0.70, 0.80, s), D = a1 * 0.07 + a2 * 0.10 + a3 * 0.14 + 0.66 * pow(clamp(mix(s, T.r, 0.55), 0.0, 1.0), 1.45); D += 0.10 * (a1 * (1.0 - a1) + a2 * (1.0 - a2) + a3 * (1.0 - a3)); D *= 0.74 + 0.52 * fbm(q * 4.0 + 5.0); D *= mix(0.72, 1.0, smoothstep(0.3, 0.9, T.g));
+  float a1 = smoothstep(0.10, 0.22, s), a2 = smoothstep(0.42, 0.52, s), a3 = smoothstep(0.70, 0.80, s), D = a1 * 0.07 + a2 * 0.10 + a3 * 0.14 + 0.66 * pow(clamp(mix(s, T.r, 0.55), 0.0, 1.0), 1.45); D += 0.12 * (a1 * (1.0 - a1) + a2 * (1.0 - a2) + a3 * (1.0 - a3)); D *= 0.74 + 0.52 * fbm(q * 4.0 + 5.0); D *= mix(0.92, 1.08, smoothstep(0.3, 0.9, T.g));
   D *= 1.0 - 0.30 * smoothstep(0.52, 0.80, fbm(q * vec2(26.0, 34.0))) * a1;                // l'encre prend moins par endroits
-  D = clamp(max(D, ligne * mix(0.62, 0.90, T.r)), 0.0, 0.96) * uPret;
+  D = clamp(max(D, ligne * mix(0.62, 0.90, T.r)), 0.0, 0.97) * uPret;
   vec3 papier = vec3(0.937, 0.898, 0.816) * (0.975 + 0.05 * grain), n = mix(papier, vec3(0.085, 0.078, 0.090), D);
   /* ---- le pinceau est passé : le lavis de couleur recouvre l'encre, plus dense sur son bord */
   float bh = fbm(vec2(q.x * 5.0, 2.0)), marge = smoothstep(0.0, 0.050, e.y - 0.018 - 0.045 * bh); vec4 P = texture(uPeint, u); float seuil = P.r + (tache - 0.5) * 0.42 + (grain - 0.5) * 0.16, p = smoothstep(0.36, 0.60, seuil) * marge * step(0.004, P.r), lisere = smoothstep(0.30, 0.42, seuil) * smoothstep(0.80, 0.46, seuil) * marge * step(0.004, P.r);
@@ -230,14 +232,14 @@ void main(){
   sortie = vec4(encre * a, a);
 }`;
 
-export async function creerScenes(vivante = () => true) {
+export function creerScenes() {
   const gl = document.createElement('canvas').getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return null;
-  const P = await creerProgrammes(gl, { estampe: [VS_PLEIN, ESTAMPE], fond: [VS_PLEIN, FOND], clair: [VS_PLEIN, CLAIR], flou: [VS_PLEIN, FLOU], final: [VS_PLEIN, FINAL], paysage: [VS_PLEIN, PAYSAGE], tirage: [VS_PLEIN, TIRAGE], peint: [VS_PLEIN, PEINT], encre: [VS_PLEIN, ENCRE], pinceau: [VS_PLEIN, PINCEAU], lucioles: [LUCIOLES.vs, LUCIOLES.fs], panneau: [VS_PANNEAU, PANNEAU] });
-  if (!P || !vivante()) { rendreContexte(gl); return null; }
+  // chaque scène est utilisable dès que ses programmes sont prêts ; les plus visibles d'abord
+  const P = {}; let rate = false; creerProgrammes(gl, { estampe: [VS_PLEIN, ESTAMPE], fond: [VS_PLEIN, FOND], panneau: [VS_PANNEAU, PANNEAU], clair: [VS_PLEIN, CLAIR], flou: [VS_PLEIN, FLOU], final: [VS_PLEIN, FINAL], lucioles: [LUCIOLES.vs, LUCIOLES.fs], paysage: [VS_PLEIN, PAYSAGE], tirage: [VS_PLEIN, TIRAGE], peint: [VS_PLEIN, PEINT], pinceau: [VS_PLEIN, PINCEAU], encre: [VS_PLEIN, ENCRE] }, P).then((p) => { rate = !p; }, () => { rate = true; });
   // trois jeux de sommets : le triangle plein écran, les panneaux, les lucioles
   const vaPlein = gl.createVertexArray(); gl.bindVertexArray(vaPlein); poserTriangle(gl);
   const vaPan = gl.createVertexArray(), tampon = gl.createBuffer(); gl.bindVertexArray(vaPan); gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
-  const lu = gl.getAttribLocation(P.panneau.programme, 'aUv'), lp = gl.getAttribLocation(P.panneau.programme, 'aPli');
+  const lu = 1, lp = 2;
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 40, 0); gl.enableVertexAttribArray(lu); gl.vertexAttribPointer(lu, 4, gl.FLOAT, false, 40, 16); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 40, 32);
   const vaLuc = gl.createVertexArray(), N = 34; gl.bindVertexArray(vaLuc); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N * 4 }, (_, i) => { const x = Math.sin(i * 127.1 + 3) * 43758.5453; return x - Math.floor(x); }), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
@@ -287,7 +289,8 @@ export async function creerScenes(vivante = () => true) {
 
   return {
     photo, recevoir,
-    perdu: () => gl.isContextLost(),
+    perdu: () => rate || gl.isContextLost(),
+    pret: (...noms) => noms.every((n) => P[n]),
     occupe: () => file.length > 0 || [...photos.values()].some((e) => e.pret < 1),
     avancer: (t) => { temps = t; },
     estampe(c2, w, h) { surEcran(w, h); gl.disable(gl.BLEND); lier(P.estampe, w, h); triangle(); recopier(c2, w, h); },
