@@ -90,7 +90,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   }
   // la place occupée ne dépend que de la fenêtre : elle est fixée avant que la page calcule ses positions
   function gabarit() {
-    const v = hauteur() || innerHeight, W = scene.clientWidth, mob = W <= 760, zone = Math.max(520, v - (mob ? 156 : 104));
+    const v = hauteur() || innerHeight, W = scene.clientWidth, mob = innerWidth <= 760, zone = Math.max(520, v - (mob ? 156 : 104));
     const f = mob ? borne(zone * 0.078, 46, 60) : borne(zone * 0.098, 56, 100), y0 = mob ? 40 : 56;
     let o = Math.min(zone - f * (N - 1), mob ? 330 : 440); while (o < besoin(o, liste.clientWidth, mob)) o += 6;      // une fenêtre basse n'écrase plus la ligne ouverte
     scene.style.height = `${Math.round(y0 + f * (N - 1) + o + 24)}px`;
@@ -103,8 +103,8 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
     cv.width = Math.round(W * k); cv.height = Math.round(H * k); G.k = k; vide = false;
     m.gl.viewport(0, 0, cv.width, cv.height);
   }
-  function mesurer(v) {
-    haut = hautDansPage(cx);
+  function mesurer() {
+    haut = hautDansPage(cx); vue = innerHeight; place = liste.clientWidth;
     const { W, mob, f, o, y0 } = gabarit(), H = scene.offsetHeight;
     const L = liste.clientWidth, marge = margeDe(L, mob), pp = mob ? 26 : 54;      // pp : la place du +
     // tailles naturelles
@@ -123,7 +123,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
     };
     // un peu plus petites s'il le faut pour tenir à cinq de front
     const t0 = mob ? 38 : borne(o * 0.145, 46, 74);
-    if (!tailler(t0) && !mob) { let x = t0, ok = false; while (!ok && (x *= 0.95) >= 44) ok = tailler(x); if (!ok) tailler(t0); }
+    if (!tailler(t0) && !mob) { let x = t0, ok = false; while (!ok && (x *= 0.95) >= 44) ok = tailler(x); if (!ok) { x = t0; do { tailler(x); x *= 0.95; } while (x >= 44 && Math.max(...lignes.flatMap((l) => l.tech.map((q) => q.L))) + 10 > (L - marge) / 3); } }      // sinon trois de front
     // et dans tous les cas, deux de front sans se toucher
     for (let k = 0; k < 14 && Math.max(...lignes.flatMap((l) => l.tech.map((q) => q.L))) + 12 > (L - marge) / 2; k++) tailler(t * 0.97);
     const tf0 = mob ? Math.min(24, f * 0.46) : Math.min(34, f * 0.42); let tf = tf0, s0 = tf / t; const ecart = mob ? 5 : 20;
@@ -136,14 +136,21 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       while (!tient(fs0) && tf > Math.max(26, tf0 * 0.76)) { tf -= 1; s0 = tf / t; }
       noms = tient(fs0); if (!noms) { fs0 = f * 0.47; tf = tf0; s0 = tf / t; }
     }
-    if (!noms) lignes.forEach((l, i) => { fs0 = Math.min(fs0, (L - marge - 12 - pp - largeur(l, false)) / em[i]); });
+    if (!noms) {
+      const place0 = () => Math.min(...lignes.map((l, i) => (L - marge - 12 - pp - largeur(l, false)) / em[i]));
+      // écran moyen : les logos cèdent aussi de la place, sinon les titres deviennent minuscules à côté d'eux
+      while (!mob && place0() < f * 0.36 && tf > 22) { tf -= 1; s0 = tf / t; }
+      fs0 = Math.min(fs0, place0());
+    }
     const fs1 = Math.min(mob ? 46 : o * 0.24, (mob ? L - 40 : 0.86 * (L - marge)) / emMax, 128);
     const pasY = t + (mob ? 16 : 22), dispo = L - marge;
     const [padH, padB] = padDe(o, mob);
     lignes.forEach((l) => {
       l.nom.style.fontSize = `${fs1}px`;
       // une seule rangée tant qu'elle tient, sur la même grille de cinq colonnes
-      const col = Math.max(...l.tech.map((k) => k.L)) + 10, cols = borne(Math.floor(dispo / col), 2, 5), pasX = dispo / cols, rangs = Math.ceil(l.tech.length / cols);
+      const col = Math.max(...l.tech.map((k) => k.L)) + 10, tient5 = borne(Math.floor(dispo / col), 2, 5), rangs = Math.ceil(l.tech.length / tient5);
+      // plusieurs rangées : aussi pleines l'une que l'autre, jamais un logo tout seul en dessous
+      const cols = rangs > 1 ? Math.ceil(l.tech.length / rangs) : tient5, pasX = dispo / cols;
       let x = L - pp - largeur(l, noms);
       l.tech.forEach((k, j) => {
         k.x0 = x; k.y0 = (f - k.H * s0) / 2; x += (noms ? k.N * s0 : tf) + ecart;
@@ -151,7 +158,7 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       });
     });
     // tout fermé : la même hauteur en six parts égales, et des titres et logos agrandis d'autant que la largeur le permet
-    const F = (f * (N - 1) + o) / N, plein = Math.max(...lignes.map((l, i) => em[i] * fs0 + largeur(l, noms))), grand = borne((L - marge - pp - (mob ? 14 : 48)) / plein, 1, mob ? 1.25 : 1.42);
+    const F = (f * (N - 1) + o) / N, plein = Math.max(...lignes.map((l, i) => em[i] * fs0 + largeur(l, noms))), grand = borne((L - marge - pp - (mob ? 14 : 48)) / plein, 1, mob ? 1.25 : noms ? 1.42 : Math.max(1, (f * 0.47) / fs0));      // sans les noms, il reste beaucoup de place : les titres ne grossissent pas d'un coup
     G = { F, grand, droite: L - pp, t, x0: liste.getBoundingClientRect().left - scene.getBoundingClientRect().left, H, W, L, marge, f, o, fs0, fs1, s0, noms, padH, y0, mob };
     lignes.forEach((l, i) => { l.el.style.height = `${i === actif ? o : actif < 0 ? F : f}px`; });
     // le titre dans le masque : même police, étirée à la largeur exacte du titre affiché
@@ -163,8 +170,16 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       dimensionner();
     }
     souris.x = souris.tx = W * 0.72; souris.y = H * 0.35;
-    sale = true;
+    // tout est placé tout de suite : sans cela, les titres restaient à leur taille naturelle, énormes, jusqu'à l'arrivée sur la section
+    poser(entree); sale = true;
   }
+
+  // la fenêtre change de taille : la section suit dans la même image, sans attendre la mesure de toute la page
+  let vue = 0, place = 0, dernier = 0;
+  new ResizeObserver(() => {
+    if (!G || (liste.clientWidth === place && (innerHeight === vue || matchMedia('(hover: none)').matches))) return;
+    mesurer(); piece.maj(scrollY, innerHeight, dernier, 0);
+  }).observe(liste);
 
   const bande = (i, p) => noir[i] * doux(p * 1.9 - i * 0.16);
   function poser(p) {
@@ -241,12 +256,13 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
   }
 
   activer(-1); av = 1;                                     // rien d'ouvert : c'est au visiteur de choisir
-  return {
+  const piece = {
     choisir, etat: () => ({ niveau: qualite.niveau, actif, survol, w: [...w], G, haut }),
     mesurer,
     lacher() { gabarit(); },
     maj(y, v, t, dt) {
       if (!G) return;
+      dernier = t;
       const s = haut - y;                                    // haut de la scène dans l'écran
       if (s > v * 1.05 || s < -G.H) return;
       // l'ouverture : les six w glissent ensemble vers leur cible, leur somme reste donc entre 0 et 1
@@ -292,4 +308,5 @@ export function creerCompetences({ section, lenis, images, hauteur = () => inner
       sale = false;
     },
   };
+  return piece;
 }
