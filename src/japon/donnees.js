@@ -63,10 +63,10 @@ export const ETAPES = [
     texte: 'Les cerfs s’y promènent en liberté, dans le parc, devant les sanctuaires et jusqu’au milieu de la route.',
     photos: [
       { nom: 'todaiji', r: 1.777, x: 0.5, titre: 'Tōdai-ji', date: '15 août, 9 h 26' },
-      { nom: 'cerfs', r: 1.777, x: 0.62, titre: 'Cerfs du parc', date: '15 août, 7 h 40' },
-      { nom: 'route', r: 1.777, x: 0.76, titre: 'Cerfs au milieu de la route', date: '15 août, 7 h 41' },
-      { nom: 'cerf', r: 1.775, x: 0.45, titre: 'Cerf', date: '15 août, 12 h 12' },
-      { nom: 'faon', r: 1.775, x: 0.6, titre: 'Jeune cerf', date: '15 août, 12 h 34' },
+      { nom: 'cerfs', r: 1.777, x: 0.62, titre: 'Parc de Nara', date: '15 août, 7 h 40' },
+      { nom: 'route', r: 1.777, x: 0.76, titre: 'Nara', date: '15 août, 7 h 41' },
+      { nom: 'cerf', r: 1.775, x: 0.45, titre: 'Sébastien', date: '15 août, 12 h 12' },
+      { nom: 'faon', r: 1.775, x: 0.6, titre: 'Tōdai-ji', date: '15 août, 12 h 34' },
     ],
   },
 ];
