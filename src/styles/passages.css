@@ -5,14 +5,14 @@ main {
   isolation: isolate;
 }
 
-/* ---- la plongée : deux fois plus de scroll (340 → 680, 280 → 560 sur téléphone) */
+/* ---- la plongée : elle s'arrête avec la dernière diode (VOL_FIN dans hero/scene.js) ; --hold : le temps de lire le texte */
 .hero--door {
-  --flight: 680svh;
-  --hold: 165svh;
+  --flight: 585svh;
+  --hold: 105svh;
 }
 @media (width<=760px) {
   .hero--door {
-    --flight: 560svh;
+    --flight: 482svh;
   }
 }
 

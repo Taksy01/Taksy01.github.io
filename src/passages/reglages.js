@@ -8,7 +8,8 @@
 
 export const REGLAGES = {
   // Présentation (à partir de la fin de la plongée)
-  texteDebut: -0.45, texteFin: 0.75,     // le texte s'écrit entre ces deux points
+  texteDebut: -0.95, texteFin: 0.25,     // le texte s'écrit entre ces deux points ; il commence quand il ne reste que quelques diodes au bord
+  menu: 0.7,                             // le menu arrive avant la fin de la plongée, juste après les premiers mots
   douceur: 0.4,                          // demi-longueur du démarrage progressif de la page
   // Titre du parcours : il ralentit sur cette distance avant et après son point d'arrêt, puis repart de la même façon
   arret: 0.3, reprise: 0.15,

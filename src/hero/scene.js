@@ -7,6 +7,8 @@ import { borne } from '../coeur/outils.js';
 import { FS_NOM, FS_VITESSE } from './shaders.js';
 import { creerNom } from './nom.js';
 
+// le vol s'arrête là : au-delà, toutes les diodes ont sauté et il ne reste que la page, vide
+export const VOL_FIN = 0.86;
 const Z_DEPART = 12, FOCALE = 1.6, PROF_MUR = 1;
 const PIXELS = 42e5, PIXELS_VOL = 16e5;                              // au repos, l'image est simple ; en vol, chaque pixel marche dans le relief
 const DENSITE = Math.max(1, devicePixelRatio || 1);
@@ -132,6 +134,6 @@ export function creerHero(canvas, { gsap, ScrollTrigger, section, src, lignes = 
   let minuterie = 0; new ResizeObserver(() => { clearTimeout(minuterie); minuterie = setTimeout(dimensionner, 120); }).observe(canvas);
   document.fonts?.ready?.then(() => { police = true; dimensionner(true); });
   ScrollTrigger.create({ trigger: section, start: 'top bottom', end: 'bottom top', onToggle: (e) => { visible = e.isActive; } });
-  gsap.ticker.add((_, ms) => { if (visible && !retenu && vue.p < 1) dessiner(Math.min(ms, 50) / 1000); });
+  gsap.ticker.add((_, ms) => { if (visible && !retenu && vue.p < VOL_FIN) dessiner(Math.min(ms, 50) / 1000); });
   return { montee, vue, voler, essayer, pret, ok: true, retenir: (oui) => { retenu = oui; }, prechauffer: () => dessiner(0) };
 }

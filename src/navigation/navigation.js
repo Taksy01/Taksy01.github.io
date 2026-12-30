@@ -1,6 +1,7 @@
 // Où commence chaque section, et ce que font les liens internes.
 import { $, $$ } from '../coeur/outils.js';
 import { ScrollTrigger, gsap, hauteurEcran as v, lenis, reduit } from '../coeur/page.js';
+import { REGLAGES } from '../passages/reglages.js';
 import { creerRail } from './barre.js';
 import { creerSaut } from './passage.js';
 
@@ -11,7 +12,7 @@ export function monterNavigation({ finPlongee }) {
   const sections = $$('main > section'), barre = creerRail({ rail: $('.rail') });
   // la position du scroll à partir de laquelle on considère qu'on est dans la section
   const seuil = (s) => {
-    if (s.id === 'concept' && finPlongee()) return finPlongee() - v() * 0.25;
+    if (s.id === 'concept' && finPlongee()) return finPlongee() - v() * (REGLAGES.menu + 0.05);
     if (!reduit && ['parcours', 'dossiers', 'passions'].includes(s.id)) return s.offsetTop - v() * 0.36;
     return s.id === 'projets' ? s.offsetTop - v() * 0.24 : Math.max(0, s.offsetTop - 64);
   };
