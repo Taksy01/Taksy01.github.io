@@ -1,86 +1,53 @@
-// La page Jeux vidéo : un paysage d'Elden Ring, les six jeux terminés à 100 %, puis les jeux que j'ai faits.
+// La page Jeux vidéo : une grande illustration par jeu, l'une après l'autre, puis les jeux qu'Alexandre a faits.
 // Tout est du HTML d'abord ; sans WebGL, les images restent fixes et la page entière.
-import { $, $$, borne, melanger as mix } from '../coeur/outils.js';
-import { reduit } from '../coeur/page.js';
-import { DOSSIER, JEUX, MONDE } from './donnees.js';
+import { $, $$, melanger as mix } from '../coeur/outils.js';
+import { VIDEO, reduit } from '../coeur/page.js';
+import { DOSSIER, JEUX, LES_MIENS, PROFIL } from './donnees.js';
 
-const total = JEUX.reduce((a, j) => a + j.succes, 0);
-const html = () => `
-  <section class="jv__monde" aria-labelledby="jv-titre">
-    <div class="jv__image"><img src="${DOSSIER}${MONDE}.webp" alt="Un paysage d’Elden Ring, une colline couverte de tombes et un château dans la brume" decoding="async"/><canvas data-jv-monde aria-hidden="true"></canvas></div>
-    <div class="jv__lieu"><h3 id="jv-titre">Elden Ring, Sekiro et Dark Souls</h3><i></i>
-      <p>Des jeux connus pour leur difficulté, tous créés par le studio japonais FromSoftware. J’en ai terminé six à 100 %, soit ${total} succès.</p>
-      <p class="jv__note">Un succès récompense un défi précis, comme battre un boss ou trouver un objet caché. À 100 %, tous les défis du jeu sont réussis.</p></div>
-  </section>
-  <section class="jv__liste" aria-labelledby="jv-six"><canvas data-jv-fond aria-hidden="true"></canvas>
-    <div class="wrap jv__menu">
-      <div class="jv__noms"><h3 id="jv-six">Six jeux à 100 %</h3>
-        <div role="tablist" aria-orientation="vertical" aria-labelledby="jv-six">${JEUX.map((j, i) => `<button type="button" role="tab" id="jv-o${i}" aria-controls="jv-jeu" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-jeu="${i}">${j.nom}</button>`).join('')}</div></div>
-      <div class="jv__details" id="jv-jeu" role="tabpanel" aria-labelledby="jv-o0">${JEUX.map((j, i) => `<div class="jv__jeu${i ? '' : ' la'}" ${i ? 'aria-hidden="true"' : ''}>
-        <h4>${j.nom}</h4><p>${j.texte}</p>
-        <dl><div><dt>Terminé à 100 % le</dt><dd>${j.date}</dd></div><div><dt>Succès</dt><dd>${j.succes} sur ${j.succes}</dd></div><div><dt>Temps de jeu</dt><dd${j.heures ? `>${j.heures} heures` : ' class="jv__trou">à compléter'}</dd></div></dl>
-        ${j.image ? '' : '<span class="jv__trou jv__attente">Emplacement de ta capture</span>'}</div>`).join('')}</div>
-    </div>
-  </section>
-  <section class="jv__fin" aria-labelledby="jv-faits"><canvas data-jv-fin aria-hidden="true"></canvas>
-    <div class="wrap"><h3 id="jv-faits">Les jeux que j’ai faits</h3><i></i>
-      <p>J’ai conçu trois jeux complets, un jeu de tir sur Android, un jeu de minage en ligne et un jeu de parcours chronométré.</p>
-      <p>En Terminale, j’ai programmé CyberShotMan, un jeu de tir en Python. Sa suite, réalisée en équipe à l’IUT, se joue sur Wii.</p>
-      <p class="jv__credit">Images d’Elden Ring © Bandai Namco Entertainment, FromSoftware</p></div>
-  </section>`;
+const steam = '<i class="jv__steam" aria-hidden="true"></i>';
+const html = () => `${JEUX.map((j, i) => `
+  <section class="jv__jeu${i ? '' : ' jv__jeu--grand'}" data-jeu="${i}" aria-label="${j.nom}"><img src="${DOSSIER}${j.image}.webp" alt="L’illustration officielle de ${j.nom}" ${i ? 'loading="lazy"' : ''} decoding="async"/><canvas aria-hidden="true"></canvas>
+    ${i ? '' : `<a class="jv__profil" href="${PROFIL.lien}" target="_blank" rel="noopener"><img src="${DOSSIER}${PROFIL.image}.webp" alt="" width="44" height="44"/><span><b>${PROFIL.nom}</b><span>${steam}Mon profil Steam</span></span></a>`}
+    <p class="jv__succes${j.enHaut ? ' jv__succes--haut' : ''}">${steam}<b>${j.succes} succès sur ${j.succes}</b>${j.heures ? `<span>${j.heures} heures de jeu</span>` : ''}</p>
+  </section>`).join('')}
+  <section class="jv__miens" aria-labelledby="jv-miens"><h3 id="jv-miens">Et ceux que je développe</h3>
+    <div>${LES_MIENS.map(([nom, v]) => `<figure><video muted loop playsinline preload="none" poster="${VIDEO}${v}.jpg" src="${VIDEO}${v}.mp4" aria-hidden="true"></video><figcaption>${nom}</figcaption></figure>`).join('')}</div>
+    <p class="jv__credit">Illustrations © FromSoftware, Bandai Namco Entertainment, Activision</p></section>`;
 
-const PLANS = [...['ciel', 'fond', 'devant'].map((n) => (matchMedia('(max-width: 760px)').matches ? `${n}-m` : n)), 'devant-relief'];
+const petit = () => matchMedia('(max-width: 760px)').matches, fichier = (j) => (j.plan && petit() ? `${j.image}-m` : j.image);
 let avance = null;                                          // compilé dès le survol de la carte
 export function preparerJeux() {
-  avance ??= import('./scenes.js').then((m) => m.creerScenes()).then((w) => { if (w) { PLANS.forEach((n) => w.image(n)); JEUX.forEach((j) => w.image(j.image)); } return w; }).catch(() => null);
+  avance ??= Promise.all([import('./scenes.js').then((m) => m.creerScenes()), document.fonts.load('900 100px "Archivo Titre"', 'ÉA').catch(() => {})]).then(([w]) => { if (w) { w.image(fichier(JEUX[0])); w.image(JEUX[0].plan); } return w; }).catch(() => null);
   return avance;
 }
 
 export function monterJeux(hote, e, { racine }) {
   const boite = document.createElement('div'); boite.className = 'jv'; boite.innerHTML = html(); hote.classList.add('fp__page--jeux'); hote.prepend(boite);
-  const q = (n) => $(`[data-jv-${n}]`, boite), cMonde = q('monde'), cFond = q('fond'), cFin = q('fin'), ctx = new Map([cMonde, cFond, cFin].map((c) => [c, c.getContext('2d')]));
-  const onglets = $$('[data-jeu]', boite), fiches = $$('.jv__jeu', boite), details = $('.jv__details', boite), petit = matchMedia('(max-width: 760px)').matches;
-  let W3 = null, vivant = true, lance = false, temps = 20, passe = 0, sale = true, voulu = 0, de = 0, vers = 0, p = 1, fin = 1, lent = 12, souris = [0, 0], oeil = [0, 0]; const vus = new Set();
+  const bandes = $$('[data-jeu]', boite).map((s, i) => ({ s, c: $('canvas', s), x: $('canvas', s).getContext('2d'), jeu: JEUX[i], i, p: reduit ? 1 : 0, vue: false, lance: reduit, souris: [0, 0], oeil: [0, 0] }));
+  let W3 = null, vivant = true, lance = false, temps = 20, passe = 0, sale = true, fin = 1, lent = 12;
 
-  /* ---- la liste */
-  function choisir(n) {
-    if (n === voulu) return; voulu = n; sale = true; onglets.forEach((b, i) => { b.setAttribute('aria-selected', i === n); b.tabIndex = i === n ? 0 : -1; }); details.setAttribute('aria-labelledby', `jv-o${n}`);
-    fiches.forEach((f, i) => { f.classList.toggle('la', i === n); f.toggleAttribute('aria-hidden', false); if (i !== n) f.setAttribute('aria-hidden', 'true'); });
-  }
-  onglets.forEach((b, i) => {
-    b.addEventListener('click', () => choisir(i)); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') choisir(i); });
-    b.addEventListener('keydown', (ev) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key], n = ev.key === 'Home' ? 0 : ev.key === 'End' ? JEUX.length - 1 : d ? (i + d + JEUX.length) % JEUX.length : -1; if (n < 0) return; ev.preventDefault(); choisir(n); onglets[n].focus({ preventScroll: true }); });
-  });
+  for (const q of bandes) { q.s.addEventListener('pointermove', (ev) => { if (ev.pointerType !== 'mouse') return; const b = q.s.getBoundingClientRect(); q.souris = [(ev.clientX - b.left) / b.width * 2 - 1, (ev.clientY - b.top) / b.height * 2 - 1]; }); q.s.addEventListener('pointerleave', () => { q.souris = [0, 0]; }); }
+  const trouver = (el) => bandes.find((q) => q.s === el);
+  const proche = new IntersectionObserver((l) => { for (const x of l) trouver(x.target).vue = x.isIntersecting; sale = true; }, { root: racine, rootMargin: '25% 0px' });
+  const arrive = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { trouver(x.target).lance = true; x.target.classList.add('vu'); arrive.unobserve(x.target); } }, { root: racine, threshold: 0.22 }); bandes.forEach((q) => { proche.observe(q.s); arrive.observe(q.s); });
+  const films = new IntersectionObserver((l) => { for (const x of l) { if (x.isIntersecting && !reduit) x.target.play().catch(() => {}); else x.target.pause(); } }, { root: racine, threshold: 0.2 }); $$('video', boite).forEach((v) => films.observe(v));
 
-  /* ---- la souris déplace un peu le regard */
-  const monde = $('.jv__monde', boite); monde.addEventListener('pointermove', (ev) => { if (ev.pointerType !== 'mouse') return; const b = monde.getBoundingClientRect(); souris = [(ev.clientX - b.left) / b.width * 2 - 1, (ev.clientY - b.top) / b.height * 2 - 1]; }); monde.addEventListener('pointerleave', () => { souris = [0, 0]; });
-
-  /* ---- ce qu'on voit */
-  const oeilleton = new IntersectionObserver((l) => { for (const x of l) { if (x.isIntersecting) vus.add(x.target); else vus.delete(x.target); } sale = true; }, { root: racine, rootMargin: '10% 0px' }); [cMonde, cFond, cFin].forEach((c) => oeilleton.observe(c));
-  const arrive = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { arrive.unobserve(x.target); x.target.classList.add('vu'); } }, { root: racine, threshold: 0.35 }); $$('.jv__lieu, .jv__fin .wrap', boite).forEach((x) => arrive.observe(x));
-
-  /* ---- le dessin */
-  function toile(c, max) { const w = c.clientWidth, h = c.clientHeight, k = Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(max * fin / (w * h))), a = Math.max(1, Math.round(w * k)), b = Math.max(1, Math.round(h * k)); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } return [a, b]; }
-  function dessiner(dt) {
-    const k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v)), n = petit ? 0.45 : 1;
-    if (vus.has(cMonde)) {
-      const plans = PLANS.map((n) => W3.image(n)), seul = [Math.sin(temps * 0.13) * 0.25, 0]; oeil = oeil.map((a, i) => mix(a, reduit ? 0 : (souris[i] * 0.75 + seul[i]) * (i ? -0.012 : -0.024), k(2.2)));
-      if (plans.every((x) => x.la)) { const [w, h] = toile(cMonde, 1.9e6); W3.monde(ctx.get(cMonde), w, h, temps, { plans, vue: [mix(0.36, 0.5, borne((w / h - 0.6) / 0.9)), 0.5, 0.965], oeil, nombre: Math.round(90 * n) }); cMonde.classList.add('pret'); }
-    }
-    if (p < 1) { p = reduit ? 1 : Math.min(1, p + dt / 1.4); if (p === 1) de = vers; }
-    if (p === 1 && voulu !== vers) { de = vers; vers = voulu; p = reduit ? 1 : 0; }
-    if (vus.has(cFond)) { const [w, h] = toile(cFond, 1.5e6), x = p * p * (3 - 2 * p); W3.jeux(ctx.get(cFond), w, h, temps, { de: JEUX[de], vers: JEUX[vers], p: x, large: cFond.clientWidth > 760, nombre: Math.round(46 * n) }); }
-    if (vus.has(cFin)) { const [w, h] = toile(cFin, 9e5); W3.fin(ctx.get(cFin), w, h, temps, Math.round(80 * n)); }
+  function dessiner(q, dt) {
+    const img = W3.image(fichier(q.jeu)), plan = W3.image(q.jeu.plan); if (!img.la || (plan && !plan.la)) return;
+    const w = q.c.clientWidth, h = q.c.clientHeight, k = Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(2.1e6 * fin / (w * h))), a = Math.round(w * k), b = Math.round(h * k); if (q.c.width !== a || q.c.height !== b) { q.c.width = a; q.c.height = b; }
+    if (q.lance && q.p < 1) q.p = Math.min(1, q.p + dt / (q.i ? 1.5 : 2)); const v = 1 - Math.exp(-dt * 2.4), doux = 1 - (1 - q.p) ** 1.6;
+    if (!reduit) q.oeil = q.oeil.map((o, i) => mix(o, (q.souris[i] * 0.8 + (i ? 0 : Math.sin(temps * 0.14 + q.i) * 0.2)) * (i ? -0.010 : -0.016), v));
+    W3.dessiner(q.x, a, b, temps + q.i * 13, q.jeu, img, plan, { p: doux, pas: Math.max(5, Math.min(9, w / 130)) * k, oeil: q.oeil, haut: q.i ? 1 : 0, enPile: h > w, grains: reduit ? 0 : petit() ? 0.5 : 1 }); q.s.classList.add('pret');
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const ms = t - passe, dt = Math.min(0.05, ms / 1000); passe = t; if (!W3 || document.hidden) return; if (W3.perdu()) { sansWebgl(); return; }
-    if (vus.size && ms < 200) { lent = mix(lent, ms, 0.03); if (lent > 24 && fin > 0.35) { fin *= 0.7; lent = 10; } }      // si la machine peine, l'image s'allège d'un cran
-    if (!reduit) temps += dt; else if (!sale && $('img', monde).complete && cMonde.classList.contains('pret')) return; sale = false; dessiner(dt);
+    const vues = bandes.filter((q) => q.vue); if (vues.length && ms < 200) { lent = mix(lent, ms, 0.03); if (lent > 24 && fin > 0.35) { fin *= 0.7; lent = 10; } }      // si la machine peine, l'image s'allège d'un cran
+    if (reduit && !sale && vues.every((q) => q.s.classList.contains('pret'))) return; sale = false; if (!reduit) temps += dt; vues.forEach((q) => dessiner(q, dt));
   };
-  function sansWebgl() { W3?.detruire(); W3 = null; avance = null; boite.classList.add('jv--fixe'); }
+  function sansWebgl() { W3?.detruire(); W3 = null; avance = null; boite.classList.remove('jv--gl'); boite.classList.add('jv--fixe'); }
   requestAnimationFrame(image); const surTaille = () => { sale = true; }; addEventListener('resize', surTaille);
   return {
     async eclairer() { if (lance) return; lance = true; const w = await preparerJeux(); if (!vivant) return; if (!w) { sansWebgl(); return; } W3 = w; sale = true; boite.classList.add('jv--gl'); },
-    detruire() { vivant = false; oeilleton.disconnect(); arrive.disconnect(); removeEventListener('resize', surTaille); if (W3) { W3.detruire(); avance = null; } W3 = null; },
+    detruire() { vivant = false; [proche, arrive, films].forEach((o) => o.disconnect()); removeEventListener('resize', surTaille); if (W3) { W3.detruire(); avance = null; } W3 = null; },
   };
 }

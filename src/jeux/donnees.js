@@ -1,12 +1,14 @@
-// Ce que montre la page Jeux vidéo. Dates et succès relevés sur le profil Steam public ; du plus ancien au plus récent.
+// La page Jeux vidéo : une grande illustration par jeu. Succès, dates et heures relevés sur le profil Steam d'Alexandre.
 export const DOSSIER = './jeux/';
-export const MONDE = 'entre-terre';                         // l'ouverture en une seule image, pour la liste et pour les navigateurs sans WebGL
-// image : une capture dans public/jeux, avec la partie à montrer (centre, zoom) ; sans image, un décor d'attente de cette teinte
+export const PROFIL = { nom: 'Taksy09', image: 'profil', lien: 'https://steamcommunity.com/profiles/76561198059800866' };
+// centre : ce qu'on garde quand l'écran coupe l'image ; plan : le détourage qui fait passer le titre derrière le personnage ;
+// air : ce qui vole devant l'image [couleur, sens (1 monte, -1 tombe), vitesse, combien]
 export const JEUX = [
-  { nom: 'Elden Ring', texte: 'Un grand monde ouvert, à explorer à pied ou à cheval.', date: '11 février 2025', succes: 42, image: MONDE, vue: [0.36, 0.33, 0.62], teinte: [0.60, 0.44, 0.20] },
-  { nom: 'Sekiro', texte: 'Un jeu de sabre dans le Japon féodal, où tout se joue sur la parade.', date: '26 juin 2025', succes: 34, teinte: [0.62, 0.25, 0.13] },
-  { nom: 'Elden Ring Nightreign', texte: 'Des parties courtes, souvent à trois, qui finissent par un grand combat.', date: '14 février 2026', succes: 37, heures: 211, teinte: [0.22, 0.30, 0.52] },
-  { nom: 'Dark Souls Remastered', texte: 'Le premier Dark Souls, sorti en 2011 et remis à neuf en 2018.', date: '16 avril 2026', succes: 41, teinte: [0.50, 0.38, 0.22] },
-  { nom: 'Dark Souls III', texte: 'Le dernier de la trilogie, sorti en 2016.', date: '6 mai 2026', succes: 43, teinte: [0.55, 0.30, 0.16] },
-  { nom: 'Dark Souls II', texte: 'Le deuxième Dark Souls, sorti en 2014.', date: '7 septembre 2026', succes: 38, teinte: [0.26, 0.42, 0.42] },
+  { nom: 'Elden Ring', image: 'elden-ring', plan: 'elden-ring-plan', r: 3840 / 1240, centre: [0.5, 0.5], succes: 42, heures: 489, air: [[1.0, 0.62, 0.24], 1, 1, 80] },
+  { nom: 'Elden Ring Nightreign', image: 'nightreign', r: 1208 / 560, centre: [0.5, 0.4], succes: 37, heures: 211, air: [[0.55, 0.68, 1.0], 1, 0.8, 60] },
+  { nom: 'Dark Souls III', image: 'dark-souls-3', r: 1212 / 560, centre: [0.5, 0.3], succes: 43, air: [[1.0, 0.45, 0.12], -1, 0.8, 70] },
+  { nom: 'Dark Souls II', image: 'dark-souls-2', r: 1208 / 560, centre: [0.5, 0.5], enHaut: true, succes: 38, air: [[0.85, 0.80, 0.70], 1, 0.5, 45] },
+  { nom: 'Dark Souls Remastered', image: 'dark-souls', r: 1212 / 564, centre: [0.5, 0.4], succes: 41, air: [[1.0, 0.42, 0.10], 1, 1.6, 80] },
+  { nom: 'Sekiro', image: 'sekiro', r: 1208 / 564, centre: [0.5, 0.4], succes: 34, air: [[1.0, 0.34, 0.08], 1, 2, 90] },
 ];
+export const LES_MIENS = [['Shape Madness', 'shape-madness'], ['Deepvale', 'deepvale'], ['Poly Rush', 'polyrush']];
