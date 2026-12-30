@@ -165,6 +165,34 @@
   border-radius: 14px;
   background: var(--ink-2);
 }
+/* deux grandes images, puis la trilogie Dark Souls sur une ligne */
+.jv__jeux--cinq {
+  grid-template-columns: repeat(6, 1fr);
+}
+.jv__jeux--cinq > li {
+  grid-column: span 2;
+}
+.jv__jeux--cinq > li:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.jv__etagere {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  border-bottom: 1px solid rgb(201 210 221 / 0.22);
+}
+.jv__etagere span {
+  display: block;
+  aspect-ratio: 1;
+  background: url("/jeux/figurines.webp") calc(var(--i) * 100% / 11) 0 / 1200% 100%;
+  mix-blend-mode: lighten;
+}
+.jv__etagere > li {
+  opacity: 0;
+}
+.jv__etagere.vu > li {
+  opacity: 1;
+  transition: opacity 0.6s calc(var(--i) * 0.07s);
+}
 .jv__jeux--miens video {
   aspect-ratio: 16 / 10;
 }
@@ -212,15 +240,25 @@
   .jv__partie header {
     grid-template-columns: 1fr;
   }
-  .jv__jeux {
-    grid-template-columns: 1fr 1fr;
-  }
   .jv__jeux--miens {
     grid-template-columns: 1fr;
+  }
+  .jv__jeux--cinq > li {
+    grid-column: span 3;
+  }
+  .jv__jeux--cinq > li:first-child {
+    grid-column: span 6;
+  }
+  .jv__etagere {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .jv__jeux > li > :first-child {
     mask: none;
+  }
+  .jv__etagere > li {
+    opacity: 1;
   }
 }
