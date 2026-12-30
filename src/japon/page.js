@@ -148,7 +148,7 @@ export function monterJapon(hote, e, { racine, fp }) {
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et sert de lumière */
-  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], souris: null, avant: null, bouge: 0, eau: 0, duree: 0, tour: 0, pret: 0, fin: 1, lent: 0 }; let calques = null;
+  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], but: -0.75, souris: null, avant: null, bouge: 0, eau: 0, duree: 0, tour: 0, pret: 0, fin: 1, lent: 0 }; let calques = null;
   const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.bouge = 1; vue.eau = 5; vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {
     calques ??= Object.fromEntries(Object.entries(CALQUES).map(([n, a]) => [n, W3.photo(...a)])); if (!Object.values(calques).every((c) => c.la)) return;
@@ -158,7 +158,8 @@ export function monterJapon(hote, e, { racine, fp }) {
     vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 20 && vue.fin > 0.35) { vue.fin *= 0.70; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
     const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = 1;
     // la lumière suit la souris de gauche à droite ; sans elle, elle revient à sa place d'origine, en haut à gauche
-    const ou = m ? [(cadre[0] + m[0] * large[0] - 0.5) * F, 0.42] : [-0.75, 0.42]; vue.lampe = vue.lampe.map((a, i) => mix(a, ou[i], k(m ? 6 : 1.4)));
+    // deux lissages à la suite : elle part et s'arrête en douceur, comme un nuage qui passe, même si la souris est vive
+    vue.but = mix(vue.but, m ? (cadre[0] + m[0] * large[0] - 0.5) * F : -0.75, k(m ? 2.6 : 1.2)); vue.lampe[0] = mix(vue.lampe[0], vue.but, k(2.6));
     // le pinceau suit la souris ; sur un téléphone, il peint aussi tout seul en flânant
     vue.pinceau = [0.5 + 0.30 * Math.sin(temps * 0.31 + 2.6), 0.50 + 0.20 * Math.sin(temps * 0.47)]; const lib = vue.pinceau, bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
     W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0 }); vue.duree = 0; cNuit.classList.add('pret');
