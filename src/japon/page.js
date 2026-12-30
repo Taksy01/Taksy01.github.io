@@ -56,7 +56,7 @@ const html = (e) => `
 
 // Le WebGL se prépare dès qu'on approche de la carte : à l'ouverture, tout est déjà là. Un seul exemplaire à la fois.
 const petit = matchMedia('(max-width: 760px)').matches;
-const CALQUES = { jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], fond: ['paysage-fond', true], fondN: ['paysage-fond-relief'], ciel: ['paysage-ciel'] };
+const CALQUES = { feuilles: ['feuilles', true], jardin: [`paysage-jardin${petit ? '-m' : ''}`, true], jardinN: ['paysage-jardin-relief'], temple: [`paysage-temple${petit ? '-m' : ''}`, true], templeN: ['paysage-temple-relief'], fond: ['paysage-fond', true], fondN: ['paysage-fond-relief'], ciel: ['paysage-ciel'] };
 let avance = null;
 export function preparerJapon() {
   avance ??= import('./scenes.js').then((m) => m.creerScenes()).then((w) => { if (w) { ETAPES[0].photos.forEach((p) => w.photo(`${p.nom}-m`)); Object.values(CALQUES).forEach((a) => w.photo(...a)); w.photo('encre'); } return w; }).catch(() => null);
@@ -163,7 +163,7 @@ export function monterJapon(hote, e, { racine, fp }) {
     vue.pinceau = [0.5 + 0.30 * Math.sin(temps * 0.31 + 2.6), 0.50 + 0.20 * Math.sin(temps * 0.47)]; const lib = vue.pinceau, bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
     // la souris remue un peu l'air : la poussière et les feuilles sont emportées, puis ralentissent
     if (!reduit) for (const i of [0, 1]) { const v = m && vue.avant ? borne((bout[i] - de[i]) / Math.max(dt, 0.004), -2, 2) : 0; vue.elan[i] = mix(vue.elan[i], v * 0.035, k(v ? 3 : 0.9)); vue.vent[i] += vue.elan[i] * dt; }
-    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0, vent: vue.vent, grains: petit ? 75 : 170, feuilles: petit ? 7 : 14 }); vue.duree = 0; cNuit.classList.add('pret');
+    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0, vent: vue.vent, grains: petit ? 75 : 170, feuilles: petit ? 8 : 15 }); vue.duree = 0; cNuit.classList.add('pret');
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;
