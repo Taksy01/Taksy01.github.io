@@ -312,7 +312,7 @@ const TEXTES = [
     ],
     intro: 'En août 2026, j’ai passé deux semaines au Japon avec un ami, de Tokyo jusqu’à Nara.',
     // la mise en page de cette fiche est dans src/japon
-    body: ['Je m’intéresse à sa langue d’abord, puis à son histoire, sa cuisine et ses codes de politesse.'],
+    body: ['Je m’intéresse surtout à la langue, mais aussi à l’histoire, à la cuisine et aux règles de politesse.'],
     points: [],
     figure: [],
     figCap: '',
