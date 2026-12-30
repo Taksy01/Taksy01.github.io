@@ -6,7 +6,9 @@ import { couvrir } from '../coeur/page.js';
 import { geler } from '../coeur/qualite.js';
 import { baliser as ech } from '../fiches/outils.js';
 import { monterJapon, preparerJapon } from '../japon/page.js';
+import { monterJeux, preparerJeux } from '../jeux/page.js';
 
+const PAGES = { japon: [monterJapon, preparerJapon], jeux: [monterJeux, preparerJeux] };      // les passions qui ont leur propre décor
 const pas = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
 // passions : l'atelier, partagé avec le carrousel (sujets, temps, arret, aller) ; fiches : le contenu des trois fiches
@@ -16,22 +18,22 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
   const ctxs = new Map(), peindre = (n, el, vue) => { if (!ctxs.has(el)) ctxs.set(el, el.getContext('2d')); sujets[n].dessiner(el, ctxs.get(el), passions.temps(), vue); };
   let avantFocus = null, vitrine = null;
 
-  const carteJapon = cartes[fiches.findIndex((e) => e.id === 'japon')]; for (const n of ['pointerenter', 'focusin']) carteJapon?.addEventListener(n, preparerJapon);
+  fiches.forEach((e, i) => { for (const n of ['pointerenter', 'focusin']) if (PAGES[e.id]) cartes[i]?.addEventListener(n, PAGES[e.id][1]); });
 
   /* ---- la fiche d'une passion : la scène en plein écran, le nom devant, puis la page qui passe par-dessus */
   const defile = f('defile'), lieu = f('scene'), toile = f('fond'), titre = f('titre'), avantP = f('avant'), voile = f('voile'), bas = f('bas'), fermeB = f('close');
   const PLACE = [{ y: 0.265, y2: 0.20 }, { y: 0.235, y2: 0.13 }, { y: 0.275, y2: 0.17 }];      // hauteur du nom : en paysage, en portrait
   function page(n) {
     const e = fiches[n], s = fiches[(n + 1) % 3], p = document.createElement('article'); p.className = 'fp__page';
-    const corps = e.id === 'japon' ? '' : `<div class="wrap fp__corps">
+    const corps = PAGES[e.id] ? '' : `<div class="wrap fp__corps">
       <dl class="pv__meta">${e.meta.map(([a, b]) => `<div><dt class="mono">${a}</dt><dd>${ech(b)}</dd></div>`).join('')}</dl>
       <p class="pv__intro">${ech(e.intro)}</p>
       ${e.body.length || e.points.length ? `<div class="pv__cols${e.points.length ? '' : ' pv__cols--une'}"><div class="pv__text">${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}</div><ul class="pv__points">${e.points.map((q) => `<li>${ech(q)}</li>`).join('')}</ul></div>` : ''}
       ${e.figure.length ? `<figure class="pv__fig"><div class="pv__flow">${e.figure.map((q, i) => `${i ? '<i class="pv__arrow"></i>' : ''}<span class="pv__node mono">${ech(q)}</span>`).join('')}</div><figcaption class="mono">${ech(e.figCap)}</figcaption></figure>` : ''}</div>`;
     p.innerHTML = `${corps}
       <button type="button" class="fp__suite" style="--suite: ${['#ff6a4e', '#74d3e6', '#ffb54d'][(n + 1) % 3]}"><span class="mono">Passion suivante</span><b>${ech(s.title)}</b></button>`;
-    $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p))); if (s.id === 'japon') $('.fp__suite', p).addEventListener('pointerenter', preparerJapon);
-    vitrine?.detruire(); vitrine = e.id === 'japon' ? monterJapon(p, e, { racine: defile, fp }) : null;      // cette page a son propre décor
+    $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p))); if (PAGES[s.id]) $('.fp__suite', p).addEventListener('pointerenter', PAGES[s.id][1]);
+    vitrine?.detruire(); vitrine = PAGES[e.id]?.[0](p, e, { racine: defile, fp }) ?? null;
     return p;
   }
   let P1 = null, ouverte = null, t = 0, sens = 0, S = null, apres = false, rejoint = false, pousse = false;

@@ -1,0 +1,275 @@
+/* La page Jeux vidéo : noir, or terni, cendre. */
+@font-face {
+  font-family: "Garamond";
+  src: url(../polices/garamond-latin.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+.fp__page--jeux {
+  background: #050504;
+}
+.jv {
+  --noir: #050504;
+  --or: #c9ab6e;
+  --os: #e9e1cf;
+  --cendre: #a79f8f;
+  background: var(--noir);
+  color: var(--os);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+}
+.jv h3,
+.jv h4 {
+  margin: 0;
+  font-family: "Garamond", Garamond, Georgia, serif;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.jv p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.jv canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jv__monde {
+  position: relative;
+}
+.jv__image {
+  position: relative;
+  height: max(100svh, 48vw);
+}
+.jv__image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 36% 50%;
+  filter: brightness(0.78) contrast(1.1);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.jv__image canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.jv__image canvas.pret {
+  opacity: 1;
+}
+.jv__lieu {
+  position: relative;
+  margin-top: max(-30svh, -230px);
+  padding: 0 24px 15vh;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.5s ease-out;
+}
+.jv__lieu.vu,
+.jv__fin .wrap.vu {
+  opacity: 1;
+}
+.jv__lieu h3 {
+  font-size: clamp(38px, 6.1vw, 92px);
+  text-shadow:
+    0 0 34px rgb(0 0 0 / 0.75),
+    0 2px 6px rgb(0 0 0 / 0.6);
+}
+.jv__lieu > i,
+.jv__fin i {
+  width: min(620px, 82vw);
+  height: 1px;
+  margin: 20px 0 24px;
+  background: linear-gradient(90deg, transparent, var(--or) 30%, var(--or) 70%, transparent);
+}
+.jv__lieu p {
+  max-width: 36em;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.5;
+}
+.jv__lieu .jv__note {
+  margin-top: 14px;
+  font-size: clamp(15px, 1.15vw, 17px);
+  color: var(--cendre);
+}
+.jv__liste {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.jv__menu {
+  position: relative;
+  width: 100%;
+  padding-block: 84px;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) 1fr;
+  gap: clamp(28px, 6vw, 110px);
+  align-items: center;
+}
+.jv__noms h3 {
+  font-size: clamp(17px, 1.4vw, 20px);
+  color: var(--or);
+  padding: 0 20px 14px;
+}
+.jv__noms button {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  padding: clamp(9px, 1.5vh, 15px) 20px;
+  cursor: pointer;
+  font-family: "Garamond", Garamond, Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(22px, 2.3vw, 34px);
+  line-height: 1.15;
+  color: rgb(233 225 207 / 0.52);
+  transition: color 0.3s;
+}
+.jv__noms button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(201 171 110 / 0.75), transparent 88%) top / 100% 1px no-repeat,
+    linear-gradient(90deg, rgb(201 171 110 / 0.75), transparent 88%) bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, rgb(201 171 110 / 0.26), rgb(201 171 110 / 0.07) 60%, transparent 92%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.jv__noms button[aria-selected="true"] {
+  color: var(--os);
+}
+.jv__noms button[aria-selected="true"]::before {
+  opacity: 1;
+}
+.jv__noms button:focus-visible {
+  outline: 1px solid var(--or);
+  outline-offset: -1px;
+}
+.jv__details {
+  display: grid;
+  align-self: end;
+}
+.jv__jeu {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
+}
+.jv__jeu.la {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s 0.25s;
+}
+.jv__jeu h4 {
+  font-size: clamp(32px, 4vw, 62px);
+  text-shadow: 0 2px 20px rgb(0 0 0 / 0.7);
+}
+.jv__jeu p {
+  margin-top: 12px;
+  max-width: 30em;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+}
+.jv__jeu dl {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(22px, 3vw, 46px);
+  background: linear-gradient(90deg, rgb(201 171 110 / 0.6), transparent) top / 100% 1px no-repeat;
+}
+.jv__jeu dt {
+  font-size: 14px;
+  color: #bdb4a2;
+}
+.jv__jeu dd {
+  margin: 3px 0 0;
+  font-size: 17px;
+}
+.jv .jv__trou {
+  color: #8f8674;
+  font-style: italic;
+}
+.jv__attente {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 7px 13px;
+  font-size: 14px;
+  border: 1px dashed rgb(201 171 110 / 0.4);
+}
+.jv__fin {
+  position: relative;
+  padding: 17vh 0 14vh;
+}
+.jv__fin .wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+.jv__fin h3 {
+  font-size: clamp(32px, 4.2vw, 64px);
+}
+.jv__fin p {
+  max-width: 36em;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.55;
+}
+.jv__fin p + p {
+  margin-top: 14px;
+}
+.jv__fin p.jv__credit {
+  margin-top: 11vh;
+  font-size: 13px;
+  color: #857d6e;
+}
+.fp__page--jeux .fp__suite {
+  border-top: 0;
+}
+@media (max-width: 760px) {
+  .jv__image {
+    height: 88svh;
+  }
+  .jv__menu {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    align-content: end;
+    padding-block: 60px;
+  }
+  .jv__details {
+    order: -1;
+    align-self: auto;
+    min-height: 330px;
+  }
+  .jv__noms h3 {
+    padding-inline: 12px;
+  }
+  .jv__noms button {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jv__lieu,
+  .jv__fin .wrap,
+  .jv__jeu,
+  .jv__jeu.la {
+    transition: none;
+  }
+}
