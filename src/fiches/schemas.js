@@ -46,6 +46,9 @@ const pave = ([a0, h0, p0], [a1, h1, p1], tourner = (q) => q) => FACES.map(([nom
   const aire = e.reduce((t, [x, y], k) => { const [x2, y2] = e[(k + 1) % 4]; return t + x * y2 - x2 * y; }, 0);
   return aire < -1 ? [nom, trace(pts)] : null;
 }).filter(Boolean);
+// Les coins arrondis : chaque pavé est rétréci de ROND, puis un trait épais, aux angles ronds, lui rend sa taille.
+const ROND = 0.13;
+const rond = ([a0, h0, p0], [a1, h1, p1], tourner) => pave([a0 + ROND, h0 + ROND, p0], [a1 - ROND, h1 - ROND, p1], tourner);
 // Le personnage du jeu, avec ses vraies mesures. pose : l'angle de chaque cuisse, genou, bras et coude (près de nous, puis loin)
 const corps = ({ cuisses, genoux, bras, coudes, baisse = 0 }) => {
   const pivot = (angle, h0) => ([a, h, p]) => [a * Math.cos(angle) - (h - h0) * Math.sin(angle), h0 + a * Math.sin(angle) + (h - h0) * Math.cos(angle), p];
@@ -54,17 +57,17 @@ const corps = ({ cuisses, genoux, bras, coudes, baisse = 0 }) => {
     const deux = (q) => un(pivot(r2, haut - pli)(q));
     const b = (c, h) => [[-e / 2, haut - c - h / 2, p - l / 2], [e / 2, haut - c + h / 2, p + l / 2]];
     const sans = (faces, nom) => faces.filter(([n]) => n !== nom); // les deux bouts qui se touchent
-    return [...sans(pave(...b(pli + d2, h2), deux), 'dessus'), ...sans(pave(...b(d1, h1), un), 'dessous')];
+    return [...sans(rond(...b(pli + d2, h2), deux), 'dessus'), ...sans(rond(...b(d1, h1), un), 'dessous')];
   };
   const y = -baisse;
   const jambe = (k) => membre(2 + y, k ? 0.37 : -0.37, 0.68, 0.7, [1.1, 0.53], [1.1, 0.45], 1, cuisses[k], genoux[k]);
   const unBras = (k) => membre(3.82 + y, k ? 0.97 : -0.97, 0.42, 0.48, [1.08, 0.44], [1.14, 0.47], 0.9, bras[k], coudes[k]);
-  const torse = pave([-0.37, 2 + y, -0.73], [0.37, 4 + y, 0.73]);
-  const tete = pave([-0.5, 4 + y, -0.5], [0.5, 5 + y, 0.5]);
+  const torse = rond([-0.37, 2 + y, -0.73], [0.37, 4 + y, 0.73]);
+  const tete = rond([-0.5, 4 + y, -0.5], [0.5, 5 + y, 0.5]);
   // une seule couleur, en deux tons : le côté, et ce qui part dans la profondeur ; le bras et la jambe du fond sont tout entiers dans le second
   const peindre = (faces, loin) => {
     const d = (cote) => faces.filter(([nom]) => (nom === 'cote') === cote).map(([, t]) => t).join('');
-    return loin ? `<path class="p-ombre" d="${d(true)}${d(false)}"/>` : `<path class="p-trait" d="${d(true)}${d(false)}"/><path class="p-ombre" d="${d(false)}"/><path class="p-cote" d="${d(true)}"/>`;
+    return loin ? `<path class="p-ombre" d="${d(true)}${d(false)}"/>` : `<path class="p-trait" d="${d(true)}${d(false)}"/><path class="p-ombre" d="${d(true)}${d(false)}"/><path class="p-cote" d="${d(true)}"/>`;
   };
   return peindre(unBras(1), true) + peindre(jambe(1), true) + peindre(jambe(0)) + peindre([...torse, ...tete]) + peindre(unBras(0));
 };
@@ -79,7 +82,7 @@ const saut = () => {
   const perso = (a, h, pose, cl = '') => `<g class="saut__perso ${cl}" transform="translate(${plan([a, h, 0]).map((v) => v.toFixed(1)).join(' ')}) scale(0.7)">${corps(pose)}</g>`;
   const sol = (a0, a1) => pave([a0, -3, -2], [a1, 0, 2]).map(([nom, d]) => `<path class="s-${nom}" d="${d}"/>`).join('');
   const nom = (a) => `<text class="est-sol" x="${(plan([a, 0, -2])[0] + 22).toFixed(1)}" y="${(plan([0, 0, -2])[1] + 42).toFixed(1)}">Plateforme</text>`;
-  return `<div class="saut__cadre"><svg class="saut" viewBox="-330 -330 1000 446" role="img" aria-label="Schéma du saut, vu de côté : une touche pressée 0,115 seconde après le bord de la plateforme déclenche encore le saut, qui monte un peu moins haut et atteint la plateforme suivante.">
+  return `<div class="saut__cadre"><svg class="saut" style="--rond:${(2 * ROND * U).toFixed(1)}px" viewBox="-330 -330 1000 446" role="img" aria-label="Schéma du saut, vu de côté : une touche pressée 0,115 seconde après le bord de la plateforme déclenche encore le saut, qui monte un peu moins haut et atteint la plateforme suivante.">
     <rect class="saut__zone" x="0" y="-290" width="${(tard * U).toFixed(1)}" height="290"/>
     <g class="saut__sol">${sol(-7.2, 0)}${sol(bord, 15.2)}</g>
     <polyline class="saut__un" points="${arc(0, 0, 50, duree1)}"/><polyline class="saut__chute" points="${arc(0, 0, 0, T)}"/><polyline class="saut__deux" points="${arc(tard, -chute, v2, duree2)}"/>

@@ -1195,7 +1195,7 @@
   opacity: 0.22;
 }
 .saut__perso path {
-  stroke-width: 1;
+  stroke-width: calc(var(--rond) + 1px);
   stroke-linejoin: round;
 }
 .p-trait {
@@ -1203,7 +1203,7 @@
   stroke: #14171c;
 }
 .saut__perso .p-trait {
-  stroke-width: 4;
+  stroke-width: calc(var(--rond) + 4px);
 }
 .p-cote {
   fill: var(--ton);
