@@ -148,21 +148,22 @@ export function monterJapon(hote, e, { racine, fp }) {
     ecrits.forEach((q, i) => { if (q.age === null || q.fini) return; q.age += dt; const fin = RYTHMES[i].fin + 3; if (reduit || q.age > fin) { q.age = fin; q.fini = true; } if (q.age > 0) { const [w, h] = toile(q.c, 4e5); W3.pinceau(q.x, w, h, carte, i, q.age, RYTHMES[i]); } });
   }
   /* ---- le paysage : la souris pose la couleur, déplace un peu le regard et sert de lumière */
-  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], but: -0.75, souris: null, avant: null, bouge: 0, eau: 0, duree: 0, tour: 0, pret: 0, fin: 1, lent: 0 }; let calques = null;
-  const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.bouge = 1; vue.eau = 5; vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
+  const vue = { oeil: [0, 0], pinceau: [0.4, 0.5], lampe: [-0.75, 0.42], but: -0.75, vent: [0, 0], elan: [0, 0], souris: null, avant: null, eau: 0, duree: 0, pret: 0, fin: 1, lent: 0 }; let calques = null;
+  const zone = cNuit.parentNode; zone.addEventListener('pointermove', (ev) => { const b = zone.getBoundingClientRect(); vue.eau = 5; vue.souris = [(ev.clientX - b.left) / b.width - 0.5, (ev.clientY - b.top) / b.height - 0.5]; }); zone.addEventListener('pointerleave', () => { vue.souris = null; vue.avant = null; });
   function dessinerPaysage(dt) {
     calques ??= Object.fromEntries(Object.entries(CALQUES).map(([n, a]) => [n, W3.photo(...a)])); if (!Object.values(calques).every((c) => c.la)) return;
-    // sans mouvement, une image sur deux suffit au vent et à la fumée
-    vue.duree = Math.min(0.1, vue.duree + dt); vue.bouge -= dt; vue.eau -= dt; if (petit) vue.eau = 1; if (vue.bouge < 0 && !petit && vue.tour++ % 2 && cNuit.width > 300) return; dt = vue.duree;
+    vue.duree = Math.min(0.1, vue.duree + dt); vue.eau -= dt; if (petit) vue.eau = 1; dt = vue.duree;
     const [w, h] = toile(cNuit, 1.35e6 * vue.fin), A = w / h, F = 16 / 9, z = 0.975, large = A < F ? [z * A / F, z] : [z, z * F / A], cadre = [mix(0.5, 0.415, borne((F - A) / 0.9)), mix(0.5, 0.51, borne((A - F) / 0.4)), ...large], m = vue.souris, k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v));
     vue.lent = vue.pret === 1 ? mix(vue.lent, dt * 1000, 0.04) : 12; if (vue.lent > 20 && vue.fin > 0.35) { vue.fin *= 0.70; vue.lent = 8; }      // si la machine peine, l'image s'allège d'un cran
     const regard = m ? [m[0] * 2, m[1] * 2] : [0, 0]; vue.oeil = vue.oeil.map((a, i) => mix(a, reduit ? 0 : regard[i], k(2.2))); vue.pret = 1;
     // la lumière suit la souris de gauche à droite ; sans elle, elle revient à sa place d'origine, en haut à gauche
-    // deux lissages à la suite : elle part et s'arrête en douceur, comme un nuage qui passe, même si la souris est vive
-    vue.but = mix(vue.but, m ? (cadre[0] + m[0] * large[0] - 0.5) * F : -0.75, k(m ? 2.6 : 1.2)); vue.lampe[0] = mix(vue.lampe[0], vue.but, k(2.6));
+    // deux lissages à la suite : elle part et s'arrête en douceur, même si la souris est vive
+    vue.but = mix(vue.but, m ? (cadre[0] + m[0] * large[0] - 0.5) * F : -0.75, k(m ? 7 : 1.6)); vue.lampe[0] = mix(vue.lampe[0], vue.but, k(5));
     // le pinceau suit la souris ; sur un téléphone, il peint aussi tout seul en flânant
     vue.pinceau = [0.5 + 0.30 * Math.sin(temps * 0.31 + 2.6), 0.50 + 0.20 * Math.sin(temps * 0.47)]; const lib = vue.pinceau, bout = m ? [m[0] + 0.5, m[1] + 0.5] : lib, de = vue.avant ?? bout, peint = m || petit; vue.avant = peint ? bout : null;
-    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0 }); vue.duree = 0; cNuit.classList.add('pret');
+    // la souris remue un peu l'air : la poussière et les feuilles sont emportées, puis ralentissent
+    if (!reduit) for (const i of [0, 1]) { const v = m && vue.avant ? borne((bout[i] - de[i]) / Math.max(dt, 0.004), -2, 2) : 0; vue.elan[i] = mix(vue.elan[i], v * 0.035, k(v ? 3 : 0.9)); vue.vent[i] += vue.elan[i] * dt; }
+    W3.paysage(ctx.get(cNuit), w, h, calques, { cadre, oeil: vue.oeil, lampe: vue.lampe, pret: vue.pret, trait: [...de, ...bout], force: peint ? 1 : 0, rayon: petit ? 0.095 : 0.105, pas: vue.eau > 0 ? vue.duree : 0, vent: vue.vent, grains: petit ? 75 : 170, feuilles: petit ? 7 : 14 }); vue.duree = 0; cNuit.classList.add('pret');
   }
   const image = (t) => {
     if (!vivant) return; requestAnimationFrame(image); const dt = Math.min(0.05, (t - passe) / 1000); passe = t; if (!W3 || document.hidden) return;
