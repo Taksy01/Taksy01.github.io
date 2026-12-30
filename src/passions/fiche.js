@@ -33,7 +33,7 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
     p.innerHTML = `${corps}
       <button type="button" class="fp__suite" style="--suite: ${['#ff6a4e', '#74d3e6', '#ffb54d'][(n + 1) % 3]}"><span class="mono">Passion suivante</span><b>${ech(s.title)}</b></button>`;
     $('.fp__suite', p).addEventListener('click', () => suivante($('.fp__suite b', p))); if (PAGES[s.id]) $('.fp__suite', p).addEventListener('pointerenter', PAGES[s.id][1]);
-    vitrine?.detruire(); vitrine = PAGES[e.id]?.[0](p, e, { racine: defile, fp }) ?? null;
+    vitrine?.detruire(); vitrine = PAGES[e.id]?.[0](p, e, { racine: defile, fp, versPage }) ?? null;
     return p;
   }
   let P1 = null, ouverte = null, t = 0, sens = 0, S = null, apres = false, rejoint = false, pousse = false;
@@ -141,6 +141,11 @@ export function creerFichePassion({ gsap, lenis, passions, fiches, reduit = fals
     if (fiches.some((e) => '#' + e.id === location.hash)) history.replaceState(null, '', location.pathname + location.search);
     lenis.start(); if (avantFocus?.isConnected) avantFocus.focus({ preventScroll: true }); }
 
+  // un lien de la fiche vers une section du site : on ferme d'un fondu, sans repasser par la carte
+  async function versPage(cible) {
+    if (!ouverte || sens || rejoint) return; rejoint = true; const f = fp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduit ? 0 : 420, easing: 'ease-out', fill: 'forwards' });
+    lenis.start(); lenis.scrollTo(cible, { immediate: true, force: true }); await f.finished; rejoint = false; avantFocus = null; fini(); f.cancel();
+  }
   // le bouton, Échap et le retour du navigateur font la même chose
   const demander = () => { if (!ouverte) return; if (pousse && history.state?.pv) { pousse = false; history.back(); } else fermer(); };
   fermeB.addEventListener('click', demander); addEventListener('keydown', (e) => { if (e.key === 'Escape') demander(); });

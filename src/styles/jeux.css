@@ -37,7 +37,8 @@
   gap: 28px 64px;
   align-items: center;
 }
-.jv__intro > p {
+.jv__intro > p,
+.jv__creer p {
   max-width: 23em;
   font-family: var(--f-display);
   font-weight: 640;
@@ -47,7 +48,8 @@
   letter-spacing: -0.025em;
   text-wrap: pretty;
 }
-.jv__intro > p b {
+.jv__intro > p b,
+.jv__creer p b {
   font-weight: inherit;
   color: var(--red-hot);
 }
@@ -92,32 +94,19 @@
 .jv__partie {
   padding-block: clamp(44px, 7vh, 76px);
 }
-.jv__partie header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 48px;
-  align-items: end;
-  margin-bottom: clamp(24px, 4vh, 40px);
-}
-.jv__partie h3 {
+.jv__partie h3,
+.jv__autres h3 {
   font-size: clamp(28px, 3.9vw, 58px);
+  margin-bottom: clamp(24px, 4vh, 40px);
   text-transform: uppercase;
   text-wrap: balance;
-}
-.jv__partie header p {
-  max-width: 34em;
-  font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.5;
-  color: var(--slate-2);
-  text-wrap: pretty;
 }
 .jv__jeux {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(26px, 4vh, 38px) clamp(14px, 1.8vw, 26px);
 }
-.jv__jeux img,
-.jv__jeux video {
+.jv__jeux img {
   display: block;
   width: 100%;
   aspect-ratio: 604 / 282;
@@ -215,40 +204,19 @@
     text-shadow: 0 0 18px rgb(255 226 170 / 0.85);
   }
 }
-.jv__etagere {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  border-bottom: 1px solid rgb(201 210 221 / 0.22);
-}
-.jv__etagere span {
-  display: block;
-  aspect-ratio: 1;
-  background: url("/jeux/figurines.webp") calc(var(--i) * 100% / 11) 0 / 1200% 100%;
-  mix-blend-mode: lighten;
-}
-.jv__etagere > li {
-  opacity: 0;
-}
-.jv__etagere.vu > li {
-  opacity: 1;
-  transition: opacity 0.6s calc(var(--i) * 0.07s);
-}
-.jv__jeux--miens video {
-  aspect-ratio: 16 / 10;
-}
 /* à l'arrivée, l'image s'allume point par point, comme le mur de l'accueil */
-.jv__jeux :is(img, video) {
+.jv__jeux img {
   mask: radial-gradient(circle, #000 calc(var(--point) - 0.6px), transparent var(--point)) center / 8px 8px;
   --point: 0px;
 }
-.jv__jeux > li.vu :is(img, video) {
+.jv__jeux > li.vu img {
   --point: 7px;
   transition: --point 0.9s var(--ease-io);
 }
-.jv__jeux > li:nth-child(3n + 2).vu :is(img, video) {
+.jv__jeux > li:nth-child(3n + 2).vu img {
   transition-delay: 0.1s;
 }
-.jv__jeux > li:nth-child(3n).vu :is(img, video) {
+.jv__jeux > li:nth-child(3n).vu img {
   transition-delay: 0.2s;
 }
 .jv__jeux h4 {
@@ -263,12 +231,105 @@
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
-.jv__jeux p {
-  margin-top: 4px;
-  font-size: 15px;
-  color: var(--slate-3);
+/* le mur : les jaquettes sont posées sur un cylindre, on les regarde de l'intérieur */
+.jv__autres {
+  padding-top: clamp(60px, 11vh, 120px);
+}
+.jv__autres h3 {
+  margin-bottom: 0;
+  padding-inline: 24px;
+  text-align: center;
+}
+.jv__mur {
+  --l: clamp(168px, 19vw, 300px);
+  --r: calc(var(--l) * 3.36);
+  height: calc(var(--l) * 1.92);
+  overflow: hidden;
+  perspective: calc(var(--r) * 1.12);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  outline-offset: -4px;
+}
+.jv__mur.tenu {
+  cursor: grabbing;
+}
+.jv__mur:focus-visible {
+  outline: 2px solid var(--red-hot);
+}
+.jv__mur ul {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * 0.58)) rotateY(calc(var(--tour, 0deg) * -1));
+}
+.jv__mur li {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: var(--l);
+  margin: calc(var(--l) * -0.6688) 0 0 calc(var(--l) / -2);
+  transform: rotateY(calc(var(--a) * -1)) translateZ(calc(var(--r) * -1));
+}
+.jv__mur img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--l) * 0.05);
+  transition: filter 0.35s;
+}
+.jv__mur span {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(14px, calc(var(--l) * 0.062), 17px);
+  color: var(--slate-2);
+}
+@media (hover: hover) {
+  .jv__mur:has(li:hover) li:not(:hover) img {
+    filter: brightness(0.62);
+  }
+}
+.jv__creer {
+  padding-inline: 24px;
+  padding-block: clamp(64px, 12vh, 130px) clamp(30px, 6vh, 60px);
+  text-align: center;
+}
+.jv__creer p {
+  max-width: 21em;
+  margin-inline: auto;
+}
+.jv__creer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: background 0.25s;
+}
+.jv__creer a:hover {
+  background: var(--red-hot);
+}
+.jv__creer a:focus-visible {
+  outline: 2px solid var(--red-hot);
+  outline-offset: 4px;
+}
+.jv__creer svg {
+  width: 20px;
+  height: 20px;
 }
 .jv__credit {
+  padding: 0 24px 40px;
+  text-align: center;
   margin-top: clamp(40px, 7vh, 70px);
   font-size: 13px;
   color: var(--slate-5);
@@ -277,27 +338,19 @@
   .jv__grande {
     height: 52svh;
   }
-  .jv__intro,
-  .jv__partie header {
+  .jv__intro {
     grid-template-columns: 1fr;
   }
   .jv__jeux {
     grid-template-columns: 1fr 1fr;
   }
-  .jv__jeux--miens {
-    grid-template-columns: 1fr;
-  }
-  .jv__etagere {
-    grid-template-columns: repeat(4, 1fr);
-    row-gap: 10px;
+  .jv__mur {
+    --l: 56vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jv__jeux :is(img, video) {
+  .jv__jeux img {
     mask: none;
-  }
-  .jv__etagere > li {
-    opacity: 1;
   }
   .jv__lumiere *,
   .jv__jeux h4 b {
