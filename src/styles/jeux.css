@@ -143,8 +143,7 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
-.jv__partie header p,
-.jv__aussi {
+.jv__partie header p {
   max-width: 34em;
   font-size: clamp(16px, 1.25vw, 18px);
   line-height: 1.5;
@@ -223,9 +222,6 @@
   margin-top: 4px;
   font-size: 15px;
   color: var(--slate-3);
-}
-.jv__aussi {
-  margin-top: clamp(28px, 5vh, 46px);
 }
 .jv__credit {
   margin-top: clamp(40px, 7vh, 70px);
