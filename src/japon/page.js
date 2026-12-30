@@ -9,7 +9,7 @@ import { KANJIS } from './kanjis.js';
 import { creerVisionneuse } from './visionneuse.js';
 
 const TOUTES = ETAPES.flatMap((e) => e.photos.map((p) => ({ ...p, ville: e.ville }))), rang = (nom) => TOUTES.findIndex((p) => p.nom === nom);
-const ETIQ = { tokyo: ['bas', 'Tokyo'], kyoto: ['haut', 'Kyoto'], osaka: ['gauche', 'Osaka'], nara: ['bas', 'Nara'] };
+const ETIQ = { tokyo: ['bas', 'Tokyo'], otsu: ['haut', 'Otsu'], kyoto: ['gauche', 'Kyoto'], osaka: ['gauche', 'Osaka'], nara: ['bas', 'Nara'] };
 
 const route = ETAPES.map((e, i) => { const [x, y] = VILLES[e.id]; if (!i) return `M${x} ${y}`; const [a, b] = VILLES[ETAPES[i - 1].id], c = Math.min(26, Math.hypot(x - a, y - b) * 0.2); return `Q${((a + x) / 2).toFixed(1)} ${((b + y) / 2 - c).toFixed(1)} ${x} ${y}`; }).join('');
 const carte = `<div class="jp__carte" aria-hidden="true"><svg viewBox="0 0 ${TAILLE[0]} ${TAILLE[1]}">
@@ -36,7 +36,7 @@ const html = (e) => `
     <div class="jp__cadre"><div class="jp__estampe"><canvas data-jp-estampe role="img" aria-label="Une estampe du mont Fuji au-dessus de la mer, avec un soleil rouge"></canvas></div><span class="jp__cartouche" lang="ja" aria-hidden="true">日本</span><span class="jp__date" lang="ja" aria-hidden="true">令和八年夏</span><span class="jp__sceau" lang="ja" aria-hidden="true">旅</span></div>
   </div></section>
   <section class="jp__nuit" aria-labelledby="jp-voyage"><i class="jp__vagues" aria-hidden="true"></i>
-    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Quatre villes, de Tokyo vers l’ouest. Choisissez une ville, puis une photo pour la voir en grand.</p></div>${carte}</div>
+    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Cinq villes, de Tokyo vers l’ouest. Choisissez une ville, puis une photo pour la voir en grand.</p></div>${carte}</div>
     <div class="jp__villes" role="tablist" aria-label="Choisir une ville">${ETAPES.map((s, i) => `<button type="button" role="tab" id="jp-o${i}" aria-controls="jp-ville" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-etape="${i}"><b>${s.ville}</b><span lang="ja" aria-hidden="true">${s.kanji}</span></button>`).join('')}</div>
     <div class="jp__scene" data-jp-scene>
       <canvas data-jp-paravent aria-hidden="true"></canvas>
@@ -168,7 +168,7 @@ export function monterJapon(hote, e, { racine, fp }) {
     if (W3.perdu()) { sansWebgl(); return; }
     W3.recevoir(dt); visio.dessiner(dt); if (visio.couvre()) return;
     if (!reduit) temps += dt; W3.avancer(temps); if (reduit && !sale && !W3.occupe()) return; sale = false;
-    if (vus.has(cPar) && W3.pret('fond', 'panneau', 'clair', 'flou', 'final', 'lucioles')) { avancerParavent(dt); dessinerParavent(dt); if (ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
+    if (vus.has(cPar) && W3.pret('fond', 'panneau', 'clair', 'flou', 'final', 'lucioles')) { avancerParavent(dt); dessinerParavent(dt); if (!petit && ouv === 1 && pass === 1) for (let i = 0; i < ETAPES.length; i++) photosDe(i); }      // les autres villes se préparent, on n'attend plus au clic
     ecrire(dt);
     if (vus.has(cEst) && W3.pret('estampe') && (dernEst < 0 || temps - dernEst > 0.07)) { dernEst = temps; const [w, h] = toile(cEst, 1.1e6); W3.estampe(ctx.get(cEst), w, h); cEst.classList.add('pret'); }
     if (vus.has(cNuit) && W3.pret('paysage', 'tirage', 'peint', 'bruit', 'papier')) dessinerPaysage(dt);
