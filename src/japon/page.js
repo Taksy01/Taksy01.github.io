@@ -30,13 +30,13 @@ const RYTHMES = KANJIS.map((k) => { const debut = new Float32Array(12), duree = 
 const html = (e) => `
   <section class="jp__papier jp__ouverture"><div class="wrap">
     <div class="jp__texte">
-      <p class="jp__intro">${ech(e.intro)}</p>${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}<p>Toutes les photos de cette page viennent de ce voyage. Elles sont plus bas, si vous avez envie de les voir.</p>
+      <p class="jp__intro">${ech(e.intro)}</p>${e.body.map((q) => `<p>${ech(q)}</p>`).join('')}
       <dl class="jp__meta">${e.meta.map(([a, b]) => `<div><dt>${a}</dt><dd>${ech(b)}</dd></div>`).join('')}</dl>
     </div>
     <div class="jp__cadre"><div class="jp__estampe"><canvas data-jp-estampe role="img" aria-label="Une estampe du mont Fuji au-dessus de la mer, avec un soleil rouge"></canvas></div><span class="jp__cartouche" lang="ja" aria-hidden="true">日本</span><span class="jp__date" lang="ja" aria-hidden="true">令和八年夏</span><span class="jp__sceau" lang="ja" aria-hidden="true">旅</span></div>
   </div></section>
   <section class="jp__nuit" aria-labelledby="jp-voyage"><i class="jp__vagues" aria-hidden="true"></i>
-    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Cinq villes, de Tokyo vers l’ouest. Choisissez une ville, puis une photo pour la voir en grand.</p></div>${carte}</div>
+    <div class="wrap jp__entete"><div><h3 id="jp-voyage"><span lang="ja" aria-hidden="true">旅</span>Le voyage</h3><p>Les photos que j’ai prises sur place.</p></div>${carte}</div>
     <div class="jp__villes" role="tablist" aria-label="Choisir une ville">${ETAPES.map((s, i) => `<button type="button" role="tab" id="jp-o${i}" aria-controls="jp-ville" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-etape="${i}"><b>${s.ville}</b><span lang="ja" aria-hidden="true">${s.kanji}</span></button>`).join('')}</div>
     <div class="jp__scene" data-jp-scene>
       <canvas data-jp-paravent aria-hidden="true"></canvas>
