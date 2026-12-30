@@ -76,7 +76,7 @@
   opacity: 1;
 }
 .jv__lieu h3 {
-  font-size: clamp(38px, 6.1vw, 92px);
+  font-size: clamp(38px, 5.3vw, 84px);
   text-shadow:
     0 0 34px rgb(0 0 0 / 0.75),
     0 2px 6px rgb(0 0 0 / 0.6);
@@ -251,12 +251,11 @@
     grid-template-columns: 1fr;
     gap: 30px;
     align-content: end;
-    padding-block: 60px;
+    padding-block: 104px 60px;
   }
   .jv__details {
     order: -1;
     align-self: auto;
-    min-height: 330px;
   }
   .jv__noms h3 {
     padding-inline: 12px;

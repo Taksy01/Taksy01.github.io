@@ -29,9 +29,10 @@ const html = () => `
       <p class="jv__credit">Images d’Elden Ring © Bandai Namco Entertainment, FromSoftware</p></div>
   </section>`;
 
+const PLANS = [...['ciel', 'fond', 'devant'].map((n) => (matchMedia('(max-width: 760px)').matches ? `${n}-m` : n)), 'devant-relief'];
 let avance = null;                                          // compilé dès le survol de la carte
 export function preparerJeux() {
-  avance ??= import('./scenes.js').then((m) => m.creerScenes()).then((w) => { if (w) { w.image(MONDE); w.image(`${MONDE}-relief`); JEUX.forEach((j) => w.image(j.image)); } return w; }).catch(() => null);
+  avance ??= import('./scenes.js').then((m) => m.creerScenes()).then((w) => { if (w) { PLANS.forEach((n) => w.image(n)); JEUX.forEach((j) => w.image(j.image)); } return w; }).catch(() => null);
   return avance;
 }
 
@@ -63,8 +64,8 @@ export function monterJeux(hote, e, { racine }) {
   function dessiner(dt) {
     const k = (v) => (reduit ? 1 : 1 - Math.exp(-dt * v)), n = petit ? 0.45 : 1;
     if (vus.has(cMonde)) {
-      const img = W3.image(MONDE), rel = W3.image(`${MONDE}-relief`); oeil = oeil.map((a, i) => mix(a, reduit ? 0 : souris[i] * (i ? -0.007 : -0.014), k(2.4)));
-      if (img.la && rel.la) { const [w, h] = toile(cMonde, 1.9e6); W3.monde(ctx.get(cMonde), w, h, temps, { img, rel, vue: [mix(0.36, 0.5, borne((w / h - 0.6) / 0.9)), 0.5, 0.965], oeil, nombre: Math.round(90 * n) }); cMonde.classList.add('pret'); }
+      const plans = PLANS.map((n) => W3.image(n)), seul = [Math.sin(temps * 0.13) * 0.25, 0]; oeil = oeil.map((a, i) => mix(a, reduit ? 0 : (souris[i] * 0.75 + seul[i]) * (i ? -0.012 : -0.024), k(2.2)));
+      if (plans.every((x) => x.la)) { const [w, h] = toile(cMonde, 1.9e6); W3.monde(ctx.get(cMonde), w, h, temps, { plans, vue: [mix(0.36, 0.5, borne((w / h - 0.6) / 0.9)), 0.5, 0.965], oeil, nombre: Math.round(90 * n) }); cMonde.classList.add('pret'); }
     }
     if (p < 1) { p = reduit ? 1 : Math.min(1, p + dt / 1.4); if (p === 1) de = vers; }
     if (p === 1 && voulu !== vers) { de = vers; vers = voulu; p = reduit ? 1 : 0; }

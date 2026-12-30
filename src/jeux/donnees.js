@@ -1,6 +1,6 @@
 // Ce que montre la page Jeux vidéo. Dates et succès relevés sur le profil Steam public ; du plus ancien au plus récent.
 export const DOSSIER = './jeux/';
-export const MONDE = 'entre-terre';                         // l'image de l'ouverture et son relief
+export const MONDE = 'entre-terre';                         // l'ouverture en une seule image, pour la liste et pour les navigateurs sans WebGL
 // image : une capture dans public/jeux, avec la partie à montrer (centre, zoom) ; sans image, un décor d'attente de cette teinte
 export const JEUX = [
   { nom: 'Elden Ring', texte: 'Un grand monde ouvert, à explorer à pied ou à cheval.', date: '11 février 2025', succes: 42, image: MONDE, vue: [0.36, 0.33, 0.62], teinte: [0.60, 0.44, 0.20] },

@@ -10,27 +10,33 @@ float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); r
 float n3(vec2 p){ float a = 0.0, k = 0.5; for (int i = 0; i < 4; i++) { a += k * b(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; k *= 0.5; } return a; }
 vec3 grain(vec3 c){ return c + (h(gl_FragCoord.xy + fract(t) * 61.0) - 0.5) * 0.014; }
 `;
-// le paysage : chaque plan glisse selon sa distance, la brume passe entre eux, l'herbe suit le vent
+// le paysage : trois vrais plans qui glissent selon leur distance, de la brume entre chacun, l'herbe qui suit le vent
 const MONDE = `${TETE}
-uniform sampler2D img, rel; uniform vec4 cadre; uniform vec2 oeil;
+uniform sampler2D ciel, fond, devant, rel; uniform vec4 cadre; uniform vec2 oeil;
+const vec3 OR = vec3(0.80, 0.66, 0.45);
 void main(){
-  vec2 e = vec2(gl_FragCoord.x / res.x, 1.0 - gl_FragCoord.y / res.y), uv = cadre.xy + (e - 0.5) * cadre.zw, q = uv;
-  for (int i = 0; i < 4; i++) q = uv + oeil * (texture(rel, q).r - 0.30);
-  vec3 r = texture(rel, q).rgb; float loin = r.r;
-  float rafale = n3(vec2(q.x * 3.0 - t * 0.34, q.y * 4.0 + t * 0.05)), brin = sin(q.x * 150.0 + q.y * 60.0 - t * 2.1) * 0.5 + sin(q.x * 67.0 - q.y * 90.0 - t * 1.3) * 0.5;
-  q += r.b * vec2(0.0030 * (rafale - 0.45) * 2.0 + 0.0009 * brin * rafale, 0.0008 * brin * rafale);
-  vec3 c = texture(img, q).rgb;
-  c *= 1.0 + r.b * (rafale - 0.45) * 0.55;                                                        // l'herbe qui se couche prend la lumière
-  // deux nappes de brume, à deux distances et deux vitesses
-  vec2 v = vec2(q.x * 3.4, q.y * 8.0); float a = n3(v + vec2(-t * 0.040, t * 0.010)), d = n3(v * 1.7 + vec2(-t * 0.075, 3.0));
-  float bande = smoothstep(0.20, 0.46, q.y) * (1.0 - smoothstep(0.62, 0.86, q.y));
-  float devant = (1.0 - smoothstep(0.42, 0.70, loin)) * bande, fond = (1.0 - smoothstep(0.20, 0.34, loin)) * bande;
-  vec3 or = vec3(0.80, 0.68, 0.47);
-  c = mix(c, or * 0.92, smoothstep(0.42, 0.80, a) * fond * 0.62); c = mix(c, or * 0.74, smoothstep(0.44, 0.82, d) * devant * 0.52);
-  float feu = 0.62 + 0.55 * n3(vec2(t * 0.9, q.y * 9.0)); c += r.g * vec3(1.0, 0.42, 0.08) * (feu - 0.55) * 1.3;
+  vec2 e = vec2(gl_FragCoord.x / res.x, 1.0 - gl_FragCoord.y / res.y), uv = cadre.xy + (e - 0.5) * cadre.zw;
+  // le ciel : nuages et voiles ondulent lentement, l'arbre ne bouge pas
+  vec2 q = uv - oeil * 0.30; float arbre = smoothstep(0.02, 0.16, length((q - vec2(0.40, 0.18)) * vec2(1.0, 0.72)) - 0.06);
+  vec2 onde = vec2(n3(q * vec2(3.2, 4.2) + vec2(t * 0.045, 0.0)), n3(q * vec2(3.2, 4.2) + vec2(9.0, t * 0.038))) - 0.47;
+  vec3 c = texture(ciel, q + onde * 0.020 * arbre).rgb;
+  float seve = smoothstep(0.30, 0.62, c.r - c.b) * (1.0 - smoothstep(0.02, 0.09, abs(q.x - 0.365) - 0.03)) * (1.0 - smoothstep(0.20, 0.30, q.y)), soleil = exp(-dot((q - vec2(0.485, 0.335)) * vec2(1.7, 1.0), (q - vec2(0.485, 0.335)) * vec2(1.7, 1.0)) * 22.0);
+  c *= 1.0 + soleil * (n3(vec2(t * 0.10, 2.0)) - 0.42) * 0.7; c += seve * vec3(1.0, 0.44, 0.08) * (n3(vec2(t * 0.8, q.y * 8.0)) - 0.38) * 1.1;
+  // la brume est la même matière partout, prise à trois distances et trois vitesses
+  vec2 v = vec2(uv.x * 3.2, uv.y * 8.0); float loin = n3(v + vec2(-t * 0.026, 0.0)), mi = n3(v * 1.35 + vec2(-t * 0.050, 5.0)), pres = n3(v * 1.8 + vec2(-t * 0.085, 11.0));
+  c = mix(c, OR * 0.80, smoothstep(0.34, 0.78, loin) * smoothstep(0.24, 0.42, q.y) * 0.45);
+  q = uv - oeil * 0.08; vec4 f = texture(fond, q); float bas = smoothstep(0.26, 0.60, q.y);
+  f.rgb = mix(f.rgb, OR * 0.86 * f.a, bas * (0.06 + 0.58 * smoothstep(0.36, 0.78, mi))); c = f.rgb + c * (1.0 - f.a);
+  c = mix(c, OR * 0.84, smoothstep(0.34, 0.80, mi) * smoothstep(0.38, 0.58, uv.y) * 0.55);      // elle s'amasse au pied du château
+  q = uv; for (int i = 0; i < 4; i++) q = uv + oeil * (texture(rel, q).r - 0.30);
+  vec3 r = texture(rel, q).rgb; float rafale = n3(vec2(q.x * 3.0 - t * 0.34, q.y * 4.0 + t * 0.05)), brin = sin(q.x * 150.0 + q.y * 60.0 - t * 2.1) * 0.5 + sin(q.x * 67.0 - q.y * 90.0 - t * 1.3) * 0.5;
+  q += r.g * vec2(0.0068 * (rafale - 0.45) + 0.0010 * brin * rafale, 0.0009 * brin * rafale);
+  vec4 d = texture(devant, q); d.rgb *= (1.0 + r.g * (rafale - 0.45) * 0.75) * mix(vec3(1.0), vec3(0.86, 0.80, 0.76), r.b);      // l'herbe qui se couche prend la lumière
+  float vallon = (1.0 - r.b) * smoothstep(0.36, 0.60, q.y); d.rgb = mix(d.rgb, OR * 0.70 * d.a, vallon * (0.10 + 0.55 * smoothstep(0.36, 0.80, pres)));
+  c = d.rgb + c * (1.0 - d.a); c = mix(c, OR * 0.62, vallon * smoothstep(0.50, 0.86, pres) * 0.30);
   // l'heure sombre : les noirs sont creusés, les bords s'éteignent, le bas rejoint la page
-  c = pow(c, vec3(1.16)) * vec3(0.99, 0.94, 0.86); vec2 w = e - vec2(0.45, 0.46); c *= 1.0 - smoothstep(0.24, 0.98, length(w * vec2(1.0, 1.12))) * 0.74;
-  c *= smoothstep(1.0, 0.70, e.y) * mix(0.62, 1.0, smoothstep(0.0, 0.22, e.y));
+  c = pow(c, vec3(1.12)) * vec3(1.0, 0.95, 0.88); vec2 w = e - vec2(0.46, 0.44); c *= 1.0 - smoothstep(0.26, 0.98, length(w * vec2(1.0, 1.10))) * 0.72;
+  c *= smoothstep(1.0, 0.68, e.y) * mix(0.66, 1.0, smoothstep(0.0, 0.20, e.y));
   o = vec4(grain(max(c, vec3(0.020, 0.018, 0.016))), 1.0);
 }`;
 // les six jeux : une image brûle et laisse voir la suivante
@@ -84,7 +90,7 @@ export async function creerScenes() {
   function image(nom) {
     if (!nom) return null; if (images.has(nom)) return images.get(nom);
     const x = { la: false, tx: gl.createTexture() }, im = new Image(); images.set(nom, x); im.src = `${DOSSIER}${nom}.webp`;
-    im.decode().then(() => { if (mort || gl.isContextLost()) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); reglerTexture(gl, { reduction: gl.LINEAR_MIPMAP_LINEAR }); x.r = im.width / im.height; x.la = true; }).catch(() => {});
+    im.decode().then(() => { if (mort || gl.isContextLost()) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); reglerTexture(gl, { reduction: gl.LINEAR_MIPMAP_LINEAR }); x.r = im.width / im.height; x.la = true; }).catch(() => {});
     return x;
   }
   const lier = (u, n, x) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, x?.la ? x.tx : null); gl.uniform1i(u, n); };
@@ -95,7 +101,7 @@ export async function creerScenes() {
   function grains(w, h, t, oeil, nombre, chaud, taille) { const u = debut('grains', w, h, t); gl.uniform2f(u.oeil, ...oeil); gl.uniform1f(u.chaud, chaud); gl.uniform1f(u.taille, taille); gl.disableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, nombre); gl.disable(gl.BLEND); gl.enableVertexAttribArray(0); }
   return {
     image, perdu: () => gl.isContextLost(),
-    monde(x, w, h, t, { img, rel, vue, oeil, nombre }) { const u = debut('monde', w, h, t); lier(u.img, 0, img); lier(u.rel, 1, rel); gl.uniform4f(u.cadre, ...cadrer(img, w, h, vue)); gl.uniform2f(u.oeil, ...oeil); plein(); grains(w, h, t, oeil, nombre, 0.42, 1); rendre(x, w, h); },
+    monde(x, w, h, t, { plans, vue, oeil, nombre }) { const u = debut('monde', w, h, t); ['ciel', 'fond', 'devant', 'rel'].forEach((n, i) => lier(u[n], i, plans[i])); gl.uniform4f(u.cadre, ...cadrer(plans[0], w, h, vue)); gl.uniform2f(u.oeil, ...oeil); plein(); grains(w, h, t, oeil, nombre, 0.42, 1); rendre(x, w, h); },
     jeux(x, w, h, t, { de, vers, p, large, nombre }) {
       const u = debut('jeux', w, h, t), i = image(de.image), j = image(vers.image); lier(u.img, 0, i); lier(u.img2, 1, j); gl.uniform1f(u.la, i?.la ? 1 : 0); gl.uniform1f(u.la2, j?.la ? 1 : 0); gl.uniform1f(u.p, p); gl.uniform1f(u.large, large ? 1 : 0);
       gl.uniform4f(u.cadre, ...cadrer(i, w, h, de.vue || [0.5, 0.5, 1])); gl.uniform4f(u.cadre2, ...cadrer(j, w, h, vers.vue || [0.5, 0.5, 1])); gl.uniform3f(u.teinte, ...de.teinte); gl.uniform3f(u.teinte2, ...vers.teinte); plein(); grains(w, h, t + 40, [0, 0], nombre, 0.55, 0.9); rendre(x, w, h);
