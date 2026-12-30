@@ -55,12 +55,26 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--h) * 0.61);
+  top: calc(var(--h) * 0.625);
   transform: translateY(-50%);
   text-align: center;
-  font-size: min(15.6vw, calc(var(--h) * 0.36));
-  letter-spacing: -0.045em;
+  font-family: "Archivo Titre", var(--f-display);
+  font-weight: 900;
+  font-stretch: normal;
+  font-size: 10.6vw;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
+}
+.jv__tete h3 span {
+  display: inline-block;
+}
+.jv__pixels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 .jv__tete::after {
   content: "";
@@ -314,7 +328,15 @@
 }
 @media (max-width: 760px) {
   .jv__tete {
-    --h: 58svh;
+    --h: 62svh;
+  }
+  .jv__tete h3 {
+    top: calc(var(--h) * 0.575);
+    font-size: 17vw;
+    line-height: 0.86;
+  }
+  .jv__tete h3 span {
+    display: block;
   }
   .jv__intro,
   .jv__partie header {
