@@ -20,7 +20,7 @@ const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261',
 
 export function monterPartition(hote, { groupe, debut, racine, repere }) {
   const toile = document.createElement('canvas'), c = toile.getContext('2d'), sons = creerSons(); hote.append(toile);
-  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = 0, elan = 0, tenue = null, gamme = MAJ, vise = MAJ.notes.find((n) => n.h === 69), attend = false, present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, grilles = [[0, true]], mort = false, pret = false;
+  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = 0, elan = 0, tenue = null, gamme = MAJ, vise = MAJ.notes.find((n) => n.h === 69), attend = false, present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, depart = 0, base = 0, pos = -4, parti = false, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, grilles = [[0, true]], mort = false, pret = false;
   const y = (p) => bas - (p * e) / 2, x = (q) => plume + (q - temps) * pas;
 
   // la grille repart du début à chaque départ du groupe : [mesure de départ, accords écrits ou mesure de décompte]
@@ -89,22 +89,22 @@ export function monterPartition(hote, { groupe, debut, racine, repere }) {
   hote.addEventListener('keydown', (ev) => { hote.classList.remove('pointe'); const d = { ArrowUp: 1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); clavier = true; const l = gamme.notes, i = l.reduce((x, n, k) => (Math.abs(n.h - vise.h) < Math.abs(l[x].h - vise.h) ? k : x), 0), n = l[borne(i + d, 0, l.length - 1)]; if (tenue && n !== tenue.n) attaquer(n); vise = n; } else if (ev.key === ' ') { ev.preventDefault(); clavier = true; if (!ev.repeat) attaquer(vise); } });
   hote.addEventListener('keyup', (ev) => { if (ev.key === ' ') { ev.preventDefault(); finir(); } }); hote.addEventListener('blur', () => { if (doigt === null) finir(); clavier = false; });
 
+  // au premier départ, le groupe compte quatre temps puis part au début de la grille. Ensuite, le bouton met en pause et reprend au même endroit
   function lancer(oui) {
     if (oui) {
-      const d = sons.jouer(); if (d === null) return; depart = d; base = notes.length && temps > 0 ? Math.ceil(temps / 4 - 0.02) * 4 + 4 : 0; if (!base) temps = -4; saut = base - 4 - temps;
-      grilles = [...grilles.filter(([m]) => m < base / 4 - 1), [base / 4 - 1, false], [base / 4, true]].slice(-8);
-    }
-    else sons.arreter(); avecGroupe = oui; groupe.setAttribute('aria-pressed', oui);
+      if (!parti) { base = notes.length && temps > 0 ? Math.ceil(temps / 4 - 0.02) * 4 + 4 : 0; if (!base) temps = -4; grilles = [...grilles.filter(([m]) => m < base / 4 - 1), [base / 4 - 1, false], [base / 4, true]]; }
+      pos = parti ? temps - base : -4; const d = sons.jouer(pos); if (d === null) return; depart = d; saut = base + pos - temps; parti = true;
+    } else { sons.arreter(); libre = null; elan = 0; }
+    avecGroupe = oui; groupe.setAttribute('aria-pressed', oui);
   }
-  // le groupe compte quatre temps puis part au début de la grille : le papier rattrape l'écart en douceur
   groupe.addEventListener('click', async () => { if (avecGroupe) { lancer(false); return; } groupe.classList.add('attend'); await sons.preparer(); groupe.classList.remove('attend'); if (!mort) lancer(true); });
   // tout s'efface et on reprend à la première mesure ; si le groupe joue, il repart avec nous
-  debut.addEventListener('click', () => { finir(); notes.length = 0; elan = saut = 0; temps = avecGroupe ? -4 : 0; libre = null; grilles = [[0, true]]; if (avecGroupe) lancer(true); });
+  debut.addEventListener('click', () => { finir(); notes.length = 0; elan = saut = 0; temps = avecGroupe ? -4 : 0; libre = null; parti = false; grilles = [[0, true]]; if (avecGroupe) lancer(true); });
 
   const tourner = (m) => {
     image = vu && !mort ? requestAnimationFrame(tourner) : 0; const dt = Math.min(0.05, (m - passe) / 1000); passe = m; if (!pret) return;
     if (tenue && !tenue.s.vive) finir();                                                       // au bout du souffle
-    if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base - 4 + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
+    if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base + pos + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
     else { elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
     present = mix(present, 1, 1 - Math.exp(-dt * 5));
     accorder(); if (attend && doigt !== null) viser(plusProche(Yv));                              // la dernière note visée finit toujours par sonner

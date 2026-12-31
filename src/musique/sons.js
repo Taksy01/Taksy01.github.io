@@ -22,13 +22,13 @@ export function creerSons() {
   function eteindre(quand, t) { if (!note) return; const { s, g } = note; g.gain.setValueAtTime(1, quand); g.gain.linearRampToValueAtTime(0, quand + t); try { s.stop(quand + t + 0.01); } catch { /* déjà finie */ } note = null; }
   // même un clic très bref donne une vraie note
   const taire = () => { if (note) eteindre(Math.max(ctx.currentTime, note.ici + 0.2), 0.09); };
-  // quatre coups de baguette, puis le groupe part au début de la grille ; rend l'instant du premier coup
-  function jouer() {
-    if (!reveiller()) return null; const t = tampons.get('groupe')?.pret, c = tampons.get('compte')?.pret; if (!t) return null; arreter(0.02); const depart = ctx.currentTime + 0.12, un = depart + 4 * TEMPS;
-    groupe.gain.cancelScheduledValues(depart); groupe.gain.setValueAtTime(0, depart - 0.03); groupe.gain.linearRampToValueAtTime(0.55, depart - 0.01);
-    if (c) for (let k = 0; k < 4; k++) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = c; g.gain.value = k ? 0.8 : 1; s.connect(g); g.connect(groupe); s.start(depart + k * TEMPS); coups.push(s); }
-    piste = ctx.createBufferSource(); piste.buffer = t; piste.loop = true; piste.loopStart = AMORCE; piste.loopEnd = AMORCE + TOURS * TEMPS; piste.connect(groupe); piste.start(un, AMORCE); return depart;
+  // pos : où l'on en est dans la grille, en temps. De -4 à 0, quatre coups de baguette. Rend l'instant où l'on se trouve à pos
+  function jouer(pos) {
+    if (!reveiller()) return null; const t = tampons.get('groupe')?.pret, c = tampons.get('compte')?.pret; if (!t) return null; arreter(0.02); const depart = ctx.currentTime + 0.1, ici = Math.max(0, pos);
+    groupe.gain.cancelScheduledValues(ctx.currentTime); groupe.gain.setValueAtTime(0, depart - 0.03); groupe.gain.linearRampToValueAtTime(0.55, depart - 0.005);
+    if (c) for (let k = 0; k < 4; k++) { if (k - 4 < pos - 0.02) continue; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = c; g.gain.value = k ? 0.8 : 1; s.connect(g); g.connect(groupe); s.start(depart + (k - 4 - pos) * TEMPS); coups.push(s); }
+    piste = ctx.createBufferSource(); piste.buffer = t; piste.loop = true; piste.loopStart = AMORCE; piste.loopEnd = AMORCE + TOURS * TEMPS; piste.connect(groupe); piste.start(depart + (ici - pos) * TEMPS, AMORCE + (ici % TOURS) * TEMPS); return depart;
   }
-  function arreter(t = 0.35) { if (!piste) return; const p = piste, ici = ctx.currentTime; piste = null; groupe.gain.cancelScheduledValues(ici); groupe.gain.setValueAtTime(groupe.gain.value, ici); groupe.gain.linearRampToValueAtTime(0, ici + t); p.stop(ici + t + 0.02); coups.splice(0).forEach((s) => s.stop(ici + t)); }
+  function arreter(t = 0.06) { if (!piste) return; const p = piste, ici = ctx.currentTime; piste = null; groupe.gain.cancelScheduledValues(ici); groupe.gain.setValueAtTime(groupe.gain.value, ici); groupe.gain.linearRampToValueAtTime(0, ici + t); p.stop(ici + t + 0.02); coups.splice(0).forEach((s) => s.stop(ici + t)); }
   return { preparer, souffler, taire, jouer, arreter, heure: () => ctx?.currentTime ?? 0, retard: () => ctx?.outputLatency || 0, pret: () => !!tampons.get('groupe')?.pret, etat: () => ({ ctx: ctx?.state, piste: !!piste, note: !!note }), detruire() { mort = true; if (ctx) { taire(); arreter(0.15); const c = ctx; setTimeout(() => c.close(), 260); } } };
 }
