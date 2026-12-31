@@ -7,7 +7,7 @@ import { monterMur } from './mur.js';
 
 const DOSSIER = './jeux/', PROFIL = 'https://steamcommunity.com/profiles/76561198059800866';
 // nom, image, format, puis ce qu'on garde au centre quand l'affiche est serrée et quand elle est ouverte
-const JEUX = [['Elden Ring', 'elden-ring', 616 / 353, 0.5, 0.5], ['Elden Ring Nightreign', 'nightreign', 1280 / 720, 0.52, 0.5], ['Sekiro', 'sekiro', 1437 / 672, 0.52, 0.5], ['Dark Souls Remastered', 'dark-souls', 460 / 215, 0.82, 0.482], ['Dark Souls II', 'dark-souls-2', 1340 / 768, 0.62, 0.5], ['Dark Souls III', 'dark-souls-3', 1437 / 672, 0.38, 0.565]];
+const JEUX = [['Elden Ring', 'elden-ring', 616 / 353, 0.5, 0.5], ['Elden Ring Nightreign', 'nightreign', 1280 / 720, 0.52, 0.5], ['Sekiro', 'sekiro', 1437 / 672, 0.52, 0.5], ['Dark Souls Remastered', 'dark-souls', 460 / 215, 0.82, 0.482], ['Dark Souls II', 'dark-souls-2', 1340 / 768, 0.62, 0.515], ['Dark Souls III', 'dark-souls-3', 1437 / 672, 0.38, 0.587]];
 const AUTRES = [['Minecraft', 'minecraft'], ['ULTRAKILL', 'ultrakill'], ['Celeste', 'celeste'], ['Stray', 'stray'], ['osu!', 'osu'], ['OMORI', 'omori'], ['Genshin Impact', 'genshin'], ['Magical Girl Witch Trials', 'manosaba'], ['Geometry Dash', 'geometry-dash'], ['R.E.P.O.', 'repo'], ['Slime Rancher 2', 'slime-rancher-2'], ['Honkai Star Rail', 'star-rail']];
 
 const html = () => `
