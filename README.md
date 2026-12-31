@@ -41,5 +41,5 @@ Les vidéos `*-leger.mp4` sont servies aux machines modestes. Si un montage chan
 ## La page Musique
 
 - `src/musique/` : la page, la partition jouable (`partition.js`) et le son (`sons.js`). Sons dans `public/musique/`.
-- Prises d'instruments en CC0 : trompette et contrebasse de VSCO 2 Community Edition (Versilian Studios), batterie de Virtuosity Drums. Mixées par `outils/musique/groupe.py`, découpées par `outils/musique/trompette.py`.
+- Prises d'instruments en CC0 : trompette, contrebasse et piano droit (Simon Dalzell, Ivy Audio) de VSCO 2 Community Edition (Versilian Studios), batterie de Virtuosity Drums. Mixées par `outils/musique/groupe.py`, découpées par `outils/musique/trompette.py`.
 - Polices de la partition : extraits de Petaluma et Petaluma Script (Steinberg), licence SIL OFL (`src/polices/partition-LICENCE.txt`).

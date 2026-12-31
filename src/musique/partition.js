@@ -15,9 +15,11 @@ const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261',
 
 export function monterPartition(hote, { groupe, sourdine, debut, racine, repere }) {
   const toile = document.createElement('canvas'), c = toile.getContext('2d'), sons = creerSons(); hote.append(toile);
-  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = reduit ? DEBUT : 0, elan = 0, ecrit = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, accueil = true, t = 0, mort = false, pret = false;
+  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = reduit ? DEBUT : 0, elan = 0, ecrit = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, accueil = true, grilles = [[0, true]], t = 0, mort = false, pret = false;
   const y = (p) => bas - (p * e) / 2, x = (q) => plume + (q - temps) * pas;
 
+  // la grille repart du début à chaque départ du groupe : [mesure de départ, accords écrits ou mesure de décompte]
+  const accords = (m) => { const g = grilles.findLast(([d]) => d <= m); return g?.[1] ? GRILLE[(m - g[0]) % GRILLE.length] : ''; };
   function mesurer() {
     const z = Math.min(devicePixelRatio || 1, 2); W = hote.clientWidth; H = hote.clientHeight; toile.width = Math.round(W * z); toile.height = Math.round(H * z); c.setTransform(z, 0, 0, z, 0, 0);
     e = borne(Math.min(H / 16.6, W / (W < 760 ? 24 : 30)), 13, 30); bas = Math.round(H * 0.5 + e * 1.9); gauche = repere.getBoundingClientRect().left - hote.getBoundingClientRect().left; plume = Math.round(W * (W < 760 ? 0.62 : 0.66)); pas = e * (W < 760 ? 4 : 5);
@@ -36,11 +38,11 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
     c.clearRect(0, 0, W, H); const cle = gauche + e * 3.1, fin = W; c.textBaseline = 'alphabetic';
     // la portée, puis les mesures et leurs accords
     c.strokeStyle = 'rgba(244,246,248,.40)'; c.lineWidth = 1; for (let k = 0; k < 5; k++) { const Y = Math.round(y(k * 2)) + 0.5; c.beginPath(); c.moveTo(0, Y); c.lineTo(fin, Y); c.stroke(); }
-    const m0 = Math.max(0, Math.floor((temps - plume / pas) / 4) - 1), m1 = Math.ceil((temps + (W - plume) / pas) / 4); c.textAlign = 'left';
+    const m0 = Math.max(-1, Math.floor((temps - plume / pas) / 4) - 1), m1 = Math.ceil((temps + (W - plume) / pas) / 4); c.textAlign = 'left';
     for (let m = m0; m <= m1; m++) {
-      const X = x(m * 4), la = temps >= m * 4 && temps < m * 4 + 4; c.lineWidth = 1.4; c.strokeStyle = `rgba(244,246,248,${0.5 * borne((X - cle) / e)})`; if (m) { c.beginPath(); c.moveTo(X - e * 1.5, y(0)); c.lineTo(X - e * 1.5, y(8)); c.stroke(); }
+      const X = x(m * 4), la = temps >= m * 4 && temps < m * 4 + 4; c.lineWidth = 1.4; c.strokeStyle = `rgba(244,246,248,${0.5 * borne((X - cle) / e)})`; if (m || !accueil) { c.beginPath(); c.moveTo(X - e * 1.5, y(0)); c.lineTo(X - e * 1.5, y(8)); c.stroke(); }
       c.font = `${e * 2.15}px "Partition Texte"`; const pose = (s, U) => { const v = borne((U - gauche + e) / (e * 2)); if (v <= 0) return; c.globalAlpha = v * (la ? 1 : 0.5); c.fillStyle = la ? BLANC : '#a9b5c4'; c.fillText(s, U, y(8) - e * 4.1); c.globalAlpha = 1; };
-      GRILLE[m % GRILLE.length].split(' ').forEach((s, k) => pose(s, X - e * 0.9 + k * pas * 2));
+      accords(m).split(' ').forEach((s, k) => pose(s, X - e * 0.9 + k * pas * 2));
     }
     // la mélodie déjà écrite
     for (const n of notes) {
@@ -50,6 +52,8 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
     }
     // la clé, toujours en place
     c.fillStyle = BLANC; c.textAlign = 'left'; signe('\ue050', gauche - e * 0.1, y(2));
+    // le décompte avant de partir : 1, 2, 3, 4
+    const d = avecGroupe ? temps - base : 0; if (d < 0 && d >= -4.05) { const k = borne(Math.floor(d + 4.001), 0, 3), f = borne(d + 4 - k); c.globalAlpha = 1 - 0.55 * f; c.fillStyle = ROUGE; c.textAlign = 'center'; c.font = `${e * (3.5 - 0.5 * Math.min(1, f * 4))}px "Partition Texte"`; c.fillText(String(k + 1), plume, y(8) - e * 2.6); c.textAlign = 'left'; c.globalAlpha = 1; }
     // là où la prochaine note s'écrira
     c.strokeStyle = 'rgba(255,106,78,.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(plume, y(10) - e * 0.9); c.lineTo(plume, y(-4) + e * 0.9); c.stroke();
     if (!tenue && present > 0.01) {
@@ -76,19 +80,22 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
   hote.addEventListener('keyup', (ev) => { if (ev.key === ' ') { ev.preventDefault(); finir(); } }); hote.addEventListener('blur', () => { if (doigt === null) finir(); clavier = false; });
 
   function lancer(oui) {
-    if (oui) { base = Math.ceil(temps / 4 - 0.02) * 4; const d = sons.jouer(base); if (d === null) return; depart = d; saut = base - temps; }
+    if (oui) {
+      const d = sons.jouer(); if (d === null) return; depart = d; base = temps <= -4 ? 0 : Math.ceil(temps / 4 - 0.02) * 4 + 4; saut = base - 4 - temps; accueil = false;
+      grilles = [...grilles.filter(([m]) => m < base / 4 - 1), [base / 4 - 1, false], [base / 4, true]].slice(-8);
+    }
     else sons.arreter(); avecGroupe = oui; groupe.setAttribute('aria-pressed', oui);
   }
-  // le groupe part sur un premier temps : le papier rattrape l'écart en douceur
+  // le groupe compte quatre temps puis part au début de la grille : le papier rattrape l'écart en douceur
   groupe.addEventListener('click', async () => { if (avecGroupe) { lancer(false); return; } groupe.classList.add('attend'); await sons.preparer(); groupe.classList.remove('attend'); if (!mort) lancer(true); });
   // tout s'efface et on reprend à la première mesure ; si le groupe joue, il repart avec nous
-  debut.addEventListener('click', () => { finir(); accueil = false; notes.length = 0; temps = elan = saut = 0; libre = null; if (avecGroupe) lancer(true); });
+  debut.addEventListener('click', () => { finir(); accueil = false; notes.length = 0; elan = saut = 0; temps = avecGroupe ? -4 : 0; libre = null; grilles = [[0, true]]; if (avecGroupe) lancer(true); });
   sourdine.addEventListener('click', () => { muet = !muet; sourdine.setAttribute('aria-pressed', muet); if (tenue) attaquer(tenue.i, true); });
 
   const tourner = (m) => {
     image = vu && !mort ? requestAnimationFrame(tourner) : 0; const dt = Math.min(0.05, (m - passe) / 1000); passe = m; t += dt; if (!pret) return;
     if (tenue && !tenue.s.vive) finir();                                                       // au bout du souffle
-    if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
+    if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base - 4 + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
     else { const ouverture = accueil && temps < DEBUT; elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : ouverture && !reduit ? 1.35 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
     while (accueil && ecrit < PHRASE.length && (temps >= PHRASE[ecrit][1])) { const [i, a, d] = PHRASE[ecrit++]; mettre({ i, a, b: a + d }); }
     present = mix(present, !accueil || temps >= DEBUT - 0.6 ? 1 : 0, 1 - Math.exp(-dt * 5)); if (!dessus && !clavier && doigt === null && !tenue && !avecGroupe) vise = [6, 7, 6, 5, 4, 5][Math.floor(t / 1.1) % 6];
