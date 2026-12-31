@@ -75,6 +75,8 @@ export function monterPartition(hote, { groupe, debut, racine, repere }) {
   const mettre = (t) => { t.becarre = !t.n.a && !!notes.findLast((o) => Math.floor(o.a / 4) === Math.floor(t.a / 4) && o.n.p === t.n.p)?.n.a; notes.push(t); if (notes.length > 240) notes.splice(0, 60); };
   function attaquer(n) { const s = sons.souffler(n.h - 2, !!tenue); if (tenue) tenue.b = temps; attend = false; tenue = { n, a: temps, b: null, s }; if (!s) { tenue = null; return; } mettre(tenue); libre = temps + 0.62; dernier = performance.now(); vise = n; }
   function finir() { if (!tenue) return; tenue.b = Math.max(temps, tenue.a + 0.4); tenue = null; sons.taire(); }
+  // à la limite entre deux notes, on reste sur celle qu'on joue tant que la souris n'est pas franchement passée à l'autre
+  const retenue = (Y) => { const n = plusProche(Y), de = tenue?.n; if (!de || n === de || !gamme.notes.includes(de)) return n; const p = ((bas - Y) * 2) / e, l = gamme.notes, voisin = Math.abs(l.indexOf(n) - l.indexOf(de)) === 1; return voisin && Math.abs(p - de.v) < Math.abs(n.v - de.v) * 0.72 ? de : n; };
   // en glissant, on ne change pas de note plus vite qu'un trompettiste
   function viser(n) { if (n === vise && (!tenue || tenue.n === n)) { attend = false; return; } if (tenue || doigt !== null) { if (performance.now() - dernier < 125) { attend = true; return; } attaquer(n); } vise = n; }
   // la gamme suit la grille ; une note déjà tenue reste où elle est
@@ -84,7 +86,7 @@ export function monterPartition(hote, { groupe, debut, racine, repere }) {
   hote.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') { dessus = true; Yv = relever(ev); vise = plusProche(Yv); } });
   hote.addEventListener('pointerleave', () => { dessus = false; });
   hote.addEventListener('pointerdown', (ev) => { if (ev.button || doigt !== null) return; ev.preventDefault(); hote.classList.add('pointe'); hote.focus({ preventScroll: true }); clavier = false; doigt = ev.pointerId; hote.setPointerCapture(ev.pointerId); Yv = relever(ev); accorder(); attaquer(plusProche(Yv)); });
-  hote.addEventListener('pointermove', (ev) => { if (doigt !== null && ev.pointerId !== doigt) return; clavier = false; Yv = relever(ev); viser(plusProche(Yv)); });
+  hote.addEventListener('pointermove', (ev) => { if (doigt !== null && ev.pointerId !== doigt) return; clavier = false; Yv = relever(ev); viser(retenue(Yv)); });
   const lacher = (ev) => { if (ev.pointerId !== doigt) return; doigt = null; finir(); }; hote.addEventListener('pointerup', lacher); hote.addEventListener('pointercancel', lacher); hote.addEventListener('lostpointercapture', lacher);
   hote.addEventListener('keydown', (ev) => { hote.classList.remove('pointe'); const d = { ArrowUp: 1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); clavier = true; const l = gamme.notes, i = l.reduce((x, n, k) => (Math.abs(n.h - vise.h) < Math.abs(l[x].h - vise.h) ? k : x), 0), n = l[borne(i + d, 0, l.length - 1)]; if (tenue && n !== tenue.n) attaquer(n); vise = n; } else if (ev.key === ' ') { ev.preventDefault(); clavier = true; if (!ev.repeat) attaquer(vise); } });
   hote.addEventListener('keyup', (ev) => { if (ev.key === ' ') { ev.preventDefault(); finir(); } }); hote.addEventListener('blur', () => { if (doigt === null) finir(); clavier = false; });
@@ -107,7 +109,7 @@ export function monterPartition(hote, { groupe, debut, racine, repere }) {
     if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base + pos + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
     else { elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
     present = mix(present, 1, 1 - Math.exp(-dt * 5));
-    accorder(); if (attend && doigt !== null) viser(plusProche(Yv));                              // la dernière note visée finit toujours par sonner
+    accorder(); if (attend && doigt !== null) viser(retenue(Yv));                              // la dernière note visée finit toujours par sonner
     dessiner();
   };
   const oeil = new IntersectionObserver(([v]) => { vu = v.isIntersecting; if (vu) { if (!image) { passe = performance.now(); image = requestAnimationFrame(tourner); } } else if (avecGroupe) lancer(false); }, { root: racine, threshold: 0.25 }); oeil.observe(hote);

@@ -5,7 +5,7 @@ const DOSSIER = './musique/', AMORCE = 0.5;                  // la piste commenc
 const GRAVE = 55, AIGU = 79;                                 // une prise par demi-ton
 
 export function creerSons() {
-  let ctx = null, sortie, trompette, groupe, piste = null, coups = [], note = null, mort = false; const tampons = new Map(), decodeur = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+  let ctx = null, sortie, trompette, groupe, piste = null, coups = [], note = null, sonnantes = [], mort = false; const tampons = new Map(), decodeur = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
   const charger = (nom) => { if (!tampons.has(nom)) tampons.set(nom, fetch(`${DOSSIER}${nom}.mp3`).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer(); }).then((a) => new Promise((ok, non) => decodeur.decodeAudioData(a, ok, non))).then((t) => { tampons.get(nom).pret = t; return t; }).catch(() => { tampons.delete(nom); return null; })); return tampons.get(nom); };
   const preparer = () => Promise.all([...Array.from({ length: AIGU - GRAVE + 1 }, (_, i) => charger(`trompette-${GRAVE + i}`)), charger('groupe'), charger('compte')]);
   function reveiller() {
@@ -15,14 +15,22 @@ export function creerSons() {
     }
     if (ctx.state !== 'running') ctx.resume(); return true;
   }
-  // lie : on glisse depuis la note d'avant. Les deux se fondent, sans nouveau coup de langue
+  // une trompette ne joue qu'une note à la fois : la précédente se tait toujours avant que la suivante s'installe
+  const PASSAGE = 0.022, monte = Float32Array.from({ length: 33 }, (_, i) => Math.sin((i / 32) * Math.PI / 2)), descend = monte.slice().reverse();
+  function couper(quand) { for (const n of sonnantes.splice(0)) { if (!n.vive) continue; n.coupe.gain.setValueCurveAtTime(descend, quand, PASSAGE); try { n.s.stop(Math.max(quand + PASSAGE + 0.005, 0)); } catch { /* déjà finie */ } } }
+  // où entrer dans la nouvelle prise pour que son onde prolonge celle de la note d'avant, sans creux ni claquement
+  function raccord(avant, t, quand) {
+    const u = avant.t.getChannelData(0), v = t.getChannelData(0), r = t.sampleRate, L = Math.round(PASSAGE * r), i = Math.round((avant.de + quand - avant.ici) * r), j = Math.round(0.3 * r), P = Math.round(r / 160); if (i < 0 || i + L >= u.length) return 0.3;
+    let mieux = -Infinity, k = 0; for (let d = 0; d < P; d++) { let c = 0; for (let q = 0; q < L; q += 3) c += u[i + q] * v[j + d + q]; if (c > mieux) { mieux = c; k = d; } } return (j + k) / r;
+  }
+  // lie : on passe d'une note à l'autre dans le même souffle, sans nouveau coup de langue
   function souffler(hauteur, lie) {
     if (!reveiller()) return null; const t = tampons.get(`trompette-${hauteur}`)?.pret; if (!t) { preparer(); return null; }
-    const ici = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(); eteindre(ici, lie ? 0.07 : 0.05); s.buffer = t; s.connect(g); g.connect(trompette); if (lie) { g.gain.setValueAtTime(0, ici); g.gain.linearRampToValueAtTime(1, ici + 0.06); } s.start(ici, lie ? 0.16 : 0); const n = { s, g, ici, vive: true }; s.onended = () => { n.vive = false; }; note = n; return n;
+    const ici = ctx.currentTime + 0.006, avant = note, s = ctx.createBufferSource(), g = ctx.createGain(), coupe = ctx.createGain(), de = lie && avant?.vive ? raccord(avant, t, ici) : 0;
+    couper(ici); s.buffer = t; s.connect(g); g.connect(coupe); coupe.connect(trompette); if (de) g.gain.setValueCurveAtTime(monte, ici, PASSAGE); s.start(ici, de); const n = { s, g, coupe, t, de, ici, vive: true }; s.onended = () => { n.vive = false; }; sonnantes.push(n); note = n; return n;
   }
-  function eteindre(quand, t) { if (!note) return; const { s, g } = note; if (quand - note.ici > 0.06) g.gain.setValueAtTime(1, quand); g.gain.linearRampToValueAtTime(0, quand + t); try { s.stop(quand + t + 0.01); } catch { /* déjà finie */ } note = null; }
   // même un clic très bref donne une vraie note
-  const taire = () => { if (note) eteindre(Math.max(ctx.currentTime, note.ici + 0.2), 0.14); };
+  function taire() { if (!note) return; const { s, g, ici } = note, q = Math.max(ctx.currentTime, ici + 0.18); g.gain.setValueAtTime(1, q); g.gain.linearRampToValueAtTime(0, q + 0.12); try { s.stop(q + 0.13); } catch { /* déjà finie */ } note = null; }
   // pos : où l'on en est dans la grille, en temps. De -4 à 0, quatre coups de baguette. Rend l'instant où l'on se trouve à pos
   function jouer(pos) {
     if (!reveiller()) return null; const t = tampons.get('groupe')?.pret, c = tampons.get('compte')?.pret; if (!t) return null; arreter(0.02); const depart = ctx.currentTime + 0.1, ici = Math.max(0, pos);
