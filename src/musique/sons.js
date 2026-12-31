@@ -7,7 +7,7 @@ const DOSSIER = './musique/', AMORCE = 0.5;                  // la piste commenc
 const GRAVE = 55, AIGU = 79;                                 // une prise par demi-ton
 
 export function creerSons() {
-  let ctx = null, sortie, trompette, groupe, piste = null, coups = [], note = null, sonnantes = [], mort = false; const tampons = new Map(), decodeur = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+  let ctx = null, sortie, trompette, groupe, piste = null, coups = [], tenus = [], note = null, sonnantes = [], mort = false; const tampons = new Map(), decodeur = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
   const charger = (nom) => { if (!tampons.has(nom)) tampons.set(nom, fetch(`${DOSSIER}${nom}.mp3`).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer(); }).then((a) => new Promise((ok, non) => decodeur.decodeAudioData(a, ok, non))).then((t) => { tampons.get(nom).pret = t; return t; }).catch(() => { tampons.delete(nom); return null; })); return tampons.get(nom); };
   const preparer = () => Promise.all([...Array.from({ length: AIGU - GRAVE + 1 }, (_, i) => charger(`trompette-${GRAVE + i}`)), charger('groupe'), charger('compte')]);
   function reveiller() {
@@ -57,5 +57,12 @@ export function creerSons() {
     piste = ctx.createBufferSource(); piste.buffer = t; piste.loop = true; piste.loopStart = AMORCE; piste.loopEnd = AMORCE + TOURS * TEMPS; piste.connect(groupe); piste.start(depart + (ici - pos) * TEMPS, AMORCE + (ici % TOURS) * TEMPS); return depart;
   }
   function arreter(t = 0.06) { if (!piste) return; const p = piste, ici = ctx.currentTime; piste = null; groupe.gain.cancelScheduledValues(ici); groupe.gain.setValueAtTime(groupe.gain.value, ici); groupe.gain.linearRampToValueAtTime(0, ici + t); p.stop(ici + t + 0.02); coups.splice(0).forEach((s) => s.stop(ici + t)); }
-  return { preparer, souffler, taire, jouer, arreter, heure: () => ctx?.currentTime ?? 0, retard: () => ctx?.outputLatency || 0, pret: () => !!tampons.get('groupe')?.pret, etat: () => ({ ctx: ctx?.state, piste: !!piste, note: !!note }), detruire() { mort = true; if (ctx) { taire(); arreter(0.15); const c = ctx; setTimeout(() => c.close(), 260); } } };
+  // un accord au piano, dans tant de secondes ; celui d'avant s'éteint quand il arrive. Sans degré : tout s'éteint
+  const preparerDegres = (l) => { reveiller(); return Promise.all(l.map((d) => charger(`degre-${d}`))); };
+  function accord(d, dans = 0) {
+    if (!ctx || mort) return; const quand = ctx.currentTime + 0.012 + dans; if (!d) { for (const { s, g } of tenus.splice(0)) { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); s.stop(ctx.currentTime + 0.25); } return; }
+    const t = tampons.get(`degre-${d}`)?.pret; if (!t) return; const avant = tenus.at(-1); if (avant) { avant.g.gain.setTargetAtTime(0, quand, 0.05); avant.s.stop(quand + 0.4); }
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = 1.6; s.connect(g); g.connect(sortie); s.start(quand); const n = { s, g }; tenus.push(n); s.onended = () => { tenus = tenus.filter((x) => x !== n); };
+  }
+  return { preparer, preparerDegres, accord, souffler, taire, jouer, arreter, heure: () => ctx?.currentTime ?? 0, retard: () => ctx?.outputLatency || 0, pret: () => !!tampons.get('groupe')?.pret, etat: () => ({ ctx: ctx?.state, piste: !!piste, note: !!note }), detruire() { mort = true; if (ctx) { taire(); arreter(0.15); const c = ctx; setTimeout(() => c.close(), 260); } } };
 }

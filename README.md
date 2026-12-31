@@ -42,5 +42,5 @@ Les vidéos `*-leger.mp4` sont servies aux machines modestes. Si un montage chan
 
 - `src/musique/` : la page, la partition jouable (`partition.js`) et le son (`sons.js`). Sons dans `public/musique/`.
 - Trompette : University of Iowa Musical Instrument Samples, utilisables sans restriction, une prise par demi-ton (copie montée par Virtual Playing Orchestra). Aucun effet.
-- Prises d'instruments en CC0 : contrebasse et piano droit (Simon Dalzell, Ivy Audio) de VSCO 2 Community Edition (Versilian Studios), batterie de Virtuosity Drums. Mixées par `outils/musique/groupe.py`, découpées par `outils/musique/trompette.py`.
+- Prises d'instruments en CC0 : contrebasse et piano droit (Simon Dalzell, Ivy Audio) de VSCO 2 Community Edition (Versilian Studios), batterie de Virtuosity Drums. Mixées par `outils/musique/groupe.py`, les sept accords de la partie « Les degrés » par `outils/musique/degres.py`, découpées par `outils/musique/trompette.py`.
 - Polices de la partition : extraits de Petaluma et Petaluma Script (Steinberg), licence SIL OFL (`src/polices/partition-LICENCE.txt`).

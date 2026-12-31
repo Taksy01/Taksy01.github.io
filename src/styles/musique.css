@@ -26,7 +26,7 @@
   grid-template-rows: 1fr auto;
   column-gap: clamp(24px, 4vw, 72px);
   row-gap: clamp(14px, 1.8vw, 28px);
-  padding-block: clamp(72px, 13vh, 130px) clamp(72px, 13vh, 130px);
+  padding-block: clamp(72px, 13vh, 130px) clamp(80px, 15vh, 150px);
 }
 /* le nombre et la suite de la phrase se lisent d'un trait, mais se placent séparément dans la grille */
 .mu__ans {
@@ -39,7 +39,7 @@
 .mu__ans b {
   grid-row: 1 / 3;
   font-weight: inherit;
-  font-size: clamp(150px, 29vw, 480px);
+  font-size: clamp(120px, 18vw, 300px);
   line-height: 0.72;
   letter-spacing: -0.04em;
   padding-block: 0.02em;
@@ -48,7 +48,7 @@
 }
 .mu__ans span {
   align-self: end;
-  font-size: clamp(30px, 5.1vw, 84px);
+  font-size: clamp(28px, 3.9vw, 58px);
   line-height: 0.95;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -102,6 +102,102 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* les sept degrés montent comme la gamme, marche après marche */
+.mu__degres {
+  padding-bottom: clamp(88px, 16vh, 160px);
+}
+.mu__marches {
+  --marche: clamp(8px, 1.1vw, 18px);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  margin-top: clamp(26px, 4vh, 48px);
+}
+.mu__marches button {
+  display: grid;
+  gap: clamp(8px, 1vw, 16px);
+  justify-items: start;
+  padding: clamp(12px, 1.4vw, 22px) 0 0;
+  margin-top: calc(var(--marche) * (6 - var(--n)));
+  border: 0;
+  border-top: 2px solid rgb(244 246 248 / 0.3);
+  background: none;
+  color: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.mu__marches b {
+  font-family: var(--f-display);
+  font-weight: 850;
+  font-stretch: 122%;
+  font-size: clamp(22px, 4.4vw, 68px);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+.mu__marches i {
+  font: 400 clamp(14px, 1.9vw, 30px) / 1 "Partition Texte";
+  white-space: nowrap;
+}
+.mu__marches span {
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1;
+  color: var(--slate-3);
+}
+.mu__marches button:hover {
+  border-color: var(--white);
+}
+.mu__marches button.sonne {
+  border-color: var(--red-hot);
+  color: var(--red-hot);
+  transition-duration: 0.08s;
+}
+.mu__marches button:focus-visible {
+  outline: 2px solid var(--red-hot);
+  outline-offset: 4px;
+}
+.mu__cadence {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 5vw, 88px);
+  margin-top: clamp(40px, 7vh, 76px);
+}
+.mu__cadence p {
+  margin-bottom: 22px;
+  font-family: var(--f-display);
+  font-weight: 640;
+  font-stretch: 112%;
+  font-size: clamp(19px, 1.9vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.mu__cadence dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px clamp(18px, 2.4vw, 40px);
+  margin: 0;
+}
+.mu__cadence dt {
+  font-family: var(--f-display);
+  font-weight: 850;
+  font-stretch: 122%;
+  font-size: clamp(24px, 2.6vw, 40px);
+  line-height: 1;
+  transition: color 0.3s;
+}
+.mu__cadence .sonne dt {
+  color: var(--red-hot);
+}
+.mu__cadence dd {
+  margin: 12px 0 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--slate-2);
 }
 /* rien d'autre sous la partition que ses deux boutons */
 .mu__pied {
@@ -168,13 +264,25 @@
   display: block;
 }
 @media (max-width: 760px) {
+  .mu__cadence {
+    grid-template-columns: 1fr;
+  }
+  .mu__cadence dl {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .mu__cadence dl > div {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: baseline;
+  }
   .mu__intro {
     grid-template-columns: 1fr;
     grid-template-rows: none;
   }
   .mu__ans b {
     grid-row: auto;
-    font-size: 58vw;
+    font-size: 40vw;
   }
   .mu__tete {
     grid-template-columns: 1fr;
