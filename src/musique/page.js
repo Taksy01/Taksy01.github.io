@@ -5,10 +5,10 @@ import { monterPartition } from './partition.js';
 const html = () => `
   <section class="wrap mu__intro"><p>Je joue de la trompette <b>depuis quatorze ans</b>. J’ai joué dans quelques orchestres et ensembles de cuivres, et je fais aujourd’hui partie d’un groupe de <b>jazz improvisé</b>.</p></section>
   <section class="mu__impro" aria-labelledby="mu-impro">
-    <div class="wrap mu__tete"><h3 id="mu-impro">À vous d’improviser</h3><p>En jazz, les musiciens se mettent d’accord sur une suite d’accords. La mélodie, elle, s’invente sur le moment.</p></div>
+    <div class="wrap mu__tete"><h3 id="mu-impro">À vous d’improviser</h3><p>En jazz, les musiciens se mettent d’accord sur une suite d’accords, ici un blues. La mélodie, elle, s’invente sur le moment.</p></div>
     <div class="mu__portee" tabindex="0" role="group" aria-label="Portée à jouer. Les flèches haut et bas choisissent la note, la barre d’espace la fait sonner"></div>
     <div class="wrap mu__pied"><div class="mu__boutons"><button type="button" data-mu-groupe aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lire" d="M8 5.5v13l10.5-6.5z"/><path class="pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>Contrebasse et batterie</button><button type="button" data-mu-sourdine aria-pressed="false">Sourdine</button></div>
-      <p>Sous chaque note, les trois pistons de la trompette. En rouge, ceux qu’on enfonce.</p></div></section>
+      <p>Les notes sont celles de la gamme de blues. En dessous, les trois pistons de la trompette, en rouge ceux qu’on enfonce.</p></div></section>
   <section class="mu__projet"><p>La musique est aussi le sujet d’un de mes projets, <b>Musicode</b>, un catalogue de morceaux que chacun range et note.</p><a href="#dossiers" data-mu-projet>Voir mes petits projets<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></section>`;
 
 export function monterMusique(hote, e, { racine, versPage }) {

@@ -1,6 +1,6 @@
 // Les sons de la page Musique : de vraies prises de trompette, avec et sans sourdine, et une piste de contrebasse et de batterie qui boucle.
 // Tout est chargé d'avance, mais rien ne sonne avant un geste du visiteur (les navigateurs l'exigent).
-export const BPM = 132, TEMPS = 60 / BPM, TOURS = 96;       // TOURS : la longueur de la boucle, en temps (24 mesures)
+export const BPM = 112, TEMPS = 60 / BPM, TOURS = 96;       // TOURS : la longueur de la boucle, en temps (24 mesures)
 const DOSSIER = './musique/', AMORCE = 0.5;                 // la piste commence une demi-seconde avant la boucle
 const PRISES = { ouverte: [57, 60, 63, 65, 67, 70, 74, 77], sourdine: [58, 60, 63, 68, 70, 74, 77] };
 

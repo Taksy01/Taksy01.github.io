@@ -8,7 +8,7 @@ import { creerSons, TEMPS } from './sons.js';
 // la gamme de blues de do. [place sur la portée (0 = ligne du bas), altération, note écrite, pistons enfoncés, nom]
 const GAMME = [[-2, '', 60, '000', 'Do'], [0, 'b', 63, '011', 'Mi bémol'], [1, '', 65, '100', 'Fa'], [1, '#', 66, '010', 'Fa dièse'], [2, '', 67, '000', 'Sol'], [4, 'b', 70, '100', 'Si bémol'], [5, '', 72, '000', 'Do'], [7, 'b', 75, '010', 'Mi bémol'], [8, '', 77, '100', 'Fa'], [8, '#', 78, '010', 'Fa dièse'], [9, '', 79, '000', 'Sol']];
 const VISEE = GAMME.map(([p, a], i) => p + (GAMME[i + 1]?.[0] === p ? -0.28 : GAMME[i - 1]?.[0] === p ? 0.42 : 0));
-const GRILLE = ['C7', 'F7', 'C7', 'C7', 'F7', 'F♯dim7', 'C7', 'A7', 'Dm7', 'G7', 'C7  A7', 'Dm7  G7'];
+const GRILLE = ['C7', 'C7', 'C7', 'C7', 'F7', 'F7', 'C7', 'C7', 'G7', 'F7', 'C7', 'G7'];
 // une première phrase, déjà écrite à l'arrivée : [note, début, durée], en temps
 const PHRASE = [[4, 1.5, 0.45], [5, 2, 0.45], [6, 2.5, 0.45], [7, 3, 0.95], [6, 4, 0.45], [5, 4.5, 0.45], [4, 5, 0.45], [3, 5.5, 0.45], [2, 6, 0.45], [1, 6.5, 0.45], [0, 7, 1.7]], DEBUT = 9;
 const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', '#': '\ue262' };
@@ -39,8 +39,8 @@ export function monterPartition(hote, { groupe, sourdine, racine, repere }) {
     const m0 = Math.max(0, Math.floor((temps - plume / pas) / 4) - 1), m1 = Math.ceil((temps + (W - plume) / pas) / 4); c.textAlign = 'left';
     for (let m = m0; m <= m1; m++) {
       const X = x(m * 4), la = temps >= m * 4 && temps < m * 4 + 4; c.lineWidth = 1.4; c.strokeStyle = `rgba(244,246,248,${0.5 * borne((X - cle) / e)})`; if (m) { c.beginPath(); c.moveTo(X - e * 1.5, y(0)); c.lineTo(X - e * 1.5, y(8)); c.stroke(); }
-      c.font = `${e * 2.15}px "Partition Texte"`; const G = GRILLE[m % 12].split('  '), pose = (s, U) => { const v = borne((U - gauche + e) / (e * 2)); if (v <= 0) return; c.globalAlpha = v * (la ? 1 : 0.5); c.fillStyle = la ? BLANC : '#a9b5c4'; c.fillText(s, U, y(8) - e * 3.9); c.globalAlpha = 1; };
-      G.forEach((s, k) => pose(s, X - e * 0.9 + k * pas * 2));
+      c.font = `${e * 2.15}px "Partition Texte"`; const pose = (s, U) => { const v = borne((U - gauche + e) / (e * 2)); if (v <= 0) return; c.globalAlpha = v * (la ? 1 : 0.5); c.fillStyle = la ? BLANC : '#a9b5c4'; c.fillText(s, U, y(8) - e * 3.9); c.globalAlpha = 1; };
+      pose(GRILLE[m % 12], X - e * 0.9);
     }
     // la mélodie déjà écrite
     for (const n of notes) {

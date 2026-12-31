@@ -58,11 +58,12 @@
 .mu__tete p {
   font-size: clamp(17px, 1.35vw, 20px);
   line-height: 1.5;
+  text-wrap: balance;
   color: var(--slate-2);
 }
 .mu__portee {
   position: relative;
-  height: clamp(330px, 62svh, 560px);
+  height: clamp(290px, 56svh, 560px);
   margin-top: clamp(10px, 2vh, 26px);
   cursor: pointer;
   touch-action: none;
@@ -90,9 +91,10 @@
   margin-top: clamp(6px, 1.5vh, 18px);
 }
 .mu__pied p {
-  max-width: 25em;
+  max-width: 27em;
   font-size: 16px;
   line-height: 1.45;
+  text-wrap: balance;
   color: var(--slate-3);
 }
 .mu__boutons {
