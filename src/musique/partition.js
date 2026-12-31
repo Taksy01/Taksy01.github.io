@@ -12,10 +12,10 @@ function etaler(nom, notes) {
   const l = []; for (let o = 3; o < 6; o++) for (const t of notes.split(' ')) { const i = LETTRES.indexOf(t[0]), a = t[1] ?? '', h = 12 * (o + 1) + DEMI[i] + (a === 'b' ? -1 : a ? 1 : 0); if (PISTONS[h]) l.push({ p: (o - 4) * 7 + i - 2, a, h, pistons: PISTONS[h], nom: NOMS[i] + (a === 'b' ? ' bémol' : a ? ' dièse' : '') }); }
   l.sort((x, y) => x.h - y.h).forEach((n, i) => { n.v = n.p + (l[i + 1]?.p === n.p ? -0.28 : l[i - 1]?.p === n.p ? 0.42 : 0); }); return { nom, notes: l };
 }
-// majeur quand la grille va vers do, mineur sur l'accord qui ramène à la, blues quand elle s'y pose
-const MAJ = etaler('do majeur', 'C D E F G A B'), MIN = etaler('la mineur', 'A B C D E F G#'), BLUES = etaler('blues de la', 'A C D Eb E G'), SOL = etaler('blues de sol', 'G Bb C Db D F');
-const A = [['Dm7', MAJ], ['G7', MAJ], ['Cmaj7', MAJ], ['Fmaj7', MAJ]], B = [['Bm7♭5', MIN], ['E7', MIN], ['Am7', BLUES], ['Am7', BLUES]];
-const GRILLE = [...A, ...B, ...A, ...B, ...B, ...A, ['Bm7♭5', MIN], ['E7', MIN], ['Am7 A♭7', BLUES], ['Gm7 G♭7', SOL], ['Fmaj7', MAJ], ['E7', MIN], ['Am7', BLUES], ['Am7', BLUES]];
+// majeur quand la grille va vers do, mineur sur l'accord qui ramène à la, blues quand elle s'y pose, ré mineur sur le la 7 qui relance vers ré
+const MAJ = etaler('do majeur', 'C D E F G A B'), MIN = etaler('la mineur', 'A B C D E F G#'), BLUES = etaler('blues de la', 'A C D Eb E G'), SOL = etaler('blues de sol', 'G Bb C Db D F'), RE = etaler('ré mineur', 'D E F G A Bb C#');
+const A = [['Dm7', MAJ], ['G7', MAJ], ['Cmaj7', MAJ], ['Fmaj7', MAJ]], B = [['Bm7♭5', MIN], ['E7', MIN], ['Am7', BLUES], ['Am7', BLUES]], RELANCE = [...B.slice(0, 3), ['A7', RE]];
+const GRILLE = [...A, ...RELANCE, ...A, ...B, ...RELANCE, ...A, ['Bm7♭5', MIN], ['E7', MIN], ['Am7 A♭7', BLUES], ['Gm7 G♭7', SOL], ['Fmaj7', MAJ], ['E7', MIN], ['Am7', BLUES], ['A7', RE]];
 const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261', '#': '\ue262' };
 
 export function monterPartition(hote, { groupe, debut, racine, repere }) {
