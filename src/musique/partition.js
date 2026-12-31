@@ -13,9 +13,9 @@ const A = ['Dm7', 'G7', 'Cmaj7', 'Fmaj7'], B = ['Bm7♭5', 'E7', 'Am7', 'Am7'], 
 const PHRASE = [[6, 1.5, 0.45], [7, 2, 0.45], [8, 2.5, 0.45], [9, 3, 0.95], [8, 4, 0.45], [7, 4.5, 0.45], [6, 5, 0.45], [5, 5.5, 0.45], [4, 6, 0.45], [2, 6.5, 0.45], [1, 7, 1.7]], DEBUT = 9;
 const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261', '#': '\ue262' };
 
-export function monterPartition(hote, { groupe, sourdine, racine, repere }) {
+export function monterPartition(hote, { groupe, sourdine, debut, racine, repere }) {
   const toile = document.createElement('canvas'), c = toile.getContext('2d'), sons = creerSons(); hote.append(toile);
-  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = reduit ? DEBUT : 0, elan = 0, ecrit = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, t = 0, mort = false, pret = false;
+  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = reduit ? DEBUT : 0, elan = 0, ecrit = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, accueil = true, t = 0, mort = false, pret = false;
   const y = (p) => bas - (p * e) / 2, x = (q) => plume + (q - temps) * pas;
 
   function mesurer() {
@@ -81,15 +81,17 @@ export function monterPartition(hote, { groupe, sourdine, racine, repere }) {
   }
   // le groupe part sur un premier temps : le papier rattrape l'écart en douceur
   groupe.addEventListener('click', async () => { if (avecGroupe) { lancer(false); return; } groupe.classList.add('attend'); await sons.preparer(); groupe.classList.remove('attend'); if (!mort) lancer(true); });
+  // tout s'efface et on reprend à la première mesure ; si le groupe joue, il repart avec nous
+  debut.addEventListener('click', () => { finir(); accueil = false; notes.length = 0; temps = elan = saut = 0; libre = null; if (avecGroupe) lancer(true); });
   sourdine.addEventListener('click', () => { muet = !muet; sourdine.setAttribute('aria-pressed', muet); if (tenue) attaquer(tenue.i, true); });
 
   const tourner = (m) => {
     image = vu && !mort ? requestAnimationFrame(tourner) : 0; const dt = Math.min(0.05, (m - passe) / 1000); passe = m; t += dt; if (!pret) return;
     if (tenue && !tenue.s.vive) finir();                                                       // au bout du souffle
     if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
-    else { const ouverture = ecrit < PHRASE.length || temps < DEBUT; elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : ouverture && !reduit ? 1.35 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
-    while (ecrit < PHRASE.length && (temps >= PHRASE[ecrit][1])) { const [i, a, d] = PHRASE[ecrit++]; mettre({ i, a, b: a + d }); }
-    present = mix(present, temps >= DEBUT - 0.6 ? 1 : 0, 1 - Math.exp(-dt * 5)); if (!dessus && !clavier && doigt === null && !tenue && !avecGroupe) vise = [6, 7, 6, 5, 4, 5][Math.floor(t / 1.1) % 6];
+    else { const ouverture = accueil && temps < DEBUT; elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : ouverture && !reduit ? 1.35 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
+    while (accueil && ecrit < PHRASE.length && (temps >= PHRASE[ecrit][1])) { const [i, a, d] = PHRASE[ecrit++]; mettre({ i, a, b: a + d }); }
+    present = mix(present, !accueil || temps >= DEBUT - 0.6 ? 1 : 0, 1 - Math.exp(-dt * 5)); if (!dessus && !clavier && doigt === null && !tenue && !avecGroupe) vise = [6, 7, 6, 5, 4, 5][Math.floor(t / 1.1) % 6];
     if (dessus && doigt !== null && tenue && plusProche(Yv) !== tenue.i) viser(plusProche(Yv));      // la dernière note visée finit toujours par sonner
     dessiner();
   };
