@@ -73,7 +73,7 @@ export function monterPartition(hote, { groupe, debut, racine, repere }) {
   const voisine = (p) => gamme.notes.reduce((x, n) => (Math.abs(n.v - p) < Math.abs(x.v - p) ? n : x)), plusProche = (Y) => voisine(((bas - Y) * 2) / e);
   // une note sans altération, juste après la même altérée dans la mesure, se marque d'un bécarre
   const mettre = (t) => { t.becarre = !t.n.a && !!notes.findLast((o) => Math.floor(o.a / 4) === Math.floor(t.a / 4) && o.n.p === t.n.p)?.n.a; notes.push(t); if (notes.length > 240) notes.splice(0, 60); };
-  function attaquer(n) { const s = sons.souffler(n.h - 2); if (tenue) tenue.b = temps; attend = false; tenue = { n, a: temps, b: null, s }; if (!s) { tenue = null; return; } mettre(tenue); libre = temps + 0.62; dernier = performance.now(); vise = n; }
+  function attaquer(n) { const s = sons.souffler(n.h - 2, !!tenue); if (tenue) tenue.b = temps; attend = false; tenue = { n, a: temps, b: null, s }; if (!s) { tenue = null; return; } mettre(tenue); libre = temps + 0.62; dernier = performance.now(); vise = n; }
   function finir() { if (!tenue) return; tenue.b = Math.max(temps, tenue.a + 0.4); tenue = null; sons.taire(); }
   // en glissant, on ne change pas de note plus vite qu'un trompettiste
   function viser(n) { if (n === vise && (!tenue || tenue.n === n)) { attend = false; return; } if (tenue || doigt !== null) { if (performance.now() - dernier < 125) { attend = true; return; } attaquer(n); } vise = n; }
