@@ -1,13 +1,22 @@
-import numpy as np,subprocess
+# les prises de trompette : jouées doucement et sans vibrato, plus une série avec la sourdine Harmon. Le vibrato, l'attaque et les liaisons sont faits par src/musique/voix.js
+import sys,os,numpy as np,subprocess
 from anal import lire,haut
-from scipy.signal import butter,sosfilt
-SR=48000; CH={'ouverte':('susvib','v2',{57:'A2',60:'C3',63:'Ds3',65:'F3',67:'G3',70:'As3',74:'D4',77:'F4'}),'sourdine':('harmonM-sus','v3',{58:'As2',60:'C3',63:'Ds3',68:'Gs3',70:'As3',74:'D4',77:'F4'})}
-for nom,(a,v,N) in CH.items():
+from scipy.signal import butter,sosfilt,sosfiltfilt
+SR=48000; ici=os.path.dirname(os.path.abspath(__file__))
+SERIES={'douce':('essais/sus/Sum_SHTrumpet_sus_{}_v1_rr1.wav',{53:'F2',57:'A2',60:'C3',63:'Ds3',67:'G3',70:'As3',74:'D4',77:'F4',81:'A4'}),
+ 'claire':('essais/sus/Sum_SHTrumpet_sus_{}_v3_rr1.wav',{57:'A2',60:'C3',63:'Ds3',67:'G3',70:'As3',74:'D4',77:'F4'}),
+ 'cuivree':('essais/r/ms-{}.wav',{m:m for m in(57,60,63,67,70,74,77)}),
+ 'ronde':('essais/tj/package/{}.mp3',{57:'A3',58:'As3',63:'Ds4',65:'F4',67:'G4',74:'D5',77:'F5'}),
+ 'sourdine':('src/Sum_SHTrumpet_harmonM-sus_{}_v3_rr1.wav',{58:'As2',60:'C3',63:'Ds3',68:'Gs3',70:'As3',74:'D4',77:'F4'})}
+for nom in sys.argv[1:] or ('douce','sourdine'):
+    f,N=SERIES[nom]
     for m,n in N.items():
-        x=lire(f'src/Sum_SHTrumpet_{a}_{n}_{v}_rr1.wav',SR); e=np.abs(x); i=np.argmax(e>.05*e.max()); x=x[max(0,i-int(.006*SR)):]; x=sosfilt(butter(2,110,'high',fs=SR,output='sos'),x)
-        d=haut(x[int(.2*SR):int(.9*SR)],SR,m)-m; q=np.arange(0,len(x)-1,2**(-d/12)); x=np.interp(q,np.arange(len(x)),x)
-        env=np.sqrt(np.convolve(x**2,np.ones(2400)/2400,'same')); fin=np.where(env>.18*env[:SR*2].max())[0][-1]; x=x[:min(fin,int(4.6*SR))]; fort=np.sqrt(np.convolve(x**2,np.ones(960)/960,'same')); j=max(0,np.argmax(fort>.42*np.median(fort[int(.3*SR):int(1.2*SR)]))-int(.012*SR)); x=x[j:]; r=int(.008*SR); x[:r]*=np.linspace(0,1,r); env=env[j:]; k=int(.35*SR); x[-k:]*=np.linspace(1,0,k)**1.4
-        x/=np.sqrt((x[int(.1*SR):int(1.5*SR)]**2).mean()); x*=10**(-19/20); c=np.abs(x).max(); 
+        x=lire(f'{ici}/{f.format(n)}',SR); x=sosfilt(butter(2,100,'high',fs=SR,output='sos'),x); fond=np.sqrt((x[-int(.15*SR):]**2).mean())
+        e=np.sqrt(np.convolve(x**2,np.ones(1440)/1440,'same')); med=np.median(e[int(.5*SR):int(2*SR)]); j=max(0,np.argmax(e>.35*med)-int(.01*SR)); x=x[j:]; e=e[j:]
+        d=haut(x[int(.2*SR):int(1.2*SR)],SR,m)-m; fin=min(int(6.5*SR),np.where(e>.3*med)[0][-1]); x=x[:fin]; e=e[:fin]
+        # la force est aplanie en douceur : c'est le jeu qui fait les nuances
+        lent=np.maximum(sosfiltfilt(butter(1,1.6,'low',fs=SR,output='sos'),np.pad(e,SR,'edge'))[SR:-SR],.35*med); x=x*(med/lent)**.85
+        q=np.arange(0,len(x)-1,2**(-d/12)); x=np.interp(q,np.arange(len(x)),x); k=int(.5*SR); x[-k:]*=np.linspace(1,0,k)**1.3; r=int(.004*SR); x[:r]*=np.linspace(0,1,r)
+        x*=10**(-19/20)/np.sqrt((x[int(.2*SR):int(1.5*SR)]**2).mean()); c=np.abs(x).max()
         if c>.95: x=np.tanh(x/.95)*.95
-        open('t.f32','wb').write(x.astype('f4').tobytes()); f=f'sorties/{nom}-{m}.mp3'; subprocess.run(f'ffmpeg -v error -y -f f32le -ar {SR} -ac 1 -i t.f32 -c:a libmp3lame -b:a 80k {f}',shell=True,check=True)
-        y=lire(f); j=np.argmax(np.abs(y)>.05*np.abs(y).max()); print(f, f'{len(x)/SR:.1f}s crête {c:.2f} attaque {1000*np.argmax(env>.6*env[:SR].max())/SR:.0f} ms, silence encodé {1000*j/SR:.0f} ms, justesse {100*(haut(y[int(.3*SR):int(1*SR)],SR,m)-m):+.0f}c')
+        open('t.f32','wb').write(x.astype('f4').tobytes()); os.makedirs('sorties',exist_ok=True); subprocess.run(f'ffmpeg -v error -y -f f32le -ar {SR} -ac 1 -i t.f32 -ar 44100 -c:a libmp3lame -b:a 72k sorties/{nom}-{m}.mp3',shell=True,check=True); print(nom,m,f'{len(x)/SR:.1f}s crête {c:.2f} souffle {20*np.log10(fond/med+1e-9):.0f} dB')

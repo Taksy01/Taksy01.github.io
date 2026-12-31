@@ -2,27 +2,24 @@
 // La hauteur de la souris choisit la note, le clic la fait sonner. Le papier avance avec le groupe, ou tant qu'on joue.
 // Tout est écrit pour une trompette en si bémol : elle sonne un ton plus bas que ce qu'elle lit.
 import { borne, melanger as mix } from '../coeur/outils.js';
-import { reduit } from '../coeur/page.js';
 import { creerSons, TEMPS } from './sons.js';
 
 // la gamme de blues de la. [place sur la portée (0 = ligne du bas), altération, note écrite, pistons enfoncés, nom]
 const GAMME = [[-4, '', 57, '110', 'La'], [-2, '', 60, '000', 'Do'], [-1, '', 62, '101', 'Ré'], [0, 'b', 63, '011', 'Mi bémol'], [0, '', 64, '110', 'Mi'], [2, '', 67, '000', 'Sol'], [3, '', 69, '110', 'La'], [5, '', 72, '000', 'Do'], [6, '', 74, '100', 'Ré'], [7, 'b', 75, '010', 'Mi bémol'], [7, '', 76, '000', 'Mi'], [9, '', 79, '000', 'Sol'], [10, '', 81, '110', 'La']];
 const VISEE = GAMME.map(([p, a], i) => p + (GAMME[i + 1]?.[0] === p ? -0.28 : GAMME[i - 1]?.[0] === p ? 0.42 : 0));
 const A = ['Dm7', 'G7', 'Cmaj7', 'Fmaj7'], B = ['Bm7♭5', 'E7', 'Am7', 'Am7'], GRILLE = [...A, ...B, ...A, ...B, ...B, ...A, 'Bm7♭5', 'E7', 'Am7 A♭7', 'Gm7 G♭7', 'Fmaj7', 'E7', 'Am7', 'Am7'];
-// une première phrase, déjà écrite à l'arrivée : [note, début, durée], en temps
-const PHRASE = [[6, 1.5, 0.45], [7, 2, 0.45], [8, 2.5, 0.45], [9, 3, 0.95], [8, 4, 0.45], [7, 4.5, 0.45], [6, 5, 0.45], [5, 5.5, 0.45], [4, 6, 0.45], [2, 6.5, 0.45], [1, 7, 1.7]], DEBUT = 9;
 const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261', '#': '\ue262' };
 
 export function monterPartition(hote, { groupe, sourdine, debut, racine, repere }) {
   const toile = document.createElement('canvas'), c = toile.getContext('2d'), sons = creerSons(); hote.append(toile);
-  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = reduit ? DEBUT : 0, elan = 0, ecrit = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, accueil = true, grilles = [[0, true]], t = 0, mort = false, pret = false;
+  const notes = []; let W = 0, H = 0, e = 14, bas = 0, plume = 0, pas = 90, gauche = 0, temps = 0, elan = 0, tenue = null, vise = 6, visee = VISEE[6], present = 0, dessus = false, doigt = null, clavier = false, avecGroupe = false, muet = false, depart = 0, base = 0, vu = false, image = 0, passe = 0, dernier = 0, saut = 0, libre = null, grilles = [[0, true]], mort = false, pret = false;
   const y = (p) => bas - (p * e) / 2, x = (q) => plume + (q - temps) * pas;
 
   // la grille repart du début à chaque départ du groupe : [mesure de départ, accords écrits ou mesure de décompte]
   const accords = (m) => { const g = grilles.findLast(([d]) => d <= m); return g?.[1] ? GRILLE[(m - g[0]) % GRILLE.length] : ''; };
   function mesurer() {
     const z = Math.min(devicePixelRatio || 1, 2); W = hote.clientWidth; H = hote.clientHeight; toile.width = Math.round(W * z); toile.height = Math.round(H * z); c.setTransform(z, 0, 0, z, 0, 0);
-    e = borne(Math.min(H / 16.6, W / (W < 760 ? 24 : 30)), 13, 30); bas = Math.round(H * 0.5 + e * 1.9); gauche = repere.getBoundingClientRect().left - hote.getBoundingClientRect().left; plume = Math.round(W * (W < 760 ? 0.62 : 0.66)); pas = e * (W < 760 ? 4 : 5);
+    e = borne(Math.min(H / 16.6, W / (W < 760 ? 24 : 30)), 13, 30); bas = Math.round(H * 0.5 + e * 1.9); gauche = repere.getBoundingClientRect().left - hote.getBoundingClientRect().left; plume = Math.round(W * (W < 760 ? 0.5 : 0.46)); pas = e * (W < 760 ? 4 : 5);
   }
   const signe = (s, X, Y, k = 1) => { c.font = `${e * 4 * k}px Partition`; c.fillText(s, X, Y); };
   // une tête de note, avec son altération, sa hampe et ses lignes supplémentaires
@@ -40,7 +37,7 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
     c.strokeStyle = 'rgba(244,246,248,.40)'; c.lineWidth = 1; for (let k = 0; k < 5; k++) { const Y = Math.round(y(k * 2)) + 0.5; c.beginPath(); c.moveTo(0, Y); c.lineTo(fin, Y); c.stroke(); }
     const m0 = Math.max(-1, Math.floor((temps - plume / pas) / 4) - 1), m1 = Math.ceil((temps + (W - plume) / pas) / 4); c.textAlign = 'left';
     for (let m = m0; m <= m1; m++) {
-      const X = x(m * 4), la = temps >= m * 4 && temps < m * 4 + 4; c.lineWidth = 1.4; c.strokeStyle = `rgba(244,246,248,${0.5 * borne((X - cle) / e)})`; if (m || !accueil) { c.beginPath(); c.moveTo(X - e * 1.5, y(0)); c.lineTo(X - e * 1.5, y(8)); c.stroke(); }
+      const X = x(m * 4), la = temps >= m * 4 && temps < m * 4 + 4; c.lineWidth = 1.4; c.strokeStyle = `rgba(244,246,248,${0.5 * borne((X - cle) / e)})`; { c.beginPath(); c.moveTo(X - e * 1.5, y(0)); c.lineTo(X - e * 1.5, y(8)); c.stroke(); }
       c.font = `${e * 2.15}px "Partition Texte"`; const pose = (s, U) => { const v = borne((U - gauche + e) / (e * 2)); if (v <= 0) return; c.globalAlpha = v * (la ? 1 : 0.5); c.fillStyle = la ? BLANC : '#a9b5c4'; c.fillText(s, U, y(8) - e * 4.1); c.globalAlpha = 1; };
       accords(m).split(' ').forEach((s, k) => pose(s, X - e * 0.9 + k * pas * 2));
     }
@@ -57,7 +54,7 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
     // là où la prochaine note s'écrira
     c.strokeStyle = 'rgba(255,106,78,.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(plume, y(10) - e * 0.9); c.lineTo(plume, y(-4) + e * 0.9); c.stroke();
     if (!tenue && present > 0.01) {
-      const i = vise, X = plume; c.globalAlpha = present * (dessus || clavier ? 0.95 : 0.55 + 0.2 * Math.sin(t * 2.4)); tete(i, X, ROUGE, 1, false); c.globalAlpha = present;
+      const i = vise, X = plume; c.globalAlpha = present * (dessus || clavier ? 0.95 : 0.6); tete(i, X, ROUGE, 1, false); c.globalAlpha = present;
       pistons(i, X, y(-2) + e * 3.7, e * 0.27, 'rgba(244,246,248,.7)', ROUGE); c.globalAlpha = 1;
     }
     if (present > 0.01) { c.globalAlpha = present; c.fillStyle = BLANC; c.textAlign = 'left'; c.font = `550 ${borne(e * 0.95, 14, 20)}px "Geist Variable", sans-serif`; c.fillText(GAMME[tenue ? tenue.i : vise][4], plume + e * 1.7, y(GAMME[tenue ? tenue.i : vise][0]) + e * 0.32); c.globalAlpha = 1; }
@@ -81,7 +78,7 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
 
   function lancer(oui) {
     if (oui) {
-      const d = sons.jouer(); if (d === null) return; depart = d; base = temps <= -4 ? 0 : Math.ceil(temps / 4 - 0.02) * 4 + 4; saut = base - 4 - temps; accueil = false;
+      const d = sons.jouer(); if (d === null) return; depart = d; base = notes.length && temps > 0 ? Math.ceil(temps / 4 - 0.02) * 4 + 4 : 0; if (!base) temps = -4; saut = base - 4 - temps;
       grilles = [...grilles.filter(([m]) => m < base / 4 - 1), [base / 4 - 1, false], [base / 4, true]].slice(-8);
     }
     else sons.arreter(); avecGroupe = oui; groupe.setAttribute('aria-pressed', oui);
@@ -89,16 +86,15 @@ export function monterPartition(hote, { groupe, sourdine, debut, racine, repere 
   // le groupe compte quatre temps puis part au début de la grille : le papier rattrape l'écart en douceur
   groupe.addEventListener('click', async () => { if (avecGroupe) { lancer(false); return; } groupe.classList.add('attend'); await sons.preparer(); groupe.classList.remove('attend'); if (!mort) lancer(true); });
   // tout s'efface et on reprend à la première mesure ; si le groupe joue, il repart avec nous
-  debut.addEventListener('click', () => { finir(); accueil = false; notes.length = 0; elan = saut = 0; temps = avecGroupe ? -4 : 0; libre = null; grilles = [[0, true]]; if (avecGroupe) lancer(true); });
+  debut.addEventListener('click', () => { finir(); notes.length = 0; elan = saut = 0; temps = avecGroupe ? -4 : 0; libre = null; grilles = [[0, true]]; if (avecGroupe) lancer(true); });
   sourdine.addEventListener('click', () => { muet = !muet; sourdine.setAttribute('aria-pressed', muet); if (tenue) attaquer(tenue.i, true); });
 
   const tourner = (m) => {
-    image = vu && !mort ? requestAnimationFrame(tourner) : 0; const dt = Math.min(0.05, (m - passe) / 1000); passe = m; t += dt; if (!pret) return;
+    image = vu && !mort ? requestAnimationFrame(tourner) : 0; const dt = Math.min(0.05, (m - passe) / 1000); passe = m; if (!pret) return;
     if (tenue && !tenue.s.vive) finir();                                                       // au bout du souffle
     if (avecGroupe) { saut *= Math.exp(-dt * 7); const q = base - 4 + (sons.heure() - sons.retard() - depart) / TEMPS - saut; temps = Math.max(temps, q); }
-    else { const ouverture = accueil && temps < DEBUT; elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : ouverture && !reduit ? 1.35 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
-    while (accueil && ecrit < PHRASE.length && (temps >= PHRASE[ecrit][1])) { const [i, a, d] = PHRASE[ecrit++]; mettre({ i, a, b: a + d }); }
-    present = mix(present, !accueil || temps >= DEBUT - 0.6 ? 1 : 0, 1 - Math.exp(-dt * 5)); if (!dessus && !clavier && doigt === null && !tenue && !avecGroupe) vise = [6, 7, 6, 5, 4, 5][Math.floor(t / 1.1) % 6];
+    else { elan = mix(elan, tenue || doigt !== null || (libre !== null && temps < libre) ? 1 : 0, 1 - Math.exp(-dt * (tenue ? 14 : 7))); if (elan > 0.002) temps += (elan * dt) / TEMPS; }
+    present = mix(present, 1, 1 - Math.exp(-dt * 5));
     if (dessus && doigt !== null && tenue && plusProche(Yv) !== tenue.i) viser(plusProche(Yv));      // la dernière note visée finit toujours par sonner
     dessiner();
   };
