@@ -3,7 +3,7 @@ import { $ } from '../coeur/outils.js';
 import { monterPartition } from './partition.js';
 
 const html = () => `
-  <section class="wrap mu__intro"><p>Je joue de la trompette <b>depuis quatorze ans</b>. J’ai joué dans quelques orchestres et ensembles de cuivres, et je fais aujourd’hui partie d’un groupe de <b>jazz improvisé</b>.</p></section>
+  <section class="wrap mu__intro"><p class="mu__ans"><b>15</b> <span>ans de trompette</span></p><p class="mu__phrase">J’ai joué dans quelques orchestres et ensembles de cuivres, et je fais aujourd’hui partie d’un groupe de jazz improvisé.</p></section>
   <section class="mu__impro" aria-labelledby="mu-impro">
     <div class="wrap mu__tete"><h3 id="mu-impro">À vous d’improviser</h3><p>En jazz, les musiciens se mettent d’accord sur une suite d’accords. La mélodie, elle, s’invente sur le moment.</p></div>
     <div class="mu__portee" tabindex="0" role="group" aria-label="Portée à jouer. Les flèches haut et bas choisissent la note, la barre d’espace la fait sonner"></div>
