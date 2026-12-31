@@ -13,7 +13,7 @@ function etaler(nom, notes) {
   l.sort((x, y) => x.h - y.h).forEach((n, i) => { n.v = n.p + (l[i + 1]?.p === n.p ? -0.28 : l[i - 1]?.p === n.p ? 0.42 : 0); }); return { nom, notes: l };
 }
 // majeur quand la grille va vers do, mineur sur l'accord qui ramène à la, blues quand elle s'y pose
-const MAJ = etaler('do majeur', 'C D E G A B'), MIN = etaler('la mineur', 'A B C D E G#'), BLUES = etaler('blues de la', 'A C D Eb E G'), SOL = etaler('blues de sol', 'G Bb C Db D F');
+const MAJ = etaler('do majeur', 'C D E F G A B'), MIN = etaler('la mineur', 'A B C D E F G#'), BLUES = etaler('blues de la', 'A C D Eb E G'), SOL = etaler('blues de sol', 'G Bb C Db D F');
 const A = [['Dm7', MAJ], ['G7', MAJ], ['Cmaj7', MAJ], ['Fmaj7', MAJ]], B = [['Bm7♭5', MIN], ['E7', MIN], ['Am7', BLUES], ['Am7', BLUES]];
 const GRILLE = [...A, ...B, ...A, ...B, ...B, ...A, ['Bm7♭5', MIN], ['E7', MIN], ['Am7 A♭7', BLUES], ['Gm7 G♭7', SOL], ['Fmaj7', MAJ], ['E7', MIN], ['Am7', BLUES], ['Am7', BLUES]];
 const ROUGE = '#ff6a4e', BLANC = '#f4f6f8', SIGNES = { b: '\ue260', n: '\ue261', '#': '\ue262' };
