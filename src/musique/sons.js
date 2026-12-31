@@ -1,5 +1,7 @@
 // Les sons de la page Musique : une vraie trompette enregistrée note par note en studio, et une piste de piano, de contrebasse et de batterie qui boucle.
 // Aucun effet sur la trompette : on entend l'enregistrement, tel quel. Rien ne sonne avant un geste du visiteur (les navigateurs l'exigent).
+import { borne } from '../coeur/outils.js';
+
 export const BPM = 112, TEMPS = 60 / BPM, TOURS = 128;       // TOURS : la longueur de la boucle, en temps (32 mesures)
 const DOSSIER = './musique/', AMORCE = 0.5;                  // la piste commence une demi-seconde avant la boucle
 const GRAVE = 55, AIGU = 79;                                 // une prise par demi-ton
@@ -15,19 +17,35 @@ export function creerSons() {
     }
     if (ctx.state !== 'running') ctx.resume(); return true;
   }
-  // une trompette ne joue qu'une note à la fois : la précédente se tait toujours avant que la suivante s'installe
-  const PASSAGE = 0.022, monte = Float32Array.from({ length: 33 }, (_, i) => Math.sin((i / 32) * Math.PI / 2)), descend = monte.slice().reverse();
-  function couper(quand) { for (const n of sonnantes.splice(0)) { if (!n.vive) continue; n.coupe.gain.setValueCurveAtTime(descend, quand, PASSAGE); try { n.s.stop(Math.max(quand + PASSAGE + 0.005, 0)); } catch { /* déjà finie */ } } }
-  // où entrer dans la nouvelle prise pour que son onde prolonge celle de la note d'avant, sans creux ni claquement
-  function raccord(avant, t, quand) {
-    const u = avant.t.getChannelData(0), v = t.getChannelData(0), r = t.sampleRate, L = Math.round(PASSAGE * r), i = Math.round((avant.de + quand - avant.ici) * r), j = Math.round(0.3 * r), P = Math.round(r / 160); if (i < 0 || i + L >= u.length) return 0.3;
-    let mieux = -Infinity, k = 0; for (let d = 0; d < P; d++) { let c = 0; for (let q = 0; q < L; q += 3) c += u[i + q] * v[j + d + q]; if (c > mieux) { mieux = c; k = d; } } return (j + k) / r;
+  // une trompette ne joue qu'une note à la fois : la précédente se tait toujours quand la suivante s'installe
+  const COUPE = 0.022, descend = Float32Array.from({ length: 33 }, (_, i) => Math.cos((i / 32) * Math.PI / 2));
+  function couper(quand, sauf) { for (const n of sonnantes.splice(0)) { if (!n.vive || n === sauf) continue; n.coupe.gain.setValueCurveAtTime(descend, quand, COUPE); try { n.s.stop(quand + COUPE + 0.005); } catch { /* déjà finie */ } } }
+  // où en est la lecture d'une prise, en secondes
+  const lue = (n, quand) => n.de + (quand - n.ici) + n.ecart;
+  // où entrer dans la nouvelle prise pour que les deux ondes se superposent, et à quel point elles se ressemblent alors. v : la vitesse à laquelle elle est lue au départ
+  function raccord(avant, t, quand, v) {
+    const x = avant.t.getChannelData(0), y = t.getChannelData(0), r = t.sampleRate, L = Math.round(0.024 * r), i = Math.round(lue(avant, quand) * r), j = Math.round(0.3 * r), P = Math.round(r / 70); if (i + L >= x.length) return [0.3, 0];
+    const pareil = (d, saut) => { let c = 0; for (let q = 0; q < L; q += saut) c += x[i + q] * y[j + d + Math.round(q * v)]; return c; };
+    let mieux = -Infinity, k = 0, m = 0; for (let d = 0; d < P; d += 4) { const c = pareil(d, 6); if (c > mieux) { mieux = c; m = d; } }
+    mieux = -Infinity; for (let d = Math.max(0, m - 5); d <= m + 5; d++) { const c = pareil(d, 3); if (c > mieux) { mieux = c; k = d; } }
+    let a = 1e-9, b = 1e-9; for (let q = 0; q < L; q += 3) { a += x[i + q] ** 2; b += y[j + k + Math.round(q * v)] ** 2; } return [(j + k) / r, borne(mieux / Math.sqrt(a * b))];
   }
-  // lie : on passe d'une note à l'autre dans le même souffle, sans nouveau coup de langue
+  // lie : on passe d'une note à l'autre dans le même souffle. Les deux prises glissent ensemble, toujours à la même hauteur, pendant que l'une remplace l'autre
   function souffler(hauteur, lie) {
     if (!reveiller()) return null; const t = tampons.get(`trompette-${hauteur}`)?.pret; if (!t) { preparer(); return null; }
-    const ici = ctx.currentTime + 0.006, avant = note, s = ctx.createBufferSource(), g = ctx.createGain(), coupe = ctx.createGain(), de = lie && avant?.vive ? raccord(avant, t, ici) : 0;
-    couper(ici); s.buffer = t; s.connect(g); g.connect(coupe); coupe.connect(trompette); if (de) g.gain.setValueCurveAtTime(monte, ici, PASSAGE); s.start(ici, de); const n = { s, g, coupe, t, de, ici, vive: true }; s.onended = () => { n.vive = false; }; sonnantes.push(n); note = n; return n;
+    let ici = ctx.currentTime + (lie ? 0.016 : 0.006); const avant = lie && note?.vive && lue(note, ici) + 0.1 < note.t.duration ? note : null, s = ctx.createBufferSource(), g = ctx.createGain(), coupe = ctx.createGain(), n = { s, g, coupe, t, hauteur, ici, de: 0, ecart: 0, vive: true };
+    s.buffer = t; s.connect(g); g.connect(coupe); coupe.connect(trompette); couper(ici, avant);
+    if (avant) {
+      // un petit intervalle glisse, un grand saute d'un coup, comme sous les doigts
+      const ecart = Math.abs(avant.hauteur - hauteur), glisse = ecart < 5, v = glisse ? 2 ** ((avant.hauteur - hauteur) / 12) : 1, T = ecart < 3 ? 0.05 : glisse ? 0.04 : 0.024, [de, proche] = raccord(avant, t, ici, v); n.de = de;
+      // si le calcul a pris du retard, on part un peu plus loin dans les deux prises : elles restent superposées
+      const retard = ctx.currentTime + 0.008 - ici; if (retard > 0) { ici += retard; n.de += retard * v; } n.ici = ici; const fin = ici + T;
+      if (glisse) { n.ecart = (T * (v - 1)) / Math.log(v) - T; s.playbackRate.setValueAtTime(v, ici); s.playbackRate.exponentialRampToValueAtTime(1, fin); avant.s.playbackRate.setValueAtTime(1, ici); avant.s.playbackRate.exponentialRampToValueAtTime(1 / v, fin); }
+      // l'échange se fait au milieu du glissé. Le volume reste égal : il se corrige selon la ressemblance des deux ondes
+      const N = 65, large = glisse ? 0.4 : 1, entre = new Float32Array(N), sort = new Float32Array(N); for (let i = 0; i < N; i++) { const p = borne((i / (N - 1) - 0.5) / large + 0.5), q = 1 - p, k = 1 / Math.sqrt(p * p + q * q + 2 * p * q * (glisse ? proche : 0)); entre[i] = p * k; sort[i] = q * k; }
+      g.gain.setValueCurveAtTime(entre, ici, T); avant.coupe.gain.setValueCurveAtTime(sort, ici, T); avant.s.stop(fin + 0.005);
+    }
+    s.start(ici, n.de); s.onended = () => { n.vive = false; }; sonnantes.push(n); note = n; return n;
   }
   // même un clic très bref donne une vraie note
   function taire() { if (!note) return; const { s, g, ici } = note, q = Math.max(ctx.currentTime, ici + 0.18); g.gain.setValueAtTime(1, q); g.gain.linearRampToValueAtTime(0, q + 0.12); try { s.stop(q + 0.13); } catch { /* déjà finie */ } note = null; }
