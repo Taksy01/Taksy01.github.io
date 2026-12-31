@@ -7,8 +7,9 @@ import { geler } from '../coeur/qualite.js';
 import { baliser as ech } from '../fiches/outils.js';
 import { monterJapon, preparerJapon } from '../japon/page.js';
 import { monterJeux, preparerJeux } from '../jeux/page.js';
+import { monterMusique, preparerMusique } from '../musique/page.js';
 
-const PAGES = { japon: [monterJapon, preparerJapon], jeux: [monterJeux, preparerJeux] };      // les passions qui ont leur propre décor
+const PAGES = { musique: [monterMusique, preparerMusique], japon: [monterJapon, preparerJapon], jeux: [monterJeux, preparerJeux] };      // les passions qui ont leur propre décor
 const pas = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
 // passions : l'atelier, partagé avec le carrousel (sujets, temps, arret, aller) ; fiches : le contenu des trois fiches
