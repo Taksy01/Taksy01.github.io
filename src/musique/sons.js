@@ -1,27 +1,27 @@
-// Les sons de la page Musique : de vraies prises de trompette, avec et sans sourdine, et une piste de piano, de contrebasse et de batterie qui boucle.
-// Tout est chargé d'avance, mais rien ne sonne avant un geste du visiteur (les navigateurs l'exigent).
+// Les sons de la page Musique : une vraie trompette enregistrée note par note en studio, et une piste de piano, de contrebasse et de batterie qui boucle.
+// Aucun effet sur la trompette : on entend l'enregistrement, tel quel. Rien ne sonne avant un geste du visiteur (les navigateurs l'exigent).
 export const BPM = 112, TEMPS = 60 / BPM, TOURS = 128;       // TOURS : la longueur de la boucle, en temps (32 mesures)
-import { creerNote, creerSalle, laPlusProche, PRISES } from './voix.js';
-const DOSSIER = './musique/', AMORCE = 0.5, SERIE = 'douce';                 // la piste commence une demi-seconde avant la boucle
+const DOSSIER = './musique/', AMORCE = 0.5;                  // la piste commence une demi-seconde avant la boucle
+const GRAVE = 55, AIGU = 79;                                 // une prise par demi-ton
 
 export function creerSons() {
   let ctx = null, sortie, trompette, groupe, piste = null, coups = [], note = null, mort = false; const tampons = new Map(), decodeur = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
   const charger = (nom) => { if (!tampons.has(nom)) tampons.set(nom, fetch(`${DOSSIER}${nom}.mp3`).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer(); }).then((a) => new Promise((ok, non) => decodeur.decodeAudioData(a, ok, non))).then((t) => { tampons.get(nom).pret = t; return t; }).catch(() => { tampons.delete(nom); return null; })); return tampons.get(nom); };
-  const preparer = () => Promise.all([...PRISES[SERIE].map((m) => charger(`${SERIE}-${m}`)), ...PRISES.sourdine.map((m) => charger(`sourdine-${m}`)), charger('groupe'), charger('compte')]);
+  const preparer = () => Promise.all([...Array.from({ length: AIGU - GRAVE + 1 }, (_, i) => charger(`trompette-${GRAVE + i}`)), charger('groupe'), charger('compte')]);
   function reveiller() {
     if (mort) return false; if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); sortie = ctx.createDynamicsCompressor(); Object.entries({ threshold: -10, knee: 12, ratio: 4, attack: 0.004, release: 0.16 }).forEach(([k, v]) => { sortie[k].value = v; }); sortie.connect(ctx.destination);
-      trompette = creerSalle(ctx, sortie); trompette.gain.value = 0.8; groupe = ctx.createGain(); groupe.gain.value = 0; groupe.connect(sortie);
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); sortie = ctx.createGain(); sortie.connect(ctx.destination);
+      trompette = ctx.createGain(); trompette.gain.value = 0.74; trompette.connect(sortie); groupe = ctx.createGain(); groupe.gain.value = 0; groupe.connect(sortie);
     }
     if (ctx.state !== 'running') ctx.resume(); return true;
   }
-  // lie : on passe d'une note à l'autre sans reprendre son souffle
-  function souffler(hauteur, sourdine, lie) {
-    if (!reveiller()) return null; const nom = sourdine ? 'sourdine' : SERIE, m = laPlusProche(nom, hauteur), t = tampons.get(`${nom}-${m}`)?.pret; if (!t) { preparer(); return null; }
-    const ici = ctx.currentTime + 0.004, avant = note; if (avant) avant.finir(ici, lie ? 0.05 : 0.03); note = creerNote(ctx, trompette, t, m, hauteur, ici, lie && avant ? avant.hauteur : null, sourdine); return note;
+  function souffler(hauteur) {
+    if (!reveiller()) return null; const t = tampons.get(`trompette-${hauteur}`)?.pret; if (!t) { preparer(); return null; }
+    const ici = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(); eteindre(ici, 0.035); s.buffer = t; s.connect(g); g.connect(trompette); s.start(ici); const n = { s, g, ici, vive: true }; s.onended = () => { n.vive = false; }; note = n; return n;
   }
+  function eteindre(quand, t) { if (!note) return; const { s, g } = note; g.gain.setValueAtTime(1, quand); g.gain.linearRampToValueAtTime(0, quand + t); try { s.stop(quand + t + 0.01); } catch { /* déjà finie */ } note = null; }
   // même un clic très bref donne une vraie note
-  function taire() { if (!note) return; note.finir(Math.max(ctx.currentTime, note.quand + 0.17), 0.11); note = null; }
+  const taire = () => { if (note) eteindre(Math.max(ctx.currentTime, note.ici + 0.2), 0.09); };
   // quatre coups de baguette, puis le groupe part au début de la grille ; rend l'instant du premier coup
   function jouer() {
     if (!reveiller()) return null; const t = tampons.get('groupe')?.pret, c = tampons.get('compte')?.pret; if (!t) return null; arreter(0.02); const depart = ctx.currentTime + 0.12, un = depart + 4 * TEMPS;
