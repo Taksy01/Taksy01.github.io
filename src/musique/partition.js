@@ -44,9 +44,9 @@ export function monterPartition(hote, { groupe, sourdine, racine, repere }) {
     }
     // la mélodie déjà écrite
     for (const n of notes) {
-      const X = x(n.a), b = n.b ?? temps, B = x(b); if (B < cle - e * 2) continue; const vive = n === tenue, brève = b - n.a < 0.2 && !vive, v = borne((X - cle - e * 0.6) / (e * 1.6)); const Y = y(GAMME[n.i][0]);
+      const X = x(n.a), b = Math.min(n.b ?? temps, Math.max(temps, n.a + 0.4)), B = x(b); if (B < cle - e * 2) continue; const vive = n === tenue, brève = b - n.a < 0.2 && !vive, v = borne((X - cle - e * 0.6) / (e * 1.6)); const Y = y(GAMME[n.i][0]);
       if (b - n.a > 0.7 || vive) { const A = Math.max(X + e * 0.75, cle + e * 0.6); if (B > A) { c.globalAlpha = vive ? 0.95 : 0.6 * borne((B - cle) / (e * 2)); c.strokeStyle = ROUGE; c.lineCap = 'round'; c.lineWidth = e * 0.24; c.beginPath(); c.moveTo(A, Y); c.lineTo(B, Y); c.stroke(); } }
-      if (v <= 0) { c.globalAlpha = 1; continue; } c.globalAlpha = v; tete(n.i, X, vive ? ROUGE : BLANC, brève ? 0.62 : 1, !brève, !vive && b - n.a < 0.7); if (!brève) pistons(n.i, X, y(-2) + e * 3.4, e * 0.27, 'rgba(244,246,248,.55)', ROUGE); c.globalAlpha = 1;
+      if (v <= 0) { c.globalAlpha = 1; continue; } c.globalAlpha = v; tete(n.i, X, vive ? ROUGE : BLANC, brève ? 0.62 : 1, !brève, !vive && n.b - n.a < 0.7); if (!brève) pistons(n.i, X, y(-2) + e * 3.4, e * 0.27, 'rgba(244,246,248,.55)', ROUGE); c.globalAlpha = 1;
     }
     // la clé, toujours en place
     c.fillStyle = BLANC; c.textAlign = 'left'; signe('\ue050', gauche - e * 0.1, y(2));
