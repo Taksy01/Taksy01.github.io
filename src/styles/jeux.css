@@ -310,6 +310,7 @@
 @media (max-width: 760px) {
   .jv__grande {
     height: 52svh;
+    object-position: 12% 50%;
   }
   .jv__intro {
     grid-template-columns: 1fr;
