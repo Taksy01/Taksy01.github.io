@@ -178,7 +178,7 @@
   box-sizing: border-box;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 1fr auto 20px;
+  grid-template-columns: 1fr 20px;
   align-items: center;
   gap: 14px;
   min-height: 60px;
@@ -194,12 +194,6 @@
 }
 #contact .links a:last-child {
   border-bottom: 0;
-}
-#contact .links small {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 450;
-  color: var(--slate-3);
 }
 #contact .links svg {
   width: 20px;
@@ -217,9 +211,6 @@
   pointer-events: none;
 }
 #contact .links a[href="#contact"] svg {
-  visibility: hidden;
-}
-#contact .links a:not([href="#contact"]) small[data-vide] {
   visibility: hidden;
 }
 
