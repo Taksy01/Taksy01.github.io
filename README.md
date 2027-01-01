@@ -44,3 +44,8 @@ Les vidéos `*-leger.mp4` sont servies aux machines modestes. Si un montage chan
 - Trompette : University of Iowa Musical Instrument Samples, utilisables sans restriction, une prise par demi-ton (copie montée par Virtual Playing Orchestra). Aucun effet.
 - Prises d'instruments en CC0 : contrebasse et piano droit (Simon Dalzell, Ivy Audio) de VSCO 2 Community Edition (Versilian Studios), batterie de Virtuosity Drums. Mixées par `outils/musique/groupe.py`, les sept accords de la partie « Les degrés » par `outils/musique/degres.py`, découpées par `outils/musique/trompette.py`.
 - Polices de la partition : extraits de Petaluma et Petaluma Script (Steinberg), licence SIL OFL (`src/polices/partition-LICENCE.txt`).
+
+## CV et aperçu du lien
+
+- `outils/cv/faire.py` fabrique `public/cv-alexandre-tricot.pdf` (sans numéro de téléphone).
+- `public/apercu.jpg` (1200 × 630) est l’image affichée quand on partage l’adresse, déclarée dans `index.html` (`og:image`).
