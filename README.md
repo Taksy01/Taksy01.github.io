@@ -47,5 +47,5 @@ Les vidéos `*-leger.mp4` sont servies aux machines modestes. Si un montage chan
 
 ## CV et aperçu du lien
 
-- `outils/cv/faire.py` fabrique `public/cv-alexandre-tricot.pdf` (sans numéro de téléphone).
+- `public/cv-alexandre-tricot.pdf` est le CV d’Alexandre, fait par lui sur Canva. Pour le changer, remplacer le fichier en gardant le nom.
 - `public/apercu.jpg` (1200 × 630) est l’image affichée quand on partage l’adresse, déclarée dans `index.html` (`og:image`).
